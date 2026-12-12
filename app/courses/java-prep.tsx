@@ -2,6 +2,7 @@ import Link from "next/link"
 import ChapterQuiz from "./chapter-quiz"
 import Introduction from "./introduction"
 import ConceptExample from "./concept-example"
+import LessonCompletion from "./lesson-completion"
 import { coreLessons } from "./core-java-lessons"
 import { advancedTopicStart, javaSections } from "./java-quiz-bank"
 import TopicPicker from "./topic-picker"
@@ -18,29 +19,12 @@ const groups = [
   { label: "Advanced Java · Performance, Concurrency & JVM", start: advancedTopicStart, end: javaSections.length },
 ]
 
-export default function JavaPrep({ quick, topic, view, concept }: {
-  quick?: boolean
+export default function JavaPrep({ topic, view, concept }: {
   topic?: string
   view?: string
   concept?: string
 }) {
   const index = javaSections.findIndex((_, position) => String(position + 1) === topic)
-  const revisionUrl = "/courses/java/revision/"
-
-  if (quick) return <div className={reader.shell}>
-    <div className={reader.toolbar}>
-      <Link href="/courses/java/">← Back to Java</Link>
-    </div>
-    <section className={reader.revision}>
-      <h1>Last-minute revision</h1>
-      <p>Answer aloud, then reveal the explanation.</p>
-      <div className={styles.list}>
-        {javaSections.filter(({ chapter }) => chapter.revision).map(({ chapter }) =>
-          <details key={chapter.title}><summary>{chapter.question}</summary><p>{chapter.answer}</p></details>
-        )}
-      </div>
-    </section>
-  </div>
 
   if (index < 0) return <div className={reader.shell}>
     <section className={reader.hero}>
@@ -49,14 +33,8 @@ export default function JavaPrep({ quick, topic, view, concept }: {
         <p>Learn one concept, see it in an example, then test how well you can explain it.</p>
         <div className={reader.heroActions}>
           <Link className="linkButton" href={javaTopicPath(1)}>Start learning →</Link>
-          <Link className={reader.secondary} href={revisionUrl}>Last-minute prep</Link>
         </div>
       </div>
-      <Link className={reader.preview} href={javaTopicPath(16, 3)}>
-        <span>Try a lesson · Stream laziness</span>
-        <pre><code>{'var names = List.of("Al", "Ada");\nvar longNames = names.stream()\n    .filter(name -> name.length() > 2);'}</code></pre>
-        <span>When does the filter run? →</span>
-      </Link>
     </section>
     <section className={reader.catalog} aria-labelledby="outline">
       <header className={reader.catalogHeader}><h2 id="outline">Course outline</h2><p>{javaSections.length} topics · {javaSections.flatMap(entry => entry.quizzes).reduce((count, quiz) => count + quiz.items.length, 0)} quiz questions</p></header>
@@ -86,7 +64,6 @@ export default function JavaPrep({ quick, topic, view, concept }: {
   return <div className={reader.shell}>
     <div className={reader.toolbar}>
       <Link href="/courses/java/">← Course outline</Link>
-      <Link href={revisionUrl}>Last-minute prep</Link>
     </div>
     <div className={reader.reader}>
       <aside className={reader.navigator}>
@@ -133,6 +110,7 @@ export default function JavaPrep({ quick, topic, view, concept }: {
               <details><summary>Reveal the reasoning</summary><p>{core.exercise.answer}</p></details>
             </section>}
           </article>
+          <LessonCompletion key={lessonUrl(current)} lessonId={lessonUrl(current)} />
           <nav className={reader.lessonNav} aria-label="Lesson sequence">
             {current > 0 ? <Link className={reader.back} href={lessonUrl(current - 1)}>← Previous concept</Link> : <span aria-hidden="true" />}
             <Link className="linkButton" href={last ? quizUrl : lessonUrl(current + 1)}>{last ? "Take the quiz →" : "Next concept →"}</Link>

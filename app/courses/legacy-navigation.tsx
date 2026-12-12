@@ -9,10 +9,6 @@ export function LegacyJavaQuery({ conceptCounts }: { conceptCounts: number[] }) 
   const router = useRouter()
   useEffect(() => {
     const query = new URLSearchParams(window.location.search)
-    if (query.get("mode") === "quick") {
-      router.replace("/courses/java/revision/")
-      return
-    }
     const topic = Number(query.get("topic"))
     const count = conceptCounts[topic - 1]
     if (!Number.isInteger(topic) || !count) return

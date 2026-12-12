@@ -1,9 +1,5 @@
 .shell { --edge: clamp(16px, 4vw, 56px); min-height: calc(100dvh - 65px); }
 .hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-  gap: clamp(28px, 6vw, 90px);
-  align-items: center;
   background: var(--ink);
   color: var(--paper);
   padding: clamp(32px, 6vw, 78px) var(--edge);
@@ -12,11 +8,6 @@
 .hero p { max-width: 38ch; margin-top: 14px; font-size: clamp(17px, 1.7vw, 23px); }
 .heroActions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
 .heroActions a { min-height: 44px; }
-.secondary { display: inline-flex; align-items: center; border: 1px solid var(--paper); border-radius: 8px; padding: 8px 14px; color: inherit; text-decoration: none; font-weight: 650; }
-.secondary:hover { background: #353539; }
-.preview { min-width: 0; display: grid; gap: 12px; padding: clamp(16px, 3vw, 30px); border: 1px solid #7c8e86; border-radius: 14px; background: #242d2a; color: var(--paper); text-decoration: none; }
-.preview span { color: var(--mint); font-weight: 650; }
-.preview pre { margin: 2px 0; overflow: auto; font-size: clamp(12px, 1.3vw, 16px); }
 .catalog { padding: clamp(24px, 4vw, 52px) var(--edge); }
 .catalogHeader { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 16px; background: transparent; border: 0; }
 .catalogHeader p, .topicIndex, .conceptIndex, .practice span { color: var(--muted); font-size: 14px; }
@@ -51,16 +42,30 @@
 .lesson details > summary { cursor: pointer; font-weight: 650; }
 .code, .exercise { margin: 20px 0 0; padding: 14px 16px; border: 1px solid #d3cfc5; border-radius: 10px; }
 .code pre { overflow-x: auto; padding: 14px; border-radius: 8px; background: var(--ink); color: var(--paper); }
+.completion {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-top: 20px;
+  padding: 6px 12px;
+  border: 1px solid var(--ink);
+  border-radius: 8px;
+  background: var(--paper);
+  font-weight: 650;
+  cursor: pointer;
+}
+.completion:has(input:checked) { background: var(--mint); }
+.completion input { width: 18px; height: 18px; margin: 0; accent-color: var(--ink); }
+.completion:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px; }
 .lessonNav { margin-top: 24px; max-width: 88ch; border-top: 1px solid #dedbd4; padding-top: 14px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
 .quizGrid { display: grid; gap: 16px; max-width: 88ch; }
 .quizCard + .quizCard { padding-top: 14px; border-top: 1px solid #dedbd4; }
 .quizCard h2 { font-size: 21px; }
 .practice { margin-top: 22px; }
 .exercise details { margin-top: 8px; }
-.revision { max-width: 900px; padding: clamp(24px, 4vw, 52px) var(--edge); }
-.revision > p { margin-top: 8px; }
 @media (max-width: 760px) {
-  .hero, .reader { grid-template-columns: minmax(0, 1fr); }
+  .reader { grid-template-columns: minmax(0, 1fr); }
   .navigator { position: static; padding: 12px var(--edge); max-height: none; }
   .concepts { display: flex; }
   .concepts a { display: flex; flex: 0 0 auto; max-width: 80%; align-items: center; padding: 8px 10px; background: var(--surface); border: 1px solid #dedbd4; }
