@@ -11,6 +11,33 @@
 .catalog { padding: clamp(24px, 4vw, 52px) var(--edge); }
 .catalogHeader { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 16px; background: transparent; border: 0; }
 .catalogHeader p, .topicIndex, .conceptIndex, .practice span { color: var(--muted); font-size: 14px; }
+.catalogProgress { margin-bottom: 16px; }
+.progress { width: min(100%, 350px); }
+.progressLabel {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  color: var(--ink);
+  font-size: 14px;
+}
+.progressLabel span { color: var(--muted); }
+.progressBar {
+  display: block;
+  width: 100%;
+  height: 10px;
+  margin-top: 6px;
+  appearance: none;
+  border: 1px solid var(--ink);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--surface);
+  color: var(--mint);
+  accent-color: var(--mint);
+}
+.progressBar::-webkit-progress-bar { background: var(--surface); }
+.progressBar::-webkit-progress-value { background: var(--mint); }
+.progressBar::-moz-progress-bar { background: var(--mint); }
 .groups { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .groups details { padding: 0 16px; border: 1px solid var(--ink); border-radius: 10px; background: var(--surface); }
 .groups summary { min-height: 56px; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 10px; cursor: pointer; }
@@ -21,7 +48,7 @@
 .groups ul { list-style: none; padding: 0; margin: 0; }
 .groups li a, .practice a { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid #dedbd4; padding: 11px 0; color: var(--ink); text-decoration: none; }
 .groups li a:hover, .practice a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.toolbar { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 11px var(--edge); border-bottom: 1px solid #d3cfc5; }
+.toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 11px var(--edge); border-bottom: 1px solid #d3cfc5; }
 .toolbar a, .back { display: inline-flex; width: fit-content; align-items: center; min-height: 32px; color: var(--ink); font-weight: 650; text-underline-offset: 3px; }
 .reader { display: grid; grid-template-columns: clamp(220px, 24vw, 330px) minmax(0, 1fr); min-height: calc(100dvh - 115px); }
 .navigator { display: flex; flex-direction: column; align-self: start; min-width: 0; max-height: 100dvh; position: sticky; top: 0; padding: 18px clamp(12px, 2vw, 24px); }

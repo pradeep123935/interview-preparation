@@ -2,7 +2,7 @@ import Link from "next/link"
 import ChapterQuiz from "./chapter-quiz"
 import Introduction from "./introduction"
 import ConceptExample from "./concept-example"
-import LessonCompletion from "./lesson-completion"
+import LessonCompletion, { CourseProgress, LessonProgressProvider } from "./lesson-completion"
 import { coreLessons } from "./core-java-lessons"
 import { advancedTopicStart, javaSections } from "./java-quiz-bank"
 import TopicPicker from "./topic-picker"
@@ -19,11 +19,21 @@ const groups = [
   { label: "Advanced Java · Performance, Concurrency & JVM", start: advancedTopicStart, end: javaSections.length },
 ]
 
-export default function JavaPrep({ topic, view, concept }: {
+type JavaPrepProps = {
   topic?: string
   view?: string
   concept?: string
-}) {
+}
+
+const lessonCounts = javaSections.map(({ chapter }) => chapter.topics.length)
+
+export default function JavaPrep(props: JavaPrepProps) {
+  return <LessonProgressProvider lessonCounts={lessonCounts}>
+    <JavaCoursePage {...props} />
+  </LessonProgressProvider>
+}
+
+function JavaCoursePage({ topic, view, concept }: JavaPrepProps) {
   const index = javaSections.findIndex((_, position) => String(position + 1) === topic)
 
   if (index < 0) return <div className={reader.shell}>
@@ -38,6 +48,7 @@ export default function JavaPrep({ topic, view, concept }: {
     </section>
     <section className={reader.catalog} aria-labelledby="outline">
       <header className={reader.catalogHeader}><h2 id="outline">Course outline</h2><p>{javaSections.length} topics · {javaSections.flatMap(entry => entry.quizzes).reduce((count, quiz) => count + quiz.items.length, 0)} quiz questions</p></header>
+      <div className={reader.catalogProgress}><CourseProgress /></div>
       <div className={reader.groups}>
         {groups.map((group, groupIndex) => <details key={group.label} open={groupIndex === 0}>
           <summary><h3>{group.label}</h3><small>{group.end - group.start} topics</small></summary>
@@ -64,6 +75,7 @@ export default function JavaPrep({ topic, view, concept }: {
   return <div className={reader.shell}>
     <div className={reader.toolbar}>
       <Link href="/courses/java/">← Course outline</Link>
+      <CourseProgress />
     </div>
     <div className={reader.reader}>
       <aside className={reader.navigator}>
