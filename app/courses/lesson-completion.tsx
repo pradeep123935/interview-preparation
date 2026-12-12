@@ -1,8 +1,7 @@
 "use client"
 
-import { createContext, useContext, useEffect, useMemo, useState } from "react"
+import { createContext, useContext, useEffect, useState } from "react"
 import type { ReactNode } from "react"
-import { javaTopicPath } from "./java-paths"
 import styles from "./java-reader.module.css"
 
 const storagePrefix = "deepprep:lesson-complete:"
@@ -21,13 +20,10 @@ function useLessonProgress() {
   return progress
 }
 
-export function LessonProgressProvider({ lessonCounts, children }: {
-  lessonCounts: number[]
+export function LessonProgressProvider({ lessonIds, children }: {
+  lessonIds: readonly string[]
   children: ReactNode
 }) {
-  const lessonIds = useMemo(() => lessonCounts.flatMap((count, topic) =>
-    Array.from({ length: count }, (_, lesson) => javaTopicPath(topic + 1, lesson + 1))
-  ), [lessonCounts])
   const [completed, setCompleted] = useState<ReadonlySet<string> | null>(null)
 
   useEffect(() => {

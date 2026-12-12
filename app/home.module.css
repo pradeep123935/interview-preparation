@@ -4,11 +4,17 @@
   padding-block: clamp(32px, 6vw, 76px);
 }
 
+.courses {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 24px;
+  margin-top: 24px;
+}
+
 .course {
   display: grid;
   gap: 12px;
-  max-width: 640px;
-  margin-top: 24px;
+  grid-template-rows: auto 1fr auto;
   padding: clamp(18px, 4vw, 30px);
   border: var(--line);
   border-radius: 12px;

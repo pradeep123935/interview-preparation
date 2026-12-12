@@ -25,10 +25,12 @@ type JavaPrepProps = {
   concept?: string
 }
 
-const lessonCounts = javaSections.map(({ chapter }) => chapter.topics.length)
+const javaLessonIds = javaSections.flatMap(({ chapter }, topic) =>
+  chapter.topics.map((_, index) => javaTopicPath(topic + 1, index + 1))
+)
 
 export default function JavaPrep(props: JavaPrepProps) {
-  return <LessonProgressProvider lessonCounts={lessonCounts}>
+  return <LessonProgressProvider lessonIds={javaLessonIds}>
     <JavaCoursePage {...props} />
   </LessonProgressProvider>
 }

@@ -6,7 +6,9 @@ Use this repository for last-minute revision and interview preparation.
 
 - **Java** — Core Java, advanced topics, worked examples, and interactive quizzes.
 
-[Start Java preparation](https://pradeep123935.github.io/interview-preparation/)
+- **Generative AI** — LLM fundamentals, retrieval, Pydantic v2, tool calling, and evaluation.
+
+[Browse the courses](https://pradeep123935.github.io/interview-preparation/)
 
 ## Run locally
 
@@ -15,4 +17,4 @@ npm ci
 npm run dev
 ```
 
-Quiz progress is saved in your browser.
+Lesson and quiz progress are saved in your browser.

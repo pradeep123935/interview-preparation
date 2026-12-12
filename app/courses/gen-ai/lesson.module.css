@@ -1,0 +1,50 @@
+.reader {
+  width: min(860px, 90%);
+  margin-inline: auto;
+  padding-block: clamp(26px, 5vw, 64px);
+  line-height: 1.65;
+}
+
+.reader h1 {
+  margin: 5px 0 14px;
+}
+
+.reader section {
+  margin-top: 26px;
+}
+
+.reader h2 {
+  margin-bottom: 8px;
+  font-size: clamp(21px, 3vw, 28px);
+}
+
+.reader pre {
+  overflow: auto;
+  margin: 12px 0;
+  padding: 16px;
+  border-radius: 8px;
+  color: var(--paper);
+  background: var(--ink);
+  font-size: 14px;
+}
+
+.setup {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.reader section ul {
+  margin-block: 0;
+  padding-inline-start: 22px;
+}
+
+.reader section a {
+  color: var(--ink);
+  text-underline-offset: 3px;
+}
+
+.reader h1 + p + div {
+  margin-top: 20px;
+}
