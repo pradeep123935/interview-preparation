@@ -24,7 +24,7 @@ jobs:
       - run: npm ci
       - run: npm run build -- --webpack
         env:
-          NEXT_PUBLIC_BASE_PATH: /learnings
+          NEXT_PUBLIC_BASE_PATH: ${{ format('/{0}', github.event.repository.name) }}
       - uses: actions/upload-pages-artifact@v4
         with:
           path: out

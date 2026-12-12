@@ -1,8 +1,12 @@
-# DeepPrep
+# Interview Preparation
 
-Free Java interview preparation with worked examples, browser-graded quizzes, and last-minute revision.
+Use this repository for last-minute revision and interview preparation.
 
-[Open DeepPrep](https://pradeep123935.github.io/learnings/)
+## Topics
+
+- **Java** — Core Java, advanced topics, worked examples, and interactive quizzes.
+
+[Start Java preparation](https://pradeep123935.github.io/interview-preparation/)
 
 ## Run locally
 
@@ -11,4 +15,4 @@ npm ci
 npm run dev
 ```
 
-The GitHub Pages workflow exports the app under `/learnings/`. Quiz progress is saved in the browser.
+Quiz progress is saved in your browser.
