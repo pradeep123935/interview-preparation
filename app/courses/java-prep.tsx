@@ -37,6 +37,7 @@ function JavaCoursePage({ topic, view, concept }: JavaPrepProps) {
   const index = javaSections.findIndex((_, position) => String(position + 1) === topic)
 
   if (index < 0) return <div className={reader.shell}>
+    <div className={reader.toolbar}><Link href="/">← All courses</Link></div>
     <section className={reader.hero}>
       <div>
         <h1>Java interview prep</h1>

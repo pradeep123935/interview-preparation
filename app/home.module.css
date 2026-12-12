@@ -1,0 +1,38 @@
+.catalog {
+  width: min(1120px, 90%);
+  margin-inline: auto;
+  padding-block: clamp(32px, 6vw, 76px);
+}
+
+.course {
+  display: grid;
+  gap: 12px;
+  max-width: 640px;
+  margin-top: 24px;
+  padding: clamp(18px, 4vw, 30px);
+  border: var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  background: var(--surface);
+  text-decoration: none;
+}
+
+.course:hover {
+  background: var(--paper-highlight);
+}
+
+.course p {
+  max-width: 54ch;
+}
+
+.details {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 14px;
+}
