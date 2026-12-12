@@ -48,3 +48,26 @@
 .reader h1 + p + div {
   margin-top: 20px;
 }
+
+.tableScroll {
+  overflow-x: auto;
+}
+
+.comparison {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  background: var(--surface);
+  text-align: left;
+}
+
+.comparison th,
+.comparison td {
+  padding: 10px 12px;
+  border: 1px solid var(--ink);
+  vertical-align: top;
+}
+
+.comparison thead {
+  background: var(--mint);
+}

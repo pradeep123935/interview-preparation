@@ -192,6 +192,61 @@ assert actions.json_schema()["type"] == "array"`,
     ],
   },
   {
+    slug: "pydantic-vs-typeddict-vs-dataclass",
+    title: "Pydantic vs. TypedDict vs. dataclass",
+    summary: "Choose based on where the data comes from and how callers need to use it. TypedDict describes a dictionary for static type checking. A standard dataclass creates an ordinary Python object with generated methods. A Pydantic BaseModel adds runtime parsing and validation.",
+    comparison: [
+      { approach: "TypedDict", runtime: "Plain dict. Python leaves the supplied values as they are.", use: "An existing dictionary interface whose keys and value types should be checked by mypy or Pyright." },
+      { approach: "Standard @dataclass", runtime: "Class instance with generated methods such as __init__ and __eq__. Type annotations alone leave the supplied values as they are.", use: "An internal object with attributes, defaults, methods, or value equality." },
+      { approach: "Pydantic BaseModel", runtime: "Class instance with runtime validation, configurable coercion, serialization, and JSON Schema generation.", use: "Untrusted API payloads, LLM output, and tool arguments that need a runtime contract." },
+    ],
+    example: "A model returns a support ticket ID as the JSON string \"42\". Pass the same payload to all three representations and inspect the resulting value. Then turn on strict validation to see how the boundary can reject the input.",
+    code: `import json
+from dataclasses import dataclass
+from typing import TypedDict
+
+from pydantic import BaseModel, ValidationError
+
+class TicketDict(TypedDict):
+    ticket_id: int
+
+@dataclass
+class TicketData:
+    ticket_id: int
+
+class TicketModel(BaseModel):
+    ticket_id: int
+
+raw = '{"ticket_id": "42"}'
+payload = json.loads(raw)
+
+typed_dict = TicketDict(**payload)
+data_class = TicketData(**payload)
+model = TicketModel.model_validate_json(raw)
+
+assert type(typed_dict) is dict
+assert typed_dict["ticket_id"] == "42"
+assert data_class.ticket_id == "42"
+assert model.ticket_id == 42
+assert TicketModel.model_json_schema()["properties"]["ticket_id"]["type"] == "integer"
+
+try:
+    TicketModel.model_validate_json(raw, strict=True)
+except ValidationError as exc:
+    assert exc.errors()[0]["type"] == "int_type"
+else:
+    raise AssertionError("Strict validation should reject the string ID")`,
+    result: "The TypedDict and dataclass keep the string. Pydantic converts it to an integer in lax mode and raises ValidationError in strict mode.",
+    question: "Would you use Pydantic for every internal object if an LLM sends JSON into your application?",
+    answer: "Validate the raw JSON at the boundary. Use BaseModel when you want a validated object and JSON Schema, a dataclass for internal domain behavior, or TypedDict when downstream callers expect a dictionary. Pydantic's TypeAdapter can add runtime validation to a TypedDict or a standard dataclass when you want to preserve that representation. A dataclass can also implement explicit checks in __post_init__.",
+    sources: [
+      { label: "Python TypedDict", url: "https://docs.python.org/3/library/typing.html#typing.TypedDict" },
+      { label: "Python dataclasses", url: "https://docs.python.org/3/library/dataclasses.html" },
+      { label: "Pydantic TypeAdapter", url: docs + "/concepts/type_adapter/" },
+      { label: "Pydantic model validation", url: docs + "/concepts/models/" },
+    ],
+  },
+  {
     slug: "pydantic-structured-output",
     title: "Structured LLM output and JSON Schema",
     summary: "Use a small model as the shared contract for generation and validation. model_json_schema describes the contract. Confirm that the chosen provider supports your schema features, then validate the returned data and enforce domain rules locally.",

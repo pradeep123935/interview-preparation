@@ -25,7 +25,7 @@ export default async function GenAiLessonPage({ params }: Props) {
   const index = genAiLessons.findIndex(({ slug }) => slug === lesson)
   if (index === -1) notFound()
 
-  const { slug, title, summary, example, code, result, question, answer, sources } = genAiLessons[index]
+  const { slug, title, summary, comparison, example, code, result, question, answer, sources } = genAiLessons[index]
   const previous = genAiLessons[index - 1]
   const next = genAiLessons[index + 1]
   const lastPydantic = slug === "pydantic-structured-output"
@@ -39,6 +39,19 @@ export default async function GenAiLessonPage({ params }: Props) {
       <p className={reader.conceptIndex}>Lesson {index + 1} of {genAiLessons.length}</p>
       <h1>{title}</h1>
       <p>{summary}</p>
+      {comparison && <section aria-labelledby="comparison">
+        <h2 id="comparison">At a glance</h2>
+        <div className={styles.tableScroll} role="region" aria-labelledby="comparison" tabIndex={0}>
+          <table className={styles.comparison} aria-labelledby="comparison">
+            <thead><tr><th scope="col">Approach</th><th scope="col">Runtime behavior</th><th scope="col">When to use it</th></tr></thead>
+            <tbody>
+              {comparison.map(({ approach, runtime, use }) => <tr key={approach}>
+                <th scope="row">{approach}</th><td>{runtime}</td><td>{use}</td>
+              </tr>)}
+            </tbody>
+          </table>
+        </div>
+      </section>}
       <section aria-labelledby="worked-example">
         <h2 id="worked-example">Worked example</h2>
         <p>{example}</p>
