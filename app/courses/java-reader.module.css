@@ -45,6 +45,8 @@
 .groups summary::after { content: "+"; font-size: 20px; }
 .groups details[open] summary::after { content: "−"; }
 .groups summary h3 { font-size: clamp(16px, 1.6vw, 22px); }
+.groups .moduleIntro { gap: 8px; max-width: 100%; min-height: 44px; margin-bottom: 12px; }
+.groups .moduleIntro span { flex-shrink: 0; }
 .groups ul { list-style: none; padding: 0; margin: 0; }
 .groups li a, .practice a { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid #dedbd4; padding: 11px 0; color: var(--ink); text-decoration: none; }
 .groups li a:hover, .practice a:hover { text-decoration: underline; text-underline-offset: 3px; }

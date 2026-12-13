@@ -27,7 +27,9 @@ export default function GenAiOverview() {
           const isPydantic = lessons[0].slug === "pydantic-models"
           return <details key={title} id={isPydantic ? "pydantic" : undefined} open>
             <summary><h3>{title}</h3><small>{lessons.length} lessons</small></summary>
-            <p>{description}</p>
+            {isPydantic ? <Link className={`linkButton ${reader.moduleIntro}`} href={genAiLessonPath(lessons[0].slug)}>
+              {description}<span aria-hidden="true">→</span>
+            </Link> : <p>{description}</p>}
             <ul>
               {lessons.map(({ title: lesson, slug }) => <li key={slug}>
                 <Link href={genAiLessonPath(slug)}>{lesson}<span aria-hidden="true">→</span></Link>
