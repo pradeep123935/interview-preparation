@@ -3,6 +3,7 @@ import { pydanticLessons } from "./pydantic-lessons"
 import { langChainLessons } from "./langchain-lessons"
 import { langGraphLessons } from "./langgraph-lessons"
 import { ragLessons } from "./rag-lessons"
+import { guardrailLessons } from "./guardrail-lessons"
 
 const guides = "https://developers.openai.com/api/docs/guides/"
 
@@ -85,6 +86,11 @@ export const genAiModules: { title: string; description: string; lessons: Lesson
     title: "Retrieval-augmented generation",
     description: "Build two-step RAG, an agent with a retrieval tool, and a graph with an evidence check.",
     lessons: ragLessons,
+  },
+  {
+    title: "Guardrails",
+    description: "Validate model inputs and outputs, redact sensitive data, and gate tool execution.",
+    lessons: guardrailLessons,
   },
   {
     title: "Production interview topics",
