@@ -4,6 +4,8 @@ export type Lesson = {
   summary: string
   comparison?: { approach: string; runtime: string; use: string }[]
   example: string
+  install?: string
+  requirements?: string
   code?: string
   result?: string
   question: string

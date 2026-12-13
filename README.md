@@ -6,7 +6,7 @@ Use this repository for last-minute revision and interview preparation.
 
 - **Java** — Core Java, advanced topics, worked examples, and interactive quizzes.
 
-- **Generative AI** — LLM fundamentals, retrieval, Pydantic v2, tool calling, and evaluation.
+- **Generative AI** — LLM fundamentals, Pydantic v2, LangChain, LangGraph, RAG, and evaluation.
 
 [Browse the courses](https://pradeep123935.github.io/interview-preparation/)
 

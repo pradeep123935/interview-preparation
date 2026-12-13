@@ -1,5 +1,8 @@
 import type { Lesson } from "./lesson"
 import { pydanticLessons } from "./pydantic-lessons"
+import { langChainLessons } from "./langchain-lessons"
+import { langGraphLessons } from "./langgraph-lessons"
+import { ragLessons } from "./rag-lessons"
 
 const guides = "https://developers.openai.com/api/docs/guides/"
 
@@ -67,6 +70,21 @@ export const genAiModules: { title: string; description: string; lessons: Lesson
     title: "Pydantic v2",
     description: "Validate Python inputs, tool arguments, and structured model responses.",
     lessons: pydanticLessons,
+  },
+  {
+    title: "LangChain",
+    description: "Build tool-calling agents, work with messages, and configure middleware and structured output.",
+    lessons: langChainLessons,
+  },
+  {
+    title: "LangGraph",
+    description: "Build agent loops and workflows with explicit state, routing, checkpoints, and human approval.",
+    lessons: langGraphLessons,
+  },
+  {
+    title: "Retrieval-augmented generation",
+    description: "Build two-step RAG, an agent with a retrieval tool, and a graph with an evidence check.",
+    lessons: ragLessons,
   },
   {
     title: "Production interview topics",

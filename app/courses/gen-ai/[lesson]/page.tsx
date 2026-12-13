@@ -25,7 +25,7 @@ export default async function GenAiLessonPage({ params }: Props) {
   const index = genAiLessons.findIndex(({ slug }) => slug === lesson)
   if (index === -1) notFound()
 
-  const { slug, title, summary, comparison, example, code, result, question, answer, sources } = genAiLessons[index]
+  const { slug, title, summary, comparison, example, install, requirements, code, result, question, answer, sources } = genAiLessons[index]
   const previous = genAiLessons[index - 1]
   const next = genAiLessons[index + 1]
   const lastPydantic = slug === "pydantic-structured-output"
@@ -56,7 +56,8 @@ export default async function GenAiLessonPage({ params }: Props) {
         <h2 id="worked-example">Worked example</h2>
         <p>{example}</p>
         {code && <>
-          <p className={styles.setup}>Python 3.11+ · Install with <code>python -m pip install pydantic==2.14.4</code></p>
+          <p className={styles.setup}>Python 3.11+ · Install with <code>{install ?? "python -m pip install pydantic==2.14.4"}</code></p>
+          {requirements && <p className={styles.setup}>{requirements}</p>}
           <pre tabIndex={0} aria-label="Python example"><code>{code}</code></pre>
           <p>{result}</p>
         </>}

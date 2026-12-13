@@ -20,7 +20,7 @@ export default function Home() {
         </Link>
         <Link className={styles.course} href="/courses/gen-ai/" aria-labelledby="gen-ai-course-title">
           <h2 id="gen-ai-course-title">Generative AI</h2>
-          <p>Prepare for interviews on LLMs, retrieval, tool calling, and evaluation. Learn Pydantic v2 with runnable Python examples and an interactive quiz.</p>
+          <p>Prepare for interviews on LLMs, Pydantic, LangChain, and LangGraph. Build agents and retrieval-augmented generation pipelines with Python examples.</p>
           <div className={styles.details}>
             <span>{genAiLessons.length} lessons</span>
             <span className="linkButton">Open course <span aria-hidden="true">&nbsp;→</span></span>
