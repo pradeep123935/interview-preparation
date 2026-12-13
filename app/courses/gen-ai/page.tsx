@@ -13,7 +13,6 @@ export default function GenAiOverview() {
       <p>Learn to explain LLM applications, validate structured output with Pydantic, and evaluate production behavior.</p>
       <div className={reader.heroActions}>
         <Link className="linkButton" href={genAiLessonPath(genAiLessons[0].slug)}>Start learning →</Link>
-        <Link className="linkButton" href="#pydantic">Jump to Pydantic ↓</Link>
       </div>
     </section>
     <section className={reader.catalog} aria-labelledby="gen-ai-outline">
@@ -27,10 +26,10 @@ export default function GenAiOverview() {
           const isPydantic = lessons[0].slug === "pydantic-models"
           return <details key={title} id={isPydantic ? "pydantic" : undefined} open>
             <summary><h3>{title}</h3><small>{lessons.length} lessons</small></summary>
-            {isPydantic ? <Link className={`linkButton ${reader.moduleIntro}`} href={genAiLessonPath(lessons[0].slug)}>
-              {description}<span aria-hidden="true">→</span>
-            </Link> : <p>{description}</p>}
             <ul>
+              <li>
+                <Link href={genAiLessonPath(lessons[0].slug)}>{description}<span aria-hidden="true">→</span></Link>
+              </li>
               {lessons.map(({ title: lesson, slug }) => <li key={slug}>
                 <Link href={genAiLessonPath(slug)}>{lesson}<span aria-hidden="true">→</span></Link>
               </li>)}
