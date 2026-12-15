@@ -14,7 +14,7 @@ type LessonProgress = {
 
 const LessonProgressContext = createContext<LessonProgress | null>(null)
 
-function useLessonProgress() {
+export function useLessonProgress() {
   const progress = useContext(LessonProgressContext)
   if (!progress) throw new Error("Lesson progress requires a LessonProgressProvider")
   return progress
@@ -67,6 +67,21 @@ export function LessonProgressProvider({ lessonIds, children }: {
   </LessonProgressContext.Provider>
 }
 
+export function progressText(ids: readonly string[], completed: ReadonlySet<string> | null) {
+  const count = ids.filter(id => completed?.has(id)).length
+  if (!count) return ""
+  return count === ids.length ? "✓" : count + "/" + ids.length
+}
+
+export function ProgressMark({ ids, fallback = "" }: { ids: readonly string[]; fallback?: string }) {
+  const { completed } = useLessonProgress()
+  const text = progressText(ids, completed)
+  if (!text) return <span aria-hidden="true">{fallback}</span>
+  const done = text === "✓"
+  return <span role="img" aria-label={done ? "Completed" : text + " lessons completed"}
+    className={done ? styles.done : styles.partial}>{text}</span>
+}
+
 export function CourseProgress() {
   const { completed, total } = useLessonProgress()
   const count = completed?.size ?? 0
@@ -74,8 +89,8 @@ export function CourseProgress() {
 
   return <div className={styles.progress}>
     <div className={styles.progressLabel}>
-      <strong>Course progress</strong>
-      <span role="status">{count} of {total} lessons complete · {percentage}%</span>
+      <strong>{total > 0 && count === total ? "✓ Course complete" : "Course progress"}</strong>
+      <span role="status">{count > 0 && count < total && <b className={styles.tally} aria-hidden="true">✓ </b>}{count} of {total} lessons complete · {percentage}%</span>
     </div>
     <progress className={styles.progressBar} aria-label="Course progress" max={total} value={count} />
   </div>
@@ -91,6 +106,6 @@ export default function LessonCompletion({ lessonId }: { lessonId: string }) {
       disabled={completed === null}
       onChange={event => updateCompletion(lessonId, event.currentTarget.checked)}
     />
-    Mark as complete
+    {completed?.has(lessonId) ? "Completed" : "Mark as complete"}
   </label>
 }

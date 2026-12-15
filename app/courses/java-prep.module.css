@@ -97,3 +97,10 @@
   .lessonBody ul { columns: 2; column-gap: 32px; }
   .lessonBody li { break-inside: avoid; }
 }
+
+.choices { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.choices input { flex-shrink: 0; }
+@media (max-width: 760px) {
+  .quiz button { min-height: 44px; }
+  .choices label { min-height: 48px; padding: 10px; }
+}

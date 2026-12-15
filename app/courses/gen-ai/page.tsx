@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { CourseProgress } from "../lesson-completion"
+import { CourseProgress, ProgressMark } from "../lesson-completion"
 import reader from "../java-reader.module.css"
 import { genAiLessonPath, genAiLessons, genAiModules } from "./content"
 
@@ -25,13 +25,13 @@ export default function GenAiOverview() {
         {genAiModules.map(({ title, description, lessons }) => {
           const isPydantic = lessons[0].slug === "pydantic-models"
           return <details key={title} id={isPydantic ? "pydantic" : undefined} open>
-            <summary><h3>{title}</h3><small>{lessons.length} lessons</small></summary>
+            <summary><h3>{title}</h3><small><ProgressMark ids={lessons.map(item => genAiLessonPath(item.slug))} /> {lessons.length} lessons</small></summary>
             <ul>
               <li>
                 <Link href={genAiLessonPath(lessons[0].slug)}>{description}<span aria-hidden="true">→</span></Link>
               </li>
               {lessons.map(({ title: lesson, slug }) => <li key={slug}>
-                <Link href={genAiLessonPath(slug)}>{lesson}<span aria-hidden="true">→</span></Link>
+                <Link href={genAiLessonPath(slug)}>{lesson}<ProgressMark ids={[genAiLessonPath(slug)]} fallback="→" /></Link>
               </li>)}
               {isPydantic && <li><Link href="/courses/gen-ai/pydantic-quiz/">Pydantic interview quiz<span aria-hidden="true">→</span></Link></li>}
             </ul>

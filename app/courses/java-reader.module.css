@@ -98,3 +98,45 @@
   .concepts a { display: flex; flex: 0 0 auto; max-width: 80%; align-items: center; padding: 8px 10px; background: var(--surface); border: 1px solid #dedbd4; }
   .content { border-inline-start: 0; border-top: 1px solid #d3cfc5; }
 }
+
+.done, .partial {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  flex: none;
+  min-width: 22px;
+  height: 22px;
+  border-radius: 99px;
+  font: 700 14px/1 Arial, sans-serif;
+  white-space: nowrap;
+}
+.done { color: white; background: #12634c; }
+.tally { color: #12634c; }
+.partial { background: var(--mint); color: var(--ink); padding-inline: 8px; }
+.groups summary small { margin: 0; white-space: nowrap; }
+.shell { overflow-wrap: anywhere; }
+.picker, .picker select, .lesson > *, .quizCard { min-width: 0; }
+.picker { grid-template-columns: minmax(0, 1fr); }
+.concepts a { align-items: center; }
+@media (max-width: 760px) {
+  .hero { padding-block: 24px; }
+  .hero h1 { font-size: clamp(30px, 8vw, 38px); }
+  .toolbar a, .back, .groups li a, .tabs a, .lessonNav a { min-height: 44px; }
+  .toolbar { padding-block: 6px 12px; }
+  .progress { width: 100%; }
+  .groups details { padding-inline: 12px; }
+  .groups summary { grid-template-columns: minmax(0, 1fr) auto; gap: 4px; padding-block: 12px; }
+  .groups summary::after { grid-column: 2; grid-row: 1 / 3; padding-left: 10px; }
+  .picker select { min-height: 46px; font-size: 16px; }
+  .concepts { display: grid; grid-template-columns: minmax(0, 1fr); max-height: clamp(100px, 22dvh, 190px); overscroll-behavior: auto; }
+  .concepts a { max-width: 100%; min-height: 44px; }
+  .index { flex: 0 0 24px; }
+  .lesson { padding: 14px; }
+  .code, .exercise { padding: 12px; }
+  .lesson summary { padding-block: 10px; }
+  .completion { width: 100%; justify-content: center; min-height: 48px; }
+  .lessonNav { align-items: stretch; }
+  .lessonNav a { flex: 1 1 140px; justify-content: center; text-align: center; }
+  .lessonNav > span:empty { display: none; }
+}

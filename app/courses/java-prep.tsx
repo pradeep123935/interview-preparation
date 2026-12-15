@@ -1,11 +1,12 @@
+import { javaLessonIds, topicIds } from "./java-lesson-ids"
 import Link from "next/link"
 import ChapterQuiz from "./chapter-quiz"
 import Introduction from "./introduction"
 import ConceptExample from "./concept-example"
-import LessonCompletion, { CourseProgress, LessonProgressProvider } from "./lesson-completion"
+import LessonCompletion, { CourseProgress, LessonProgressProvider, ProgressMark } from "./lesson-completion"
 import { coreLessons } from "./core-java-lessons"
 import { advancedTopicStart, javaSections } from "./java-quiz-bank"
-import TopicPicker from "./topic-picker"
+import TopicPicker, { ConceptList } from "./topic-picker"
 import { javaTopicPath } from "./java-paths"
 import { ReturnToLesson } from "./legacy-navigation"
 import styles from "./java-prep.module.css"
@@ -24,10 +25,6 @@ type JavaPrepProps = {
   view?: string
   concept?: string
 }
-
-const javaLessonIds = javaSections.flatMap(({ chapter }, topic) =>
-  chapter.topics.map((_, index) => javaTopicPath(topic + 1, index + 1))
-)
 
 export default function JavaPrep(props: JavaPrepProps) {
   return <LessonProgressProvider lessonIds={javaLessonIds}>
@@ -54,9 +51,9 @@ function JavaCoursePage({ topic, view, concept }: JavaPrepProps) {
       <div className={reader.catalogProgress}><CourseProgress /></div>
       <div className={reader.groups}>
         {groups.map((group, groupIndex) => <details key={group.label} open={groupIndex === 0}>
-          <summary><h3>{group.label}</h3><small>{group.end - group.start} topics</small></summary>
+          <summary><h3>{group.label}</h3><small><ProgressMark ids={topicIds.slice(group.start, group.end).flat()} /> {group.end - group.start} topics</small></summary>
           <ul>{javaSections.slice(group.start, group.end).map(({ chapter }, offset) =>
-            <li key={chapter.title}><Link href={javaTopicPath(group.start + offset + 1)}>{chapter.title}<span aria-hidden="true">→</span></Link></li>
+            <li key={chapter.title}><Link href={javaTopicPath(group.start + offset + 1)}>{chapter.title}<ProgressMark ids={topicIds[group.start + offset]} fallback="→" /></Link></li>
           )}</ul>
         </details>)}
       </div>
@@ -82,14 +79,14 @@ function JavaCoursePage({ topic, view, concept }: JavaPrepProps) {
     </div>
     <div className={reader.reader}>
       <aside className={reader.navigator}>
-        <TopicPicker current={index + 1} titles={javaSections.map(({ chapter }) => chapter.title)} />
-        <nav aria-label="Concepts in this topic" className={reader.concepts}>
+        <TopicPicker ids={topicIds} current={index + 1} titles={javaSections.map(({ chapter }) => chapter.title)} />
+        <ConceptList current={current}>
           {concepts.map((title, position) =>
             <Link key={title} href={lessonUrl(position)} aria-current={activeView === "lesson" && position === current ? "page" : undefined}>
-              <span className={reader.index}>{position + 1}</span>{title}
+              <span className={reader.index}><ProgressMark ids={[lessonUrl(position)]} fallback={String(position + 1)} /></span>{title}
             </Link>
           )}
-        </nav>
+        </ConceptList>
       </aside>
       <section className={reader.content} id={`topic-${index + 1}`} aria-labelledby="topic-title">
         <p className={reader.topicIndex}>Topic {index + 1} of {javaSections.length}</p>
