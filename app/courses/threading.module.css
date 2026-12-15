@@ -1,0 +1,21 @@
+.lab { min-width: 0; max-width: 100%; }
+.lab h3 { margin: 24px 0 8px; font-size: 21px; }
+.lab pre {
+  overflow: auto;
+  font: 14px/1.65 ui-monospace, monospace;
+  padding: 16px;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 10px;
+  margin-block: 14px;
+}
+.lab details { margin-block: 10px; border: 1px solid #cbc9c0; border-radius: 8px; }
+.lab summary { padding: 12px; min-height: 46px; cursor: pointer; }
+.lab details[open] summary { background: var(--mint); border-radius: 7px 7px 0 0; }
+.lab details p { padding: 12px; }
+.lab details pre { margin: 0 10px 10px; }
+.check { scroll-margin-top: 18px; }
+.check button { min-height: 44px; }
+@media (max-width: 540px) {
+  .lab pre { padding: 12px; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+}

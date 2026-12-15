@@ -74,7 +74,7 @@ export default function ChapterQuiz({ quizId, items }: { quizId: string; items: 
     const saved = readProgress(key, items)
     setAttempt(saved)
     setSelected(saved.choices[saved.step] ?? null)
-  }}>Start quiz · {items.length} questions</button>
+  }}>{items.length === 1 ? "Try this question" : `Start quiz · ${items.length} questions`}</button>
 
   const current = attempt.step
   const item = items[current]

@@ -1,3 +1,4 @@
+import ThreadingLesson from "./threading-lesson"
 import { javaLessonIds, topicIds } from "./java-lesson-ids"
 import Link from "next/link"
 import ChapterQuiz from "./chapter-quiz"
@@ -68,6 +69,8 @@ function JavaCoursePage({ topic, view, concept }: JavaPrepProps) {
   const current = Math.max(0, concepts.findIndex((_, position) => String(position + 1) === concept))
   const section = sections[current]
   const activeView = view === "quiz" ? "quiz" : "lesson"
+  const threading = chapter.title === "Multithreading"
+  const threadingLesson = threading && activeView === "lesson"
   const lessonUrl = (position: number) => javaTopicPath(index + 1, position + 1)
   const quizUrl = javaTopicPath(index + 1, "quiz") + "?concept=" + (current + 1)
   const last = current === concepts.length - 1
@@ -90,12 +93,13 @@ function JavaCoursePage({ topic, view, concept }: JavaPrepProps) {
         </ConceptList>
       </aside>
       <section className={reader.content} id={`topic-${index + 1}`} aria-labelledby="topic-title">
-        <p className={reader.topicIndex}>Topic {index + 1} of {javaSections.length}</p>
-        <h1 id="topic-title">{chapter.title}</h1>
+        <p className={reader.topicIndex}>Topic {index + 1} of {javaSections.length}{threadingLesson && " · Multithreading"}</p>
+        <h1 id="topic-title">{threadingLesson ? section.title : chapter.title}</h1>
         <nav className={reader.tabs} aria-label="Topic content">
           {activeView === "quiz" ? <ReturnToLesson key={index} topic={index + 1} count={concepts.length} />
             : <Link href={lessonUrl(current)} aria-current="page">Learn</Link>}
-          <Link href={quizUrl} aria-current={activeView === "quiz" ? "page" : undefined}>{quizzes.length > 1 ? "Quizzes" : "Quiz"}</Link>
+          {threadingLesson && <a href="#concept-check">Practice</a>}
+          <Link href={quizUrl} aria-current={activeView === "quiz" ? "page" : undefined}>{threading ? "Chapter quiz" : quizzes.length > 1 ? "Quizzes" : "Quiz"}</Link>
         </nav>
         {activeView === "quiz" ? <div className={reader.quizGrid}>
           {quizzes.map(quiz => <section className={reader.quizCard} key={quiz.id}>
@@ -107,11 +111,12 @@ function JavaCoursePage({ topic, view, concept }: JavaPrepProps) {
           <article className={reader.lesson} key={index + ":" + current}>
             <p className={reader.conceptIndex}>Concept {current + 1} of {concepts.length}</p>
             {index === 0 ? <Introduction concept={current} /> : <>
-              <h2>{section.title}</h2>
+              {!threading && <h2>{section.title}</h2>}
               <p>{section.body}</p>
               <ConceptExample>{section.example}</ConceptExample>
               <Walkthrough topic={index + 1} title={section.title} />
-              {current === 0 && <details className={reader.code}>
+              {threading && <ThreadingLesson key={section.title} title={section.title} />}
+              {!threading && current === 0 && <details className={reader.code}>
                 <summary>{chapter.exampleTitle ?? "Show code example"}</summary>
                 {chapter.diagram && <ol className={styles.flow} aria-label="Concept flow">
                   {chapter.diagram.map(step => <li key={step}>{step}</li>)}
@@ -119,7 +124,7 @@ function JavaCoursePage({ topic, view, concept }: JavaPrepProps) {
                 <pre><code>{chapter.snippet}</code></pre>
               </details>}
             </>}
-            {last && core && <section className={reader.exercise}>
+            {last && core && !threading && <section className={reader.exercise}>
               <h2>Interview check</h2><p>{core.exercise.prompt}</p>
               <details><summary>Reveal the reasoning</summary><p>{core.exercise.answer}</p></details>
             </section>}
@@ -127,7 +132,7 @@ function JavaCoursePage({ topic, view, concept }: JavaPrepProps) {
           <LessonCompletion key={lessonUrl(current)} lessonId={lessonUrl(current)} />
           <nav className={reader.lessonNav} aria-label="Lesson sequence">
             {current > 0 ? <Link className={reader.back} href={lessonUrl(current - 1)}>← Previous concept</Link> : <span aria-hidden="true" />}
-            <Link className="linkButton" href={last ? quizUrl : lessonUrl(current + 1)}>{last ? "Take the quiz →" : "Next concept →"}</Link>
+            <Link className="linkButton" href={last ? quizUrl : lessonUrl(current + 1)}>{last ? (threading ? "Take the chapter quiz →" : "Take the quiz →") : "Next concept →"}</Link>
           </nav>
         </>}
       </section>
