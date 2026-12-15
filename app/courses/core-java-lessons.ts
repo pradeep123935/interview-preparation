@@ -722,33 +722,33 @@ export const coreLessons: Partial<Record<number, CoreLesson>> = {
       },
       {
         "title": "Streams Basics",
-        "body": "A stream processes a source through a pipeline. Intermediate stages are lazy, and a terminal operation consumes the stream. Recreate the stream if you need another traversal.",
-        "example": "List.of(\"Al\", \"Ada\").stream().filter(s -> s.length() > 2) describes work. Calling count() starts the terminal operation and produces 1."
+        "body": "A stream describes a single traversal of a source. Calling filter or map builds a pipeline. A terminal operation requests results, and a sequential pipeline can process one element through several stages before reading the next. Once consumed, the stream cannot be reused. Call stream() again on the original list for another query.",
+        "example": "var first = List.of(\"Al\", \"Ada\", \"Grace\").stream().filter(s -> s.length() > 2).map(String::toUpperCase).findFirst(); Al fails the filter. Ada passes and becomes ADA. The result is Optional[ADA], so the pipeline can stop before Grace."
       },
       {
         "title": "Stream Operations",
-        "body": "Use filter to keep elements, map to transform one element, and flatMap to expand an element into zero or more. Pick the operation that expresses the intended change in cardinality.",
-        "example": "filter keeps orders with positive totals, map extracts one order ID per order, and flatMap turns each order's line-item list into individual line items."
+        "body": "Use filter to keep matching elements and map to transform each one. When a function returns a stream for each input, map gives you nested streams. flatMap joins their contents into one stream. An empty inner stream contributes zero elements.",
+        "example": "var ids = List.of(List.of(3, 1), List.<Integer>of(), List.of(2, 3)).stream().flatMap(List::stream).distinct().toList(); The flattened values are 3, 1, 2, 3. Removing duplicates preserves the first occurrence of each ID, giving [3, 1, 2]. Using map(List::stream) would produce three streams."
       },
       {
         "title": "Intermediate Operations",
-        "body": "Intermediate operations return another stream. Some, such as sorted, need to buffer data. Others, such as filter, can process elements as demand arrives.",
-        "example": "filter can pass matching values downstream as requested. An unsorted source generally needs buffering for sorted to know what comes first."
+        "body": "Operation order changes the answer. A filter can pass matches downstream immediately. distinct remembers seen values, and sorted generally buffers the entire unsorted input. For the second-highest distinct salary, remove duplicates before skipping the highest value.",
+        "example": "var second = List.of(90, 100, 100, 80).stream().distinct().sorted(Comparator.reverseOrder()).skip(1).findFirst(); Sorting distinct values gives [100, 90, 80]. Skipping one leaves 90 first. Without distinct the answer would be 100. With fewer than two unique salaries, findFirst returns Optional.empty()."
       },
       {
         "title": "Terminal Operations",
-        "body": "Terminal operations produce a result, effect, or search outcome. findFirst can short-circuit, while a reduction may need all elements.",
-        "example": "findFirst can stop at the first matching order. toList needs the complete set of matches."
+        "body": "Choose a terminal operation based on the result you need. anyMatch can stop at the first match. findFirst respects encounter order, while findAny may return any element. reduce combines values into one result. For numeric totals, mapToInt followed by sum avoids boxing during accumulation.",
+        "example": "var total = List.of(\"Java\", \"SQL\").stream().map(String::length).reduce(0, Integer::sum); The lengths are 4 and 3. Starting from zero gives 7. An empty stream returns the identity 0. The overload without an identity returns an empty Optional for empty input."
       },
       {
         "title": "Collectors",
-        "body": "Collectors package accumulation and combination. groupingBy retains multiple items per key. Two-argument toMap rejects duplicate keys unless you supply a merge policy in a suitable overload.",
-        "example": "If two invoices share a customer ID, groupingBy keeps them in one list. A two-argument toMap collector throws on the duplicate key."
+        "body": "Use groupingBy to collect values by key. Its downstream collector decides what each group stores. Use counting() for frequencies or summingInt for totals. Use toMap for one value per key and specify a merge function when keys can repeat.",
+        "example": "var counts = List.of(\"Java\", \"SQL\", \"Java\").stream().collect(Collectors.groupingBy(Function.identity(), Collectors.counting())); Java maps to 2L and SQL to 1L. Function.identity() uses each word as its own key. The counts are Long values. Map iteration order is unspecified, so compare entries independently of their printed order."
       },
       {
         "title": "Parallel Streams",
-        "body": "Parallel streams split work, often on the common fork/join pool. Avoid shared mutable accumulation. Use associative reduction and benchmark because small inputs or blocking stages may get slower.",
-        "example": "Adding to an ordinary ArrayList from a parallel forEach is unsafe. Collect results with a suitable collector that combines partial results."
+        "body": "A parallel reduction splits input into partitions and combines partial answers. The identity must leave a value unchanged and the operation must be associative, so regrouping is safe. Addition works with zero. Subtraction fails because (8 − 3) − 2 differs from 8 − (3 − 2).",
+        "example": "var squares = List.of(1, 2, 3, 4).parallelStream().map(n -> n * n).toList(); The ordered result is [1, 4, 9, 16] even if workers finish out of order. A parallel forEach that appends to a shared ArrayList risks lost updates. For small inputs, splitting work can cost more than it saves. Benchmark with realistic data."
       },
       {
         "title": "Optional Class",
@@ -757,8 +757,8 @@ export const coreLessons: Partial<Record<number, CoreLesson>> = {
       }
     ],
     "exercise": {
-      "prompt": "A stream sends two invoices with the same customer ID to Collectors.toMap(Invoice::customerId, Function.identity()). What happens, and how can you keep both invoices?",
-      "answer": "The collector throws on the duplicate key. Use groupingBy(Invoice::customerId) to retain a list per customer."
+      "prompt": "Two invoices for customer A have amounts 40 and 60. What happens with Collectors.toMap(Invoice::customerId, Function.identity())? How would you keep both invoices or return a total per customer?",
+      "answer": "The two-argument toMap throws IllegalStateException on the second A. Use Collectors.groupingBy(Invoice::customerId) to keep both invoices in a list. For integer amounts, invoices.stream().collect(Collectors.toMap(Invoice::customerId, Invoice::amount, Integer::sum)) merges 40 and 60 into 100. Choosing the last invoice instead would lose the first amount."
     }
   },
   "17": {
