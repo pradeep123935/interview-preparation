@@ -2,6 +2,7 @@ import { javaLessonIds, topicIds } from "./java-lesson-ids"
 import Link from "next/link"
 import ChapterQuiz from "./chapter-quiz"
 import Introduction from "./introduction"
+import Walkthrough from "./walkthrough"
 import ConceptExample from "./concept-example"
 import LessonCompletion, { CourseProgress, LessonProgressProvider, ProgressMark } from "./lesson-completion"
 import { coreLessons } from "./core-java-lessons"
@@ -109,6 +110,7 @@ function JavaCoursePage({ topic, view, concept }: JavaPrepProps) {
               <h2>{section.title}</h2>
               <p>{section.body}</p>
               <ConceptExample>{section.example}</ConceptExample>
+              <Walkthrough topic={index + 1} title={section.title} />
               {current === 0 && <details className={reader.code}>
                 <summary>{chapter.exampleTitle ?? "Show code example"}</summary>
                 {chapter.diagram && <ol className={styles.flow} aria-label="Concept flow">
