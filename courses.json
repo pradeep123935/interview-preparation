@@ -1,0 +1,20 @@
+[
+  ["sql","SQL","Structured Query Language"],
+  ["java","Java",""],
+  ["javascript","JavaScript","JS"],
+  ["reactjs","ReactJS","React"],
+  ["spring-boot","Spring Boot","Spring"],
+  ["quarkus","Quarkus",""],
+  ["dsa","DSA","Data Structures and Algorithms"],
+  ["system-design","System Design","Architecture"],
+  ["low-level-design","Low Level Design","LLD"],
+  ["agentic-ai","Agentic AI","Agents"],
+  ["redis","Redis",""],
+  ["docker","Docker",""],
+  ["kubernetes","Kubernetes","K8s"],
+  ["os","OS","Operating Systems"],
+  ["dbms","DBMS","Database Management Systems"],
+  ["kafka","Kafka","Apache Kafka"],
+  ["computer-networks","Computer Networks","Networking"],
+  ["python","Python",""]
+]

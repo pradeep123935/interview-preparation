@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
+import Link from "next/link"
 import Brand from "./brand"
-import { Appearance } from "./courses/reactjs/notebook"
+import { Appearance } from "./controls"
 import "./theme.css"
 
 export const metadata = { title: "DeepPrep" }
@@ -15,7 +16,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: initTheme }} /></head>
       <body>
-        <header><div className="bar"><Brand /><Appearance /></div></header>
+        <header><div className="bar"><Brand /><Link className="nav" href="/">Courses</Link><Appearance /></div></header>
         {children}
       </body>
     </html>

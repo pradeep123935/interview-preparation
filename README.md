@@ -1,14 +1,17 @@
 # DeepPrep
 
-[ReactJS topic notebook](https://pradeep123935.github.io/interview-preparation/courses/reactjs/)
+[Course catalog](https://pradeep123935.github.io/interview-preparation/)
 
-Use **Add topic** to save a title and optional notes. Expand a topic to edit or delete it. Search matches both titles and notes.
+This is a read-only Next.js static site. The 18 course names, slugs and search aliases are listed in [courses.json](courses.json). No sample articles are included.
 
-The site stores topics and theme preference in local storage for this browser and origin. Export a JSON backup before clearing browser data or moving devices. Import adds entries and skips identical title and body pairs. Editing the notebook does not publish notes to GitHub.
+## Publish a post
+
+1. Create a file at `content/<course-slug>/01-article-name.md` using lowercase letters, digits and hyphens. Use zero-padded prefixes for reading order.
+2. Start with a single `# Title` line and a short opening paragraph. Separate paragraphs and headings with blank lines.
+3. The supported Markdown subset includes second- and third-level headings, bold, inline code, HTTPS links, simple lists, blockquotes and fenced code. The reader escapes raw HTML. Code colors cover common keywords, strings and comments.
+4. Optionally place a matching wide image at `public/covers/<course-slug>/01-article-name.webp`. Otherwise the course illustration is used.
+5. Push to master. GitHub Pages rebuilds article lists, counts, navigation and estimated reading times at 220 words per minute.
 
 ## Run locally
 
-```sh
-npm ci
-npm run dev
-```
+Use Node 22, then run `npm ci` and `npm run dev`. The production command is `npm run build -- --webpack`. The prebuild script prepares WebP covers from the original artwork in art/. Set NEXT_PUBLIC_BASE_PATH to the repository path when deploying under a subdirectory.
