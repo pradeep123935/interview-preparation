@@ -1,8 +1,10 @@
 # DeepPrep
 
-[ReactJS learning notes](https://pradeep123935.github.io/interview-preparation/courses/reactjs/)
+[ReactJS topic notebook](https://pradeep123935.github.io/interview-preparation/courses/reactjs/)
 
-To publish a note, add an entry with a unique title and a plain-text body to the notes array in [notes.ts](app/courses/reactjs/notes.ts). The home page and course page use the same notes.
+Use **Add topic** to save a title and optional notes. Expand a topic to edit or delete it. Search matches both titles and notes.
+
+The site stores topics and theme preference in local storage for this browser and origin. Export a JSON backup before clearing browser data or moving devices. Import adds entries and skips identical title and body pairs. Editing the notebook does not publish notes to GitHub.
 
 ## Run locally
 
