@@ -1,10 +1,10 @@
-# React useEffect Best Practices and When to Use TanStack Query
+# React useEffect Best Practices, Reactive Values and Dependencies
 
 Typing a review reconnects the stock feed. Switching products shows the wrong price. How do you fix both bugs without hiding a dependency warning?
 
 Imagine a shop with a product page for a pair of headphones. It shows the current price, the number of units left and a review box. You switch to a keyboard, then go back to the headphones. The page needs to show the right price and stock at every step, even on a slow connection.
 
-We'll use that page to answer three questions. Which work belongs in an Effect? How do you decide what goes in the dependency array? And when is it worth using a library for API data?
+Start with the stock feed. If you change the product, React should reconnect. If you type a review, it should leave the connection alone. Both actions render the component again. What tells React which one matters to the feed?
 
 ## 1. Start with what caused the work
 
@@ -32,10 +32,10 @@ This also removes a possible bug. You can no longer update the quantity and forg
 Compute a total | Render | The answer follows from data you already have.
 Submit a review | Event handler | The user deliberately clicked Submit.
 Follow live stock | Effect | An external connection must follow the visible product.
-Read a price | Loader or query | The server owns the data and it can go stale.
+Track elapsed time | Effect | Start a timer while the preview is open and stop it when the preview closes.
 :::
 
-The distinction between submitting a review and following stock matters. Reopening a page should reconnect the stock feed. It should never submit yesterday's review a second time. Start the submission in the form's `onSubmit` handler. If you use TanStack Query, that handler can call a mutation.
+The distinction between submitting a review and following stock matters. Reopening a page should reconnect the stock feed. It should never submit yesterday's review a second time. Start the submission in the form's `onSubmit` handler.
 
 > Ask yourself what should happen if the user simply returns to this screen. If the work should happen only after a deliberate action, put it in the handler for that action.
 
@@ -84,9 +84,85 @@ The same pattern applies to timers, browser events and other subscriptions. Pair
 
 With Strict Mode enabled at the root, React can run an extra setup, cleanup and setup cycle in development. If you end up with two active connections, the test exposed missing cleanup. A `useRef` flag that blocks the second setup can leave the component disconnected after the first cleanup. Fix the cleanup and check how many connections remain active.
 
-## 3. Build the dependency array from the code
+## 3. Which fields are reactive?
 
-A dependency is a value the Effect reads that can change from one render to the next. Read both the setup and the cleanup. Include reactive values used in callbacks they create, too.
+Imagine pausing the product page twice and writing down the values you see on each render. A **reactive value** is a value from React's render data flow that can differ between those snapshots. Common examples are props, state, values read from context, and variables or functions you define while rendering.
+
+**Reactive** and **a dependency of this Effect** mean different things. The review text is reactive because it changes as you type. It belongs in the dependency list only if the Effect reads it. Let's work through a concrete example.
+
+### Is a field like product.id reactive?
+
+Suppose the parent passes a `product` object with two fields, `id` and `name`. The store has a default region in context. Shoppers can override it by choosing a delivery region. Our stock service identifies a feed by product ID and region.
+
+```jsx
+// Inside the component, product is a prop.
+const productId = product.id
+const defaultRegion = useContext(RegionContext)
+const [selectedRegion, setSelectedRegion] = useState(null)
+const [review, setReview] = useState("")
+
+const region = selectedRegion ?? defaultRegion
+const channel = productId + "/" + region
+
+useEffect(() => {
+  const subscription = stockService.open(channel)
+  return () => subscription.close()
+}, [channel])
+```
+
+Here `stockService` is an imported helper. The operator `??` uses the default region when the shopper hasn't chosen one. The Effect only needs the final channel string. Try predicting what happens after each change.
+
+:::timeline Which changes reconnect the stock feed?
+Open product 7 | 7/Delhi | There is no selection yet. The default is Delhi, so React opens that channel.
+Type a review | 7/Delhi | The review state changes. The channel string stays equal, so the connection stays open.
+Select Pune | 7/Pune | React closes the Delhi subscription and opens the Pune subscription.
+Default changes to Goa | 7/Pune | The explicit Pune selection still wins. The component renders, but the Effect skips this change.
+Open product 9 | 9/Pune | The product ID changes. React replaces the subscription.
+:::
+
+Notice the fourth step. A context update caused a render, yet the value read by the Effect stayed the same. **Rendering the component and restarting an Effect are separate decisions.**
+
+### How can a const be reactive?
+
+`const` stops you from reassigning a variable during one call to the component. React calls your component function again on the next render. That new call calculates a new `channel`. It can be different from the one the previous call calculated.
+
+Here the Effect reads `channel`, so `[channel]` is sufficient. If you build the string inside the Effect instead, it now reads two values from the component. The dependencies change accordingly.
+
+```jsx
+useEffect(() => {
+  const channel = productId + "/" + region
+  const subscription = stockService.open(channel)
+  return () => subscription.close()
+}, [productId, region])
+```
+
+The two versions follow the same stock feed. In the second version, `channel` and `subscription` are local to one setup. The cleanup remembers that specific subscription, so neither local variable goes in the array.
+
+What if the product name changes but the ID stays the same? If the parent passes a new object, `[product]` would reconnect even though the service only needs the ID. Reading `product.id` into `productId` lets the Effect depend on the exact field it needs. If the Effect also reads `product.name`, that field must be accounted for too.
+
+React does not watch fields for mutations. Changing `product.id` in place cannot by itself schedule a render. Update the source state immutably so React can render with the new value and compare dependencies.
+
+### How to build a dependency array
+
+Read the setup, cleanup and any callbacks created inside the Effect. Identify the values they read from the component. Include those reactive values, even ones used only during cleanup. If a callback arrives as a prop, its parent can replace it.
+
+```jsx
+function StockListener({ productId, onStockChange }) {
+  useEffect(() => {
+    const feed = stockService.open(productId)
+    feed.addListener(onStockChange)
+
+    return () => {
+      feed.removeListener(onStockChange)
+      feed.close()
+    }
+  }, [productId, onStockChange])
+
+  return null
+}
+```
+
+If the parent supplies a different callback, the old feed still holds the old listener. Cleanup needs that exact function reference to remove it. React runs the previous cleanup before setting up the new listener. Omitting `onStockChange` could leave the feed calling an outdated function.
 
 - `useEffect(sync)` runs after every commit of this component.
 - `useEffect(sync, [])` sets up on mount. Use this when the code reads no changing reactive values. Remounting sets it up again.
@@ -94,9 +170,9 @@ A dependency is a value the Effect reads that can change from one render to the 
 
 Keep the list inline with a fixed number of entries. React checks each position using `Object.is`. Two strings with the same contents compare equal. Two separately created objects compare different, even when their fields match.
 
-### What belongs in the list?
+### Which values can stay out?
 
-Suppose shoppers in different regions see different stock levels. The product ID comes from props, the region comes from context, and typing a review changes local state.
+Here is another version using a helper that accepts an options object and a callback. Assume the shopper uses the default region.
 
 ```jsx
 const region = useContext(RegionContext)
@@ -111,7 +187,7 @@ useEffect(() => {
 
 - **Include productId and region.** Both determine which feed you should hear from. A new region must replace the old connection even if the product stays the same.
 - **Leave out review.** The Effect never reads it. Including it would reconnect on every keystroke.
-- **Leave out setStock.** React guarantees a stable setter from `useState`. The same applies to the dispatch function returned by `useReducer`. Including these stable values is harmless.
+- **Leave out setStock.** React guarantees a stable setter from `useState`. The same applies to the dispatch function returned by `useReducer`. The `stock` state itself is reactive, but calling `setStock` does not read `stock`. Including these stable values is harmless.
 - **Leave out options.** It is created inside the Effect from the dependencies already listed.
 - **Leave out the imported helper.** An ordinary module-level function is outside the component's render scope. If a parent supplies that function as a prop, include it.
 
@@ -207,40 +283,18 @@ Fetching a price looks simple until you open headphones, quickly switch to a key
 
 Both responses are valid. Only one belongs to the page the user is viewing. This is a **race condition**. The timings are illustrative.
 
-### Choose who should load the data
+### When should you use a third-party tool?
 
-- **Initial page data.** If your framework provides server-side data loading or a route loader, start there. For example, a Next.js App Router Server Component can fetch a product before sending the page. Effects run only in the browser. Waiting for a parent Effect to finish before a child even starts its request can create a slow chain of requests.
-- **Repeated client-side reads.** For a dashboard, product search or data shared across screens, I recommend TanStack Query, formerly React Query, when you need caching, request sharing, retries or background refreshes. These are common reasons to avoid writing a separate fetching Effect in every component.
-- **A small isolated browser request.** A manual Effect can be reasonable when the request follows a visible component, the result needs no shared cache and your app has no suitable data layer. You take responsibility for errors, changing inputs and late responses.
-- **A deliberate write.** Saving a review or placing an order belongs in a user action. Call your API from the handler or use a mutation. Mounting a component is a poor signal of purchase intent.
+- **Use an Effect** when a small browser-only preview should fetch one product whenever its ID changes. This works well if only that preview needs the result and you can handle loading, errors and cleanup locally.
+- **Consider a third-party data-fetching library** when several screens request the same products and you need shared caching, duplicate request prevention, retries or background updates. A basic HTTP client can send requests but may leave those responsibilities to you.
+- **Use the framework's data loader** when the page needs data for its initial display and your framework supports it. Effects run only in the browser, so waiting for one can delay the first useful screen.
+- **Use the event handler** when the user deliberately clicks Save or Place order. Reopening a page should never repeat a purchase.
 
-A framework loader and a client cache can work together. For example, load the initial page on the server and let a client query keep a frequently changing price fresh. Avoid fetching the same data twice by sharing the initial result through the framework's supported integration.
+## 6. Fetch safely when an Effect is justified
 
-## 6. Load the price with TanStack Query
+Let's build that small product preview. Opening it starts a request, switching products replaces the request and closing it cancels the remaining work. Assume each product has a valid ID and the API returns JSON such as `{ "price": 2000 }`.
 
-Here is a small client-side React example using TanStack Query v5. Assume the shop's endpoint returns JSON like `{ "price": 2000 }` and the price is in rupees. Install the package with `npm install @tanstack/react-query`.
-
-For a browser-only application, create one client outside the rendering function and provide it to the component tree. Recreating the client during each render would discard the cache you want to reuse.
-
-```jsx
-import {
-  QueryClient,
-  QueryClientProvider,
-  useQuery
-} from "@tanstack/react-query"
-
-const client = new QueryClient()
-
-export default function App() {
-  return (
-    <QueryClientProvider client={client}>
-      <Price productId="headphones" />
-    </QueryClientProvider>
-  )
-}
-```
-
-Keep the request in a plain function. This lets us reuse it in the manual example later. The `fetch` Promise can resolve for an HTTP error such as a 404, so check `response.ok` and throw when the request failed.
+Define this helper outside the component. It receives everything it needs through arguments. Check `response.ok` because an HTTP error such as a 404 can still produce a response.
 
 ```js
 async function getProduct(productId, signal) {
@@ -257,61 +311,7 @@ async function getProduct(productId, signal) {
 }
 ```
 
-Now describe which product this component wants. Assume the parent supplies a valid product ID.
-
-```jsx
-function Price({ productId }) {
-  const query = useQuery({
-    queryKey: ["product", productId],
-    queryFn: ({ signal }) => getProduct(productId, signal),
-    staleTime: 60_000
-  })
-
-  if (query.isPending) return <p>Loading price…</p>
-  if (!query.data) {
-    return (
-      <button onClick={() => query.refetch()}>
-        Price unavailable. Try again
-      </button>
-    )
-  }
-
-  return (
-    <p>
-      ₹{query.data.price}
-      {query.isFetching && " · Updating…"}
-      {query.isError && " · Last update failed"}
-    </p>
-  )
-}
-```
-
-### What did we gain?
-
-**Separate results.** The query key identifies a cache entry. Headphones and keyboards have different keys, so a late headphones response cannot replace the keyboard entry. If region or currency changes the returned price, include those inputs in the key and send them to the API. A constant key like `["product"]` would incorrectly treat all products as the same record.
-
-**Shared work.** Components using the same query client and key can read the same cached result and share an in-flight request. You don't have to pass the response through every parent or copy it into another state variable.
-
-**A freshness policy.** In this example, a successful response is fresh for 60 seconds unless invalidated. By default, TanStack Query treats cached data as stale immediately. Stale data can still be displayed while the library checks for updates.
-
-:::timeline Reopening the same product with a 60-second staleTime
-First visit | Fetch A | No cached price exists. Show a loading message.
-After 20 seconds | Reuse A | A fresh cache entry can satisfy the new mount.
-After 60 seconds | A becomes stale | Time passing alone does not start a request.
-After 90 seconds | Revisit A | If still cached, show the price and refresh in the background under the default mount policy.
-:::
-
-Freshness and retention are separate. `staleTime` controls when the data is considered stale. `gcTime` controls how long an inactive query stays in the cache. A 60-second freshness window is an example, not a rule for pricing. A checkout system should always confirm the final price on the server.
-
-**Cancellation.** TanStack Query supplies an `AbortSignal`. Passing it to `fetch` lets the network request respond to cancellation. Separate keys protect the displayed result even when a request completes. Cancellation can also save unnecessary work.
-
-### When would I skip the library?
-
-If your route loader already provides everything the screen needs, adding a second data layer may add complexity. A calculator, an unsaved form and a filtered list of already loaded items can all use ordinary React state or calculations. A WebSocket still needs an owner to open and close it, even if incoming messages update a query cache.
-
-## 7. Fetch safely when an Effect is justified
-
-Suppose you are building a small product preview inside an existing browser widget. There is no router or shared cache, and opening the preview should load the selected item. Here's what a manual implementation has to do. It uses the same `getProduct` helper and React's `useState` and `useEffect` Hooks.
+Now look for the reactive values used by the Effect. Before reading the last line of the Hook, try to predict its dependency array.
 
 ```jsx
 function Preview({ productId }) {
@@ -355,11 +355,11 @@ Read the example in the order the shopper experiences it.
 4. Cleanup marks the previous work inactive and asks the browser to abort it. The flag prevents a late completion or cancellation error from updating the old result.
 5. The current request can show either the price or an error. If the widget closes, cleanup runs again for the remaining request.
 
-This version has no shared cache, automatic retries or background refetch policy. If several screens start copying this logic, that is a good time to adopt a data layer.
+**Why only `[productId]`?** The ID comes from props. The helper is outside the component. The state setter is stable. The controller, flag and loading function belong to a single setup. The Effect writes a result but never reads `result`. Adding it as a dependency would start a new request after each successful update.
 
-### What if the user types a search term?
+## 7. Clean up a pending search timer
 
-A cache can share identical requests, but `"ip"` and `"iphone"` are different keys. To wait for a pause in typing, debounce the term you send to the query. Keep the input itself bound to the immediate text so typing stays responsive.
+Suppose a shopper types the word "iphone" quickly. The input should respond on every keystroke, but the search can wait for a short pause. This is called debouncing. A timer is an external resource, so it gives us another good reason to use an Effect.
 
 ```jsx
 function useDebouncedTerm(text) {
@@ -374,21 +374,23 @@ function useDebouncedTerm(text) {
 }
 ```
 
-Use the returned term in both the search query key and its request. With TanStack Query, `enabled: term.length >= 2` can skip very short searches. The timer is a good use of an Effect. The query manages the server response. Debouncing prevents some requests from starting, while cancellation deals with work already in progress.
+When the shopper types `i`, React starts a timer. If `p` arrives 100 milliseconds later, cleanup clears the first timer before a new one starts. After 300 milliseconds of silence, the surviving timer updates `term`. Use that value to drive the search. Clearing a timer prevents a request from starting. If a request has already started, handle it separately with the cancellation pattern above.
+
+The number `300` is fixed here. If you change the Hook to accept a `delayMs` argument and use it in `setTimeout`, the array becomes `[text, delayMs]`.
 
 ## 8. Test your understanding
 
 **A shopper changes the theme and the product API runs again. Where do you look first?**
 
-Inspect the Network panel to see which request fired. Check whether the component remounted, whether the Effect combines unrelated work, and whether an object or function dependency changed identity. With a query library, also check freshness and refetch settings. A component render alone does not prove a network request occurred.
+Inspect the Network panel to see which request fired. Check whether the component remounted, whether the Effect combines unrelated work, and whether an object or function dependency changed identity. A render alone does not prove a network request occurred.
 
-**Can you put an object in a query key if objects cause problems in an Effect?**
+**If the review text is reactive, why can we leave it out of the stock Effect?**
 
-Yes. React compares Effect dependencies by identity for objects. TanStack Query hashes serializable query keys by their contents. An object such as `{ page, category }` inside a query key can represent filters even when it is recreated. Keep the array order consistent.
+The stock Effect reads the channel. Typing changes the review without changing that channel. A separate Effect that saves a draft after a pause would read `review` and would need it as a dependency. The same field can belong in one Effect and be irrelevant to another.
 
 **How would you verify the fix?**
 
-Open the Network panel, type a review and confirm the stock feed stays connected. Switch products on a throttled connection and check that the previous price never appears under the new title. Then return to a recently visited product and check whether the observed request matches your freshness policy.
+Open the Network panel, type a review and confirm the stock feed stays connected. Switch products on a throttled connection and check that the previous price never appears under the new title. Close the preview while the request is pending and confirm that cleanup cancels it.
 
 > For an interview, start by naming the work. Calculate derived values during rendering, perform deliberate actions in handlers, synchronize external resources in Effects, and give shared server data a clear owner.
 
@@ -397,7 +399,4 @@ Open the Network panel, type a review and confirm the stock feed stays connected
 - [React guidance on useEffect](https://react.dev/reference/react/useEffect)
 - [Removing Effect Dependencies](https://react.dev/learn/removing-effect-dependencies)
 - [You Might Not Need an Effect](https://react.dev/learn/you-might-not-need-an-effect)
-- [TanStack Query quick start](https://tanstack.com/query/latest/docs/framework/react/quick-start)
-- [Query keys](https://tanstack.com/query/latest/docs/framework/react/guides/query-keys)
-- [Important defaults](https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults)
-- [Query cancellation](https://tanstack.com/query/latest/docs/framework/react/guides/query-cancellation)
+- [Lifecycle of Reactive Effects](https://react.dev/learn/lifecycle-of-reactive-effects)
