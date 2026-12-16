@@ -18,3 +18,16 @@
   .flow b { display: inline; margin-right: 12px; }
   .lesson pre { font-size: 13px; padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
 }
+
+.lesson > p { max-width: 72ch; margin-block: 14px; line-height: 1.8; }
+.lesson .part { margin-top: 34px; scroll-margin-top: 20px; }
+.contents { margin: 20px 0; border-block: 1px solid #ccc8be; }
+.contents[open] { padding-bottom: 16px; }
+.contents ol { margin: 0 0 8px; padding-inline-start: 22px; }
+.contents a { color: var(--ink); display: inline-block; padding: 5px 0; text-underline-offset: 3px; }
+.recap { padding: 18px; background: var(--mint); border-radius: 10px; scroll-margin-top: 16px; }
+.lesson details p { margin-top: 10px; }
+@media (max-width: 650px) {
+  .contents a { padding: 10px 0; }
+  .lesson .part { margin-top: 26px; }
+}

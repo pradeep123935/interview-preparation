@@ -31,7 +31,7 @@ var enabled = runner.withPropertyValues(
 enabled.run(ctx -> assertThat(ctx)
     .hasSingleBean(Receipts.class));
 
-Receipts custom = id -> {};
+Receipts custom = new ConsoleReceipts();
 enabled.withBean(Receipts.class, () -> custom)
     .run(ctx -> {
         assertThat(ctx).hasSingleBean(Receipts.class);
@@ -51,22 +51,33 @@ export default async function SpringLesson({ params }: Props) {
       <p className={reader.conceptIndex}>Spring Boot · Module 1 · Lesson {i + 1} of {lessons.length}</p>
       <h1>{item.title}</h1>
       <p>{item.idea}</p>
-      <ol className={styles.flow} aria-label="Concept diagram">
-        {item.flow.map((step, n) => <li key={step}><b>{n + 1}</b>{step}</li>)}
-      </ol>
-      <h2>Order service example</h2>
-      <small>{lesson === "starters" ? "Maven dependency excerpt" : "Java excerpt · Imports and supporting types omitted"}</small>
-      <pre tabIndex={0}><code>{item.code}</code></pre>
-      <p>{item.why}</p>
+      <details className={styles.contents}>
+        <summary>In this lesson</summary>
+        <ol>{item.blocks.map((block, n) => block.heading &&
+          <li key={n}><a href={"#part-" + n}>{block.heading}</a></li>)}</ol>
+        <a href="#review">Key takeaway and practice</a>
+      </details>
+      {item.blocks.map((block, n) => {
+        if (block.heading) return <h2 className={styles.part} id={"part-" + n} key={n}>{block.heading}</h2>
+        if (block.code) return <pre key={n} tabIndex={0}><code>{block.code}</code></pre>
+        if (block.diagram) return <ol key={n} className={styles.flow} aria-label="Concept diagram">
+          {item.flow.map((step, position) => <li key={step}><b>{position + 1}</b>{step}</li>)}
+        </ol>
+        return <p key={n}>{block.text}</p>
+      })}
       {last && <section>
         <h2>Test the library</h2>
         <p>Create this resource inside the library and add the class name on one line.</p>
         <pre tabIndex={0}><code>{"src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports"}</code></pre>
         <pre tabIndex={0}><code>com.acme.receipts.ReceiptAutoConfiguration</code></pre>
-        <p>With spring-boot-starter-test available, try these checks inside a JUnit test using AssertJ and Spring Boot’s ApplicationContextRunner.</p>
+        <p>Place the test in com.acme.receipts so it can use ConsoleReceipts. With spring-boot-starter-test available, put these checks inside a JUnit test method. Each assertion checks what the container actually created.</p>
         <pre tabIndex={0}><code>{test}</code></pre>
         <p>For a final check, run a separate consumer with the library on its classpath and no explicit import. Enable the property and confirm that the default sender handles order A17.</p>
       </section>}
+      <section id="review" className={styles.recap}>
+        <h2>Key takeaway</h2>
+        <p>{item.summary}</p>
+      </section>
       <section className={reader.exercise}>
         <h2>Practice out loud</h2>
         <p>{item.question}</p>

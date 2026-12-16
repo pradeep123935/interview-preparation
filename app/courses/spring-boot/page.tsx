@@ -11,11 +11,12 @@ export default function SpringCourse() {
     <section className={reader.hero}>
       <strong>Spring Boot · Module 1</strong>
       <h1>Spring Core and Boot internals</h1>
-      <p>Build an order service, explain how Spring wires it and troubleshoot startup failures.</p>
+      <p>Start with a shop written in plain Java. Learn why it needs a receipt sender, how Spring supplies one and what happens when the app starts.</p>
       <div className={reader.heroActions}><Link className="linkButton" href={springIds[0]}>Start with checkout →</Link></div>
     </section>
     <section className={reader.catalog}>
       <header className={reader.catalogHeader}><h2>Course outline</h2><p>{lessons.length} lessons · {lessons.length} practice questions</p></header>
+      <p>Start with lesson 1 if Spring is new to you. Run the complete Demo.java example there. Later lessons use separate excerpts to explore one change at a time. Each excerpt assumes the relevant Spring libraries and imports. Try answering the interview question before revealing the explanation.</p>
       <div className={reader.catalogProgress}><CourseProgress /></div>
       <div className={reader.groups}>
         {groups.map((label, group) => {
