@@ -1,8 +1,9 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { courses, cover, route, stats } from "../../catalog"
+import { courses, route, stats } from "../../catalog"
 import { articlesFor } from "../../posts"
-import { ReadingProgress } from "../../controls"
+import { BannerArt } from "../../banner-art"
+import { CourseVisit, ReadingProgress } from "../../controls"
 import { Markdown } from "../../markdown"
 
 export const dynamicParams = false
@@ -33,6 +34,7 @@ export default async function CoursePage({params}: Props) {
   const {course, posts, index} = resolve((await params).parts)
   const post = posts[index]
   if (post) return <main className="reader">
+    <CourseVisit slug={course.slug} />
     <ReadingProgress />
     <Link className="back" href={route(course.slug)}>← {course.title}</Link>
     <div className="kicker">Article {index + 1} of {posts.length}</div>
@@ -46,9 +48,10 @@ export default async function CoursePage({params}: Props) {
     </nav>
   </main>
   return <main className="course">
+    <CourseVisit slug={course.slug} />
     <nav className="crumb"><Link href="/">Courses</Link> / {course.title}</nav>
-    <section className={"banner " + (course.slug === "reactjs" ? "react" : "")}>
-      <img src={cover(course.slug === "reactjs" ? "feature" : course.slug)} alt=""/>
+    <section className="banner">
+      <BannerArt slug={course.slug} />
       <div><h1>{course.title}</h1>
       <p>{stats({count:posts.length, minutes:posts.reduce((n,p)=>n+p.minutes,0)})}</p></div>
     </section>

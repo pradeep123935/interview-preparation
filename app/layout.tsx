@@ -7,6 +7,7 @@ import "./theme.css"
 export const metadata = { title: "DeepPrep" }
 
 const initTheme = `try {
+  if (localStorage.getItem("deepprep:last-course")) document.documentElement.dataset.returning = "true"
   const theme = localStorage.getItem("deepprep:theme")
   if (theme === "dark" || theme === "light") document.documentElement.dataset.theme = theme
 } catch {}`

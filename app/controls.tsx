@@ -1,6 +1,7 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useLayoutEffect, useState } from "react"
+import { BannerArt } from "./banner-art"
 import Link from "next/link"
 import { cover, route, stats, type Summary } from "./catalog"
 
@@ -24,16 +25,48 @@ function Arrow() {
   return <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
 }
 
+const courseKey = "deepprep:last-course"
+let recent = ""
+
+export function CourseVisit({slug}: {slug: string}) {
+  useLayoutEffect(() => {
+    function remember() {
+      recent = slug
+      try { localStorage.setItem(courseKey, slug) } catch { /* Use in-memory navigation. */ }
+    }
+    remember()
+    window.addEventListener("pageshow", remember)
+    return () => window.removeEventListener("pageshow", remember)
+  }, [slug])
+  return null
+}
+
 export function Catalog({items}: {items: Summary[]}) {
   const [query, setQuery] = useState("")
-  const current = items.find(c => c.slug === "reactjs")!
+  const [last, setLast] = useState<string | null>(null)
+  useLayoutEffect(() => {
+    function restore() {
+      let slug = recent
+      try { slug = localStorage.getItem(courseKey) ?? "" } catch { /* Storage may be unavailable. */ }
+      setLast(slug)
+    }
+    restore()
+    window.addEventListener("pageshow", restore)
+    window.addEventListener("storage", restore)
+    return () => {
+      window.removeEventListener("pageshow", restore)
+      window.removeEventListener("storage", restore)
+    }
+  }, [])
+  const visited = items.find(c => c.slug === last)
+  const current = visited ?? items.find(c => c.slug === "reactjs") ?? items[0]
   const clean = (s: string) => s.toLowerCase().replace(/[\s.-]+/g, "")
   const visible = items.filter(c => [c.title,c.aliases,c.slug].some(s => clean(s).includes(clean(query))))
   return <main className="catalog">
     <div className="intro"><h1>Courses</h1><p>Explore articles by topic.</p></div>
-    <section className="feature">
-      <img src={cover("feature")} alt="" fetchPriority="high" />
-      <div className="eyebrow">Currently learning</div>
+    <section className="feature" data-ready={last !== null}>
+      <BannerArt key={current.slug} slug={current.slug} />
+      <div className="eyebrow">{visited ? "Continue learning" : "Currently learning"}</div>
       <h2>{current.title}</h2>
       <p>{stats(current)}</p>
       <Link className="open" href={route(current.slug)}>Open course <Arrow /></Link>

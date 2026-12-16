@@ -30,10 +30,14 @@ h1 { font-size:clamp(36px,3.2vw,44px) }
 .intro p { font-size:17px; color:var(--text); margin-top:5px }
 .feature,.banner { position:relative; isolation:isolate; overflow:hidden; border-radius:16px; margin-inline:.35%; color:#040a0c; background:#dcf7f1 }
 .feature { padding:26px 3.7% }
-.feature img,.banner img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-2 }
-.feature img,.banner.react img { object-position:center 49%; width:106%; max-width:none }
 .eyebrow,.kicker { font-size:13px; font-weight:750; letter-spacing:.105em; text-transform:uppercase; color:#005b52; gap:11px }
 .eyebrow:before { content:""; width:.76em; height:.76em; border-radius:50%; background:#10c83d }
+[data-returning] .feature[data-ready=false] { visibility:hidden }
+.art { position:absolute; inset:0; z-index:-1; overflow:hidden; container-type:size; background-size:100% 100% }
+.art::before { content:""; position:absolute; inset:-35px; background:inherit; filter:blur(32px) }
+.art img { position:absolute; left:75%; top:50%; transform:translate(-75%,-50%); width:min(100%,400cqh); height:auto; mask-image:linear-gradient(90deg,transparent,black 46%,black 93%,transparent),linear-gradient(180deg,transparent,black 4%,black 96%,transparent); mask-composite:intersect }
+.banner h1,.feature h2 { max-width:55%; overflow-wrap:anywhere; text-wrap:balance }
+.banner h1 { font-size:clamp(32px,3.4vw,46px); margin-bottom:12px }
 .feature h2 { font-size:clamp(42px,4vw,54px); line-height:1.07; margin:8px 0 6px }
 .feature p,.banner p { font-size:17px; white-space:pre-wrap }
 .open { margin-top:16px; width:fit-content; gap:16px; background:#00645a; color:white; font-size:16px; font-weight:650; border-radius:11px; padding:0 20px; min-height:44px }
@@ -59,10 +63,6 @@ h1 { font-size:clamp(36px,3.2vw,44px) }
 .crumb a:hover,.sequence a:hover,.back:hover,.post:hover h3 { text-decoration:underline }
 .course { max-width:1140px }
 .banner { padding:clamp(36px,5vw,64px) 5%; margin:0 0 40px }
-.banner:not(.react):before { content:""; position:absolute; inset:0; background:linear-gradient(90deg,var(--surface) 37%,transparent 69%); z-index:-1 }
-.banner:not(.react) { color:var(--ink) }
-.banner:not(.react) img { width:63%; left:37% }
-.banner h1 { max-width:51%; font-size:clamp(32px,3.4vw,46px); margin-bottom:14px }
 .course h2 { margin-bottom:20px }
 .empty,.post { padding:24px 0; border-top:1px solid var(--line); color:var(--text); font-size:16px }
 .post { display:grid; grid-template-columns:32% 1fr; gap:24px; align-items:center }
@@ -84,7 +84,6 @@ article blockquote { border-left:4px solid var(--accent); margin:1em 0; padding-
 .sequence { border-top:1px solid var(--line); padding-top:16px; justify-content:space-between; flex-wrap:wrap; gap:16px }
 @media(max-width:950px) {
  .grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
- .feature img,.banner.react img { object-position:61% center }
  .feature { padding:22px 4% }
  .feature h2 { font-size:40px }
  .feature p { font-size:16px }
@@ -105,12 +104,12 @@ article blockquote { border-left:4px solid var(--accent); margin:1em 0; padding-
  h1 { font-size:32px }
  .intro p { font-size:16px }
  .feature,.banner { margin-inline:0; padding:16px }
- .feature img,.banner.react img { width:100%; object-position:69% center; opacity:.88 }
- .feature:before,.banner.react:before { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,#e2f9f4 10%,#e2f9f4ea 36%,transparent 72%) }
- .feature img { object-position:67% center; height:min(100%,47vw); margin-block:auto; mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent) }
- .banner.react img { object-position:64% center }
- .banner h1 { overflow-wrap:anywhere }
- .feature h2 { font-size:34px; margin:6px 0 3px }
+ .art img { width:112%; left:-8%; max-width:none; height:auto; top:50%; transform:translateY(-50%); mask-image:linear-gradient(180deg,transparent,black 8%,black 92%,transparent) }
+ .feature h2,.banner h1 { max-width:56%; font-size:clamp(22px,6.5vw,32px); line-height:1.12; margin:8px 0 6px }
+ .feature p,.banner p { max-width:56%; font-size:14px }
+ .banner { min-height:clamp(128px,36vw,200px); display:flex; flex-direction:column; justify-content:center; margin-bottom:24px }
+ .crumb { font-size:15px; margin-bottom:14px }
+ .feature { min-height:min(33vw,200px) }
  .eyebrow { font-size:11px; gap:6px }
  .open { margin-top:12px; font-size:15px; gap:8px; min-height:44px; padding:0 16px }
  .open svg { width:20px }
@@ -119,9 +118,6 @@ article blockquote { border-left:4px solid var(--accent); margin:1em 0; padding-
  .search { width:100% }
  .grid { grid-template-columns:1fr; gap:12px }
  .card h3 { font-size:19px }
- .banner h1 { max-width:60%; font-size:27px }
- .banner:not(.react):before { background:linear-gradient(90deg,var(--surface) 33%,transparent 78%) }
- .banner:not(.react) img { object-position:45% center }
  .post { grid-template-columns:1fr; gap:14px }
  .post img { width:100% }
 }
@@ -129,8 +125,16 @@ article blockquote { border-left:4px solid var(--accent); margin:1em 0; padding-
 .theme svg { width:23px }
 @media(max-width:540px) {
  .card { flex-direction:row; align-items:stretch; border-radius:11px }
- .card img { width:40%; aspect-ratio:auto; min-height:84px; object-fit:cover; min-width:0 }
+ .card img { width:39%; aspect-ratio:1.6; object-fit:cover; min-width:0; align-self:center; border-radius:9px; margin-left:8px }
  .card div { padding:12px; min-width:0; overflow-wrap:anywhere; justify-content:center }
  .card p { margin-top:0; font-size:14px }
+}
+@media(max-width:370px) {
+ .bar,main { width:calc(100% - 24px) }
+ .feature,.banner { padding:14px 12px }
+ .open { font-size:14px; padding:0 12px }
+ .eyebrow { font-size:10px; letter-spacing:.06em }
+ .card h3 { font-size:17px }
+ .card div { padding:12px 9px }
 }
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
