@@ -26,3 +26,7 @@ for (const [index, [slug]] of courses.entries()) {
   await banner.extract({left:0, top:(index % 6) * strip + 2, width:size.width, height:strip - 4})
     .webp({quality:92}).toFile("public/covers/banner-" + slug + ".webp")
 }
+
+await mkdir("public/covers/reactjs", { recursive: true })
+await sharp("art/01-useeffect-best-practices.png").resize({width:1500,withoutEnlargement:true})
+  .webp({quality:90}).toFile("public/covers/reactjs/01-useeffect-best-practices.webp")

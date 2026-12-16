@@ -15,11 +15,32 @@ function highlight(code: string) {
 }
 
 export function Markdown({body}: {body:string}) {
-  return body.split(/^\x60{3}[^\n]*$/gm).map((chunk,i) => {
+  const chunks = body.split(/^\x60{3}[^\n]*$/gm)
+  const sections = chunks.flatMap((part,i) => i % 2 ? [] :
+    part.split(/\n\s*\n/).map(s => s.trim()).filter(s => s.startsWith("## ")))
+  let section = 0
+  return <>
+    {sections.length >= 4 && <details className="contents">
+      <summary>In this article</summary>
+      <nav aria-label="Article contents">{sections.map((heading,n) =>
+        <a key={n} href={"#section-" + (n+1)}>{inline(heading.slice(3))}</a>)}</nav>
+    </details>}
+    {chunks.map((chunk,i) => {
     if (i % 2) return <pre key={i} tabIndex={0}><code>{highlight(chunk.trimEnd().replace(/^\n/,""))}</code></pre>
     return <Fragment key={i}>{chunk.trim().split(/\n\s*\n/).map((block,j) => {
       if (!block) return null
-      if (block.startsWith("## ")) return <h2 key={j}>{inline(block.slice(3))}</h2>
+      if (/^:::(timeline|choices) /.test(block) && block.endsWith("\n:::")) {
+        const [heading, ...rows] = block.slice(0,-4).split("\n")
+        const type = heading.startsWith(":::choices") ? "choices" : "timeline"
+        return <figure className={"lesson " + type} key={j}>
+          <figcaption>{heading.slice(type.length+4)}</figcaption>
+          <ol>{rows.map((row,k) => {
+            const [label, action, note] = row.split(" | ")
+            return <li key={k}><span>{label}</span><div><b>{action}</b>{note}</div></li>
+          })}</ol>
+        </figure>
+      }
+      if (block.startsWith("## ")) return <h2 key={j} id={"section-" + (++section)}>{inline(block.slice(3))}</h2>
       if (block.startsWith("### ")) return <h3 key={j}>{inline(block.slice(4))}</h3>
       if (block.startsWith("> ")) return <blockquote key={j}>{inline(block.slice(2))}</blockquote>
       if (/^(- |\d+\. )/.test(block)) {
@@ -28,5 +49,5 @@ export function Markdown({body}: {body:string}) {
       }
       return <p key={j}>{inline(block)}</p>
     })}</Fragment>
-  })
+  })}</>
 }

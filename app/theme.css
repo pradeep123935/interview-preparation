@@ -141,3 +141,40 @@ article blockquote { border-left:4px solid var(--accent); margin:1em 0; padding-
  :is(.feature,.banner):has(img[src$="/banner-miscellaneous.webp"]) :is(h1,h2) { font-size:clamp(17px,5.5vw,28px) }
 }
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
+
+.reader .meter { z-index:2 }
+.reader article { font-size:clamp(18px,1.45vw,21px) }
+.reader article h2 { scroll-margin-top:68px; line-height:1.2 }
+.reader article h3 { font-size:1.25em; margin-top:1.6em }
+.reader article li + li { margin-top:.5em }
+.reader article pre { font-size:clamp(13px,1.2vw,16px); padding:16px; max-width:100%; tab-size:2 }
+.reader article :not(pre)>code { font: .86em ui-monospace,monospace; background:color-mix(in srgb,var(--accent) 9%,transparent); padding:.08em .23em; border-radius:4px }
+.reader blockquote { margin:1.5em 0; padding:.9em 1.15em; background:color-mix(in srgb,var(--accent) 6%,transparent) }
+.contents,.lesson { font:16px/1.5 system-ui,sans-serif; border:1px solid var(--line); background:var(--surface); border-radius:16px; margin:1.6em 0 }
+.contents summary { padding:14px 20px; cursor:pointer; font-weight:650; color:var(--accent) }
+.contents nav { padding:0 20px 16px; display:grid; gap:8px }
+.lesson { padding:clamp(16px,3vw,28px); color:var(--text) }
+.lesson figcaption { font-size:1.18em; font-weight:700; line-height:1.3; color:var(--ink) }
+.lesson ol { list-style:none; margin:22px 0 0; padding:0 }
+.reader .lesson li { display:grid; grid-template-columns:30% 1fr; gap:22px; position:relative; margin:0 }
+.lesson li span { font-weight:650; color:var(--accent) }
+.lesson li b { display:block; color:var(--ink); margin-bottom:3px }
+.timeline li { padding:0 0 22px 26px }
+.timeline li:last-child { padding-bottom:0 }
+.timeline li::before { content:""; position:absolute; top:6px; left:1px; width:10px; height:10px; border:2px solid var(--accent); border-radius:50%; background:var(--surface) }
+.timeline li:not(:last-child)::after { content:""; position:absolute; left:7px; top:20px; height:calc(100% - 14px); width:2px; background:color-mix(in srgb,var(--accent) 35%,transparent) }
+.choices ol { display:grid; gap:12px }
+.choices li { align-items:center }
+.choices span { text-align:center; padding:10px 6px; border-radius:8px; background:color-mix(in srgb,var(--accent) 9%,transparent) }
+.choices li div { position:relative; padding-left:20px }
+.choices li div::before { content:"→"; position:absolute; left:-15px; top:50%; transform:translateY(-50%); color:var(--accent); font-size:23px }
+@media(max-width:600px) {
+ .lesson { font-size:15px }
+ .reader .lesson li { grid-template-columns:1fr; gap:5px }
+ .choices li div { padding:4px 0 8px 26px }
+ .choices li div::before { content:"↓"; left:3px; top:0; transform:none }
+ .choices span { text-align:left; padding:7px 12px }
+ .reader article h2 { font-size:1.42em }
+ .reader article pre { padding:12px }
+ .reader article ul,.reader article ol:not(.lesson ol) { padding-left:1.35em }
+}
