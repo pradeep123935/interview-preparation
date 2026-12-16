@@ -2,11 +2,13 @@
 
 [Course catalog](https://pradeep123935.github.io/interview-preparation/)
 
-This is a read-only Next.js static site. The 18 course names, slugs and search aliases are listed in [courses.json](courses.json). No sample articles are included.
+This is a read-only Next.js static site. The 19 course names, slugs and search aliases are listed in [courses.json](courses.json). No sample articles are included.
 
-The homepage shows the last course opened in this browser, including direct visits to articles. This preference stays in local storage. First-time visitors see ReactJS. Each sheet in art/ holds six courses in courses.json order, with one wide banner per row in the banner sheets.
+The homepage shows the last course opened in this browser, including direct visits to articles. This preference stays in local storage. First-time visitors see ReactJS. Miscellaneous uses its own artwork in `art/miscellaneous.png`. Each numbered sheet in art/ holds six courses in courses.json order, with one wide banner per row in the banner sheets.
 
 ## Publish a post
+
+For standalone posts, use `content/miscellaneous/01-my-first-post.md`.
 
 1. Create a file at `content/<course-slug>/01-article-name.md` using lowercase letters, digits and hyphens. Use zero-padded prefixes for reading order.
 2. Start with a single `# Title` line and a short opening paragraph. Separate paragraphs and headings with blank lines.

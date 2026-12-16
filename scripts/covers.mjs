@@ -4,6 +4,14 @@ import { mkdir, readFile } from "node:fs/promises"
 const courses = JSON.parse(await readFile("courses.json", "utf8"))
 await mkdir("public/covers", { recursive: true })
 for (const [index, [slug]] of courses.entries()) {
+  if (slug === "miscellaneous") {
+    const source = sharp("art/miscellaneous.png")
+    await source.clone().extract({left:0, top:52, width:2172, height:620})
+      .resize(1280).webp({quality:92}).toFile("public/covers/banner-" + slug + ".webp")
+    await source.clone().extract({left:814, top:60, width:1358, height:604})
+      .resize(764).webp({quality:90}).toFile("public/covers/" + slug + ".webp")
+    continue
+  }
   const sheet = sharp("art/sheet-" + Math.floor(index / 6) + ".png")
   const { width, height } = await sheet.metadata()
   const col = index % 2

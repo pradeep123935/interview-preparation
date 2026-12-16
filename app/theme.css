@@ -137,4 +137,7 @@ article blockquote { border-left:4px solid var(--accent); margin:1em 0; padding-
  .card h3 { font-size:17px }
  .card div { padding:12px 9px }
 }
+@media(max-width:540px) {
+ :is(.feature,.banner):has(img[src$="/banner-miscellaneous.webp"]) :is(h1,h2) { font-size:clamp(17px,5.5vw,28px) }
+}
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
