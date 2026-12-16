@@ -31,3 +31,11 @@
   .contents a { padding: 10px 0; }
   .lesson .part { margin-top: 26px; }
 }
+
+.pause { margin: 24px 0; padding: 16px 20px; background: var(--paper-highlight); border: 1px solid var(--ink); border-left: 6px solid var(--gold); border-radius: 9px; }
+.pause > strong { display: block; font-size: 18px; margin-bottom: 6px; }
+.pause > p { margin-bottom: 12px; }
+.pause details { border-top: 1px solid #d5cec0; }
+.pause summary { min-height: 44px; }
+.pause details p { margin: 0 0 12px; }
+.lesson nav a { max-width: 100%; text-align: center; }

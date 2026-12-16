@@ -58,6 +58,12 @@ export default async function SpringLesson({ params }: Props) {
         <a href="#review">Key takeaway and practice</a>
       </details>
       {item.blocks.map((block, n) => {
+        if (block.ask) return <aside className={styles.pause} key={n}>
+          <strong>Pause and predict</strong>
+          <p>{block.ask}</p>
+          <details><summary>Give me a hint</summary><p>{block.hint}</p></details>
+          <details><summary>Walk me through the answer</summary><p>{block.explain}</p></details>
+        </aside>
         if (block.heading) return <h2 className={styles.part} id={"part-" + n} key={n}>{block.heading}</h2>
         if (block.code) return <pre key={n} tabIndex={0}><code>{block.code}</code></pre>
         if (block.diagram) return <ol key={n} className={styles.flow} aria-label="Concept diagram">
@@ -90,7 +96,7 @@ export default async function SpringLesson({ params }: Props) {
       <LessonCompletion lessonId={springIds[i]} />
       <nav className={reader.lessonNav} aria-label="Lesson sequence">
         {i > 0 && <Link className={reader.back} href={springIds[i - 1]}>← Previous lesson</Link>}
-        <Link className="linkButton" href={last ? root : springIds[i + 1]}>{last ? "Review module →" : "Next lesson →"}</Link>
+        <Link className="linkButton" href={last ? root : springIds[i + 1]}>{last ? "Review module →" : "Next · " + lessons[i + 1].title + " →"}</Link>
       </nav>
       <details className={styles.refs}>
         <summary>Official reading</summary>

@@ -1,6 +1,6 @@
 import type { QuizItem } from "../java-chapters"
 
-type LessonBlock = { heading?: string; text?: string; code?: string; diagram?: boolean }
+type LessonBlock = { heading?: string; text?: string; code?: string; diagram?: boolean; ask?: string; hint?: string; explain?: string }
 type Lesson = {
   slug: string
   title: string
@@ -17,106 +17,148 @@ export const lessons: Lesson[] = [
   {
     "slug": "why-spring",
     "title": "Why use Spring?",
-    "idea": "You can build an entire online shop in Java without Spring. So why would a team add a framework to it? Follow a single order, A17. We’ll change one business requirement and see which parts of the program have to change with it.",
+    "idea": "Imagine you’ve joined a team building an online shop. A customer places order A17. The shop checks stock, collects payment, saves the order and sends a receipt. You can do all four jobs in Java. So why would the team bring in Spring? Let’s build the payment part twice and find out.",
     "flow": [
-      "main creates testSender",
-      "Checkout stores a reference to that same object",
-      "send writes A17 into its lastId field"
+      "main creates one RazorpayService",
+      "OrderService saves a reference to it",
+      "placeOrder calls pay on that object"
     ],
-    "question": "If plain Java can pass a sender into Checkout, why would a team use Spring?",
-    "answer": "Passing the sender in solves the problem for one class. As the shop grows, someone must create and connect many services, choose implementations and close shared resources. Spring manages those tasks from configuration. I can still create Checkout myself for an isolated test.",
+    "question": "Why do we need Spring if Java already supports constructor injection?",
+    "answer": "We can do constructor injection ourselves. In my shop example, main creates the payment provider and passes it to OrderService. As more services share clients and database connections, managing their creation, configuration and cleanup becomes more work. Spring manages those relationships for us. I can still unit test OrderService with a payment object I supply directly.",
     "quiz": {
-      "prompt": "Which change makes checkout easy to test without email?",
+      "prompt": "A developer writes private final PaymentService payment = new StripeService() inside OrderService. Has the payment dependency been injected?",
       "options": [
-        "Make the mail field static",
-        "Pass a Receipts implementation into the constructor",
-        "Construct a mail client on every call"
+        "Yes, the field has an interface type",
+        "No, OrderService still chooses and creates the provider",
+        "Yes, the field is final"
       ],
       "correct": 1,
-      "explanation": "The test can supply an in-memory implementation while production supplies a real sender."
+      "explanation": "The interface describes what the field can hold. Injection happens when another object supplies the dependency, for example through the constructor."
     },
     "summary": "Dependency injection is the design choice. Spring is one way to automate the setup. If you can point to who creates the sender in each program, you have understood this lesson.",
     "blocks": [
       {
-        "heading": "Start with a shop that sends email"
+        "heading": "What happens when you press Place order?"
       },
       {
-        "text": "A customer places an order. Our checkout code needs to send a receipt. To keep this first program simple, printing a line stands in for sending an email. Read the last three lines first."
+        "text": "Think of OrderService as the class responsible for deciding what happens next. It asks InventoryService whether the item is available, a payment service to collect the money and a receipt service to notify the customer. Since OrderService needs those other objects to do its job, we call them its dependencies."
       },
       {
-        "code": "class EmailReceipts {\n    void send(String id) {\n        System.out.println(\"Email for \" + id);\n    }\n}\n\nclass Checkout {\n    private final EmailReceipts receipts = new EmailReceipts();\n\n    void place(String id) {\n        receipts.send(id);\n    }\n}\n\n// Inside main\nCheckout shop = new Checkout();\nshop.place(\"A17\");\n// Prints Email for A17"
+        "text": "Let’s put stock and receipts aside for a minute. We’ll pretend the shop uses Razorpay. The print statement stands in for the provider’s work. Nothing here contacts a payment system or moves money."
       },
       {
-        "text": "The word new creates an object. Creating Checkout also creates an EmailReceipts object because of the field initializer. When place runs, it asks that object to send the receipt. EmailReceipts is a dependency of Checkout. A dependency is simply something another piece of code needs to do its work. The private field is accessible within Checkout. The final keyword means its reference cannot be reassigned after initialization."
+        "code": "class RazorpayService {\n    void pay(String id) {\n        System.out.println(\"Razorpay processed \" + id);\n    }\n}\n\nclass OrderService {\n    private final RazorpayService payment = new RazorpayService();\n\n    void placeOrder(String id) {\n        payment.pay(id);\n    }\n}\n\n// These two lines go inside main\nOrderService orders = new OrderService();\norders.placeOrder(\"A17\");"
       },
       {
-        "heading": "What happens when the requirement changes?"
+        "text": "Start with the last two lines. The first creates an OrderService object. While Java builds it, the field initializer runs new RazorpayService(). We now have two objects. The second line calls placeOrder, which calls pay on the payment object. The console prints Razorpay processed A17."
       },
       {
-        "text": "Tomorrow the shop wants SMS receipts for some customers. The test team also wants to run checkout thousands of times without sending real messages. In the first design, every Checkout builds an email sender. Even a test that only wants to check the order ID gets that sender."
+        "ask": "How many payment objects will you create if you call orders.placeOrder three times on that same OrderService?",
+        "hint": "Find the line containing new RazorpayService(). Does that line run inside placeOrder?",
+        "explain": "One. The field is initialized when the OrderService is created. Calling placeOrder three times uses the same payment object three times. Creating a second OrderService would create a second payment object in this design."
       },
       {
-        "text": "There are two decisions here. Checkout knows when a receipt should be sent. Someone also chooses how to send it. Keeping the second decision inside Checkout forces us to edit checkout logic whenever the delivery choice changes."
+        "heading": "Now the business asks for Stripe"
       },
       {
-        "heading": "First solve the problem in plain Java"
+        "text": "Find the exact line you would change. You have to open OrderService and change both the field type and the object it creates. If returns, subscriptions and checkout each make the same choice independently, the change spreads to three places. This dependence on a particular implementation is called tight coupling."
       },
       {
-        "text": "An interface names an operation that other classes agree to provide. Here Receipts says that a sender must have a send method taking an order ID. EmailReceipts and TestReceipts are two concrete classes. Each object can be passed wherever Java expects Receipts. In the next example implements is the Java keyword that makes this promise. Both classes provide a public send method."
+        "text": "What does the order actually need to know? It needs to be able to ask someone to pay for A17. It doesn’t need to know how to build a Razorpay or Stripe client. Let’s give that shared operation a name."
       },
       {
-        "text": "Save this complete replacement program as Demo.java. Run it with java Demo.java using a JDK such as Java 21. It uses ordinary Java classes and needs no Spring installation."
+        "code": "interface PaymentService {\n    void pay(String id);\n}"
       },
       {
-        "code": "interface Receipts {\n    void send(String id);\n}\n\nclass EmailReceipts implements Receipts {\n    public void send(String id) {\n        System.out.println(\"Email for \" + id);\n    }\n}\n\nclass TestReceipts implements Receipts {\n    String lastId;\n\n    public void send(String id) {\n        lastId = id;\n    }\n}\n\nclass Checkout {\n    private final Receipts receipts;\n\n    Checkout(Receipts receipts) {\n        this.receipts = receipts;\n    }\n\n    void place(String id) {\n        receipts.send(id);\n    }\n}\n\npublic class Demo {\n    public static void main(String[] args) {\n        TestReceipts testSender = new TestReceipts();\n        Checkout shop = new Checkout(testSender);\n        shop.place(\"A17\");\n        System.out.println(testSender.lastId);\n    }\n}"
+        "text": "An interface is a contract. Any class that implements PaymentService must provide the pay operation. The interface itself cannot make a payment. We still need a concrete object, such as an instance of StripeService."
       },
       {
-        "heading": "Follow the objects through memory"
+        "heading": "Give the order its payment object"
       },
       {
-        "text": "The first line in main creates one TestReceipts object. Its lastId is initially null. The next line passes that same object into Checkout. The constructor is the block named Checkout that runs when the object is created. In this.receipts = receipts, the left side is the field on Checkout and the right side is the argument the caller supplied."
+        "text": "Here’s a complete replacement program. Save it as Demo.java and run java Demo.java with JDK 21. Look at main first. Then follow the object named provider into the constructor, the block called OrderService that runs when that object is created."
+      },
+      {
+        "code": "interface PaymentService {\n    void pay(String id);\n}\n\nclass RazorpayService implements PaymentService {\n    public void pay(String id) {\n        System.out.println(\"Razorpay processed \" + id);\n    }\n}\n\nclass StripeService implements PaymentService {\n    public void pay(String id) {\n        System.out.println(\"Stripe processed \" + id);\n    }\n}\n\nclass OrderService {\n    private final PaymentService payment;\n\n    OrderService(PaymentService provider) {\n        this.payment = provider;\n    }\n\n    void placeOrder(String id) {\n        payment.pay(id);\n    }\n}\n\npublic class Demo {\n    public static void main(String[] args) {\n        PaymentService provider = new RazorpayService();\n        OrderService orders = new OrderService(provider);\n        orders.placeOrder(\"A17\");\n    }\n}"
+      },
+      {
+        "heading": "Follow one object through three lines"
+      },
+      {
+        "text": "First, new RazorpayService() creates the actual object. PaymentService on the left tells Java which operations the variable promises to support. The object on the right determines which version of pay will run."
+      },
+      {
+        "text": "Second, new OrderService(provider) passes a reference to that object. Inside the constructor, this.payment means the field on the new order service. The assignment stores the reference for later. There is no second payment object."
+      },
+      {
+        "text": "Third, orders.placeOrder(\"A17\") reaches payment.pay(id). Java follows the saved reference and runs RazorpayService.pay. You see Razorpay processed A17."
       },
       {
         "diagram": true
       },
       {
-        "text": "When shop.place calls receipts.send, Java runs TestReceipts.send because that is the actual object we passed. The last line prints A17. We can inspect the result through testSender because both variables refer to the same sender. No email was sent."
+        "ask": "Change only new RazorpayService() in main to new StripeService(). Which line prints now? Does OrderService need an edit?",
+        "hint": "Check whether OrderService mentions either provider by name.",
+        "explain": "The output becomes Stripe processed A17. Both implementations satisfy PaymentService, so the same constructor accepts either object. The choice moved into main."
       },
       {
-        "text": "Try replacing the body of main with these two lines. Predict the output before you run it."
+        "heading": "You’ve just used dependency injection"
       },
       {
-        "code": "Checkout shop = new Checkout(new EmailReceipts());\nshop.place(\"A17\");"
+        "text": "The dependency is the payment object. Injection is the act of supplying it from outside. In this program it happens at new OrderService(provider). Because the constructor receives it, we call this constructor injection. No Spring code has run yet."
       },
       {
-        "text": "Now the output is Email for A17. Checkout itself stayed exactly the same. Supplying an object’s dependency from outside is called dependency injection. Here the constructor receives it, so this is constructor injection. We have already done it without Spring."
+        "text": "There are two separate ideas here. The interface makes the provider interchangeable. Injection lets the caller choose the instance. Even a constructor taking a concrete RazorpayService would be injection, although it would give you fewer choices."
       },
       {
-        "heading": "So what work is left for Spring?"
+        "heading": "What work is left for Spring?"
       },
       {
-        "text": "Imagine the real email sender needs a mail client. That client needs settings. Checkout also needs a stock service and a payment service, and both need a database connection pool. Someone must create the pool once, share it between services, select the appropriate sender for each environment and close the pool when the app stops."
+        "text": "Suppose the real sender needs a mail client. The payment client needs settings. Inventory and order storage both need the same database connection pool, a group of reusable connections. Who creates that pool? How do you make sure both services use the same one? Who closes it when the application stops?"
       },
       {
-        "text": "You can write all that setup in main. With more features, main becomes responsible for understanding how many unrelated parts of the shop are constructed. Spring provides a container, an object manager that reads your setup instructions, creates the objects, supplies their dependencies and manages their lifetimes. An object managed this way is called a bean."
+        "text": "You can handle all of this in ordinary Java. Here’s a sketch of what the setup might grow into. The business classes are placeholders. Notice how many relationships main now needs to know before an order can even be placed."
       },
       {
-        "heading": "See the exact job Spring takes over"
+        "code": "ConnectionPool pool = new ConnectionPool(settings);\nInventory inventory = new Inventory(pool);\nOrderStore store = new OrderStore(pool);\nMailClient mail = new MailClient(settings);\nReceipts sender = new EmailReceipts(mail);\nCheckout checkout = new Checkout(inventory, store, payment, sender);"
       },
       {
-        "text": "Here is an alternative setup for a project that already includes Spring. Read each @Bean as an instruction for creating one managed object. The @ symbol introduces an annotation, a label Spring can read. This excerpt replaces the hand-written assembly step from main."
+        "text": "Spring provides a container, a manager for application objects. You give it instructions describing what it can create. It figures out which objects are needed first, supplies them to their consumers, reuses shared instances and can call cleanup methods when the application closes. Spring calls an object it manages a bean."
+      },
+      {
+        "heading": "Compare Spring with the line you wrote in main"
+      },
+      {
+        "text": "Return to the small payment program. In a Spring project, the following configuration can supply the two objects that main created manually. An annotation is a label beginning with @ that a framework can read. @Configuration identifies a class of setup instructions. @Bean identifies a method whose return value Spring should manage."
+      },
+      {
+        "code": "@Configuration\nclass PaymentConfig {\n    @Bean\n    PaymentService paymentService() {\n        return new RazorpayService();\n    }\n\n    @Bean\n    OrderService orderService(PaymentService provider) {\n        return new OrderService(provider);\n    }\n}"
+      },
+      {
+        "text": "Read the second method first. It needs a PaymentService. Spring finds the first method, obtains the RazorpayService object and passes that object as provider. The constructor assignment works exactly as it did in plain Java. The difference is who supplies the argument."
+      },
+      {
+        "text": "This small example has more setup lines than the Java version. The benefit becomes clearer when several services need the same configured object. Spring can reuse its managed instance across those services. It also offers support for web requests and database transactions, where several changes must succeed or be rolled back together."
+      },
+      {
+        "heading": "Try the same reasoning with receipts"
+      },
+      {
+        "text": "The next lesson uses the receipt part of checkout. Let’s give it a clean starting point. These are the complete business classes for that example. They are independent of the earlier sketch that included inventory and storage."
+      },
+      {
+        "code": "interface Receipts {\n    void send(String id);\n}\n\nclass EmailReceipts implements Receipts {\n    public void send(String id) {\n        System.out.println(\"Email for \" + id);\n    }\n}\n\nclass Checkout {\n    private final Receipts receipts;\n\n    Checkout(Receipts sender) {\n        this.receipts = sender;\n    }\n\n    void place(String id) {\n        receipts.send(id);\n    }\n}"
+      },
+      {
+        "ask": "Which object does Checkout need, and which class can supply it?",
+        "hint": "Read the type inside Checkout’s constructor. Now look for the class that implements that type.",
+        "explain": "Checkout requires a Receipts object. An EmailReceipts instance qualifies. In ordinary Java you can write new Checkout(new EmailReceipts()). In the configuration below, Spring provides that same kind of object."
       },
       {
         "code": "@Configuration\nclass ShopConfig {\n    @Bean\n    Receipts receipts() {\n        return new EmailReceipts();\n    }\n\n    @Bean\n    Checkout checkout(Receipts sender) {\n        return new Checkout(sender);\n    }\n}"
       },
       {
-        "text": "Spring sees that the checkout method needs a Receipts object. It finds the receipts method, obtains its result, and passes it to checkout. Your application still calls place when a customer buys something. Spring handles constructing the collaborators. It also provides reusable support for concerns such as receiving HTTP requests and managing database transactions, which later build on this object management."
-      },
-      {
-        "heading": "How to answer “Why Spring?”"
-      },
-      {
-        "text": "I use Spring when an application has many collaborating objects whose creation, configuration and lifetime need coordination. In our shop, checkout depends on a sender. I can supply a fake sender in a unit test and let Spring supply the configured sender in the running service. This keeps delivery choices out of checkout logic."
+        "text": "This is the ShopConfig that we’ll use next. Look for the same pattern you saw in PaymentConfig. The first method creates a dependency. The second method receives it. The next question is how to start the container that reads these instructions."
       }
     ]
   },
@@ -143,6 +185,9 @@ export const lessons: Lesson[] = [
     },
     "summary": "Spring Framework provides the container and application features. Boot starts and configures a Spring application using conventions you can override.",
     "blocks": [
+      {
+        "text": "Before running the two versions, circle the line that actually sends the receipt. In both programs it is shop.place(\"A17\"). Everything above it prepares the shop. Keeping those two jobs separate makes it easier to see what Boot adds."
+      },
       {
         "heading": "Separate the application from its startup"
       },
@@ -175,6 +220,11 @@ export const lessons: Lesson[] = [
       },
       {
         "diagram": true
+      },
+      {
+        "ask": "You remove SpringApplication.run and create the plain Spring context shown above. Will sending A17 still work?",
+        "hint": "What does ShopConfig already know how to create?",
+        "explain": "Yes. ShopConfig provides the sender and Checkout. Once the plain context reads those instructions, shop.place still prints Email for A17. Boot made startup more convenient. The business method belongs to your code."
       },
       {
         "text": "The business logic and the sender have not changed. Boot can also read application.properties and prepare infrastructure for installed libraries. For example, with a suitable web starter and server available, Boot can configure a server to accept HTTP requests. You still write the operation that should handle each request."
@@ -211,6 +261,9 @@ export const lessons: Lesson[] = [
     "summary": "IoC describes who controls creation. Injection describes how the created sender gets into Checkout. In this example Spring controls the call and the constructor receives the dependency.",
     "blocks": [
       {
+        "text": "Imagine you are Spring for a minute. You have a list of methods you can call, but you must supply every required argument. Start with the object the customer needs, then work backward until you find something you can build immediately."
+      },
+      {
         "heading": "Who calls whom?"
       },
       {
@@ -233,6 +286,11 @@ export const lessons: Lesson[] = [
       },
       {
         "diagram": true
+      },
+      {
+        "ask": "If the receipts method needs a MailClient, which object must be available first?",
+        "hint": "Write the argument beside each method. Stop at the method with nothing left to request.",
+        "explain": "Assuming MailClient has no dependencies, obtain it first. Use it to create the sender, then pass that sender to checkout. If no recipe supplies the client, the chain stops at the missing argument even though the error may mention Checkout first."
       },
       {
         "heading": "Why is the checkout method written first?"
@@ -272,6 +330,9 @@ export const lessons: Lesson[] = [
     "summary": "A dependency is the object you need. Injection means receiving it from outside. Constructor injection makes the required inputs visible at creation time.",
     "blocks": [
       {
+        "text": "The word injection can sound like a special Java operation. Keep your eye on an ordinary assignment. Before the constructor runs the caller holds the sender. Afterwards Checkout also has a reference to it."
+      },
+      {
         "heading": "Read the constructor slowly"
       },
       {
@@ -288,6 +349,11 @@ export const lessons: Lesson[] = [
       },
       {
         "diagram": true
+      },
+      {
+        "ask": "After new Checkout(email), the caller assigns email = new EmailReceipts(). Does checkout switch to that new sender?",
+        "hint": "The constructor copied the value of the reference. It did not save the caller’s variable.",
+        "explain": "Checkout still holds the first object. Reassigning the caller’s variable changes only that variable. If both sides instead kept the original reference, changes to that same object could be visible through either reference."
       },
       {
         "text": "The middle line is the injection. Java accepts email because EmailReceipts implements Receipts. For a test, the exact same constructor accepts TestReceipts. The interface defines what the object can do. The implementation supplies the behavior."
@@ -339,6 +405,9 @@ export const lessons: Lesson[] = [
     "summary": "Constructor injection makes missing requirements visible early. Setter injection suits a deliberate default. Field injection depends on a later container step.",
     "blocks": [
       {
+        "text": "Suppose I give you a class and ask you to use it in a test with no Spring running. Can you tell from its constructor what it needs? Keep that test in mind while comparing these three designs."
+      },
+      {
         "heading": "Constructor injection for a required sender"
       },
       {
@@ -373,6 +442,11 @@ export const lessons: Lesson[] = [
       },
       {
         "text": "If an order is invalid without a sender, require one in the constructor. If a setting has a safe default, an optional setter can express that. A field hides the requirement from a caller reading the constructor, so tests often need extra setup to populate it."
+      },
+      {
+        "ask": "You forgot to provide a sender. Which version catches that mistake when you write new Checkout() in a plain Java test?",
+        "hint": "Look for the constructor Java must call. Does it have a parameter?",
+        "explain": "The constructor-injected version requires an argument, so a no-argument call fails to compile. A class with only an injectable field can still be constructed directly and fail later when the missing field is used."
       }
     ]
   },
@@ -400,6 +474,9 @@ export const lessons: Lesson[] = [
     "summary": "BeanFactory describes the basic bean operations. ApplicationContext includes those operations and adds services for a running application. The declared interface alone cannot tell you when every bean is created.",
     "blocks": [
       {
+        "text": "Think back to assigning a RazorpayService to a PaymentService variable. You changed which operations the variable exposed without changing the object. Exactly the same Java rule explains why two container interfaces can refer to one object."
+      },
+      {
         "heading": "Start with the smallest question"
       },
       {
@@ -419,6 +496,11 @@ export const lessons: Lesson[] = [
       },
       {
         "diagram": true
+      },
+      {
+        "ask": "If you call factory.publishEvent(\"paid\") on the BeanFactory variable in this example, will it compile?",
+        "hint": "Which type does the compiler see on the left of the dot?",
+        "explain": "It fails at compile time because BeanFactory does not declare publishEvent. Calling context.publishEvent(\"paid\") works because the context type exposes event publishing. Both variables still point to the same object."
       },
       {
         "text": "The assignment creates no container. It gives the same object a second reference whose declared type exposes fewer methods. Java’s == checks whether both variables refer to the same object. Here it prints true because the checkout definition uses the default singleton scope, meaning one shared instance for that definition in this context."
@@ -458,6 +540,9 @@ export const lessons: Lesson[] = [
     "summary": "A constructor creates an object. Container initialization prepares it for use. Destruction callbacks give managed resources a chance to close.",
     "blocks": [
       {
+        "text": "Imagine a customer getting free shipping because the program read a price too early. To find out how, write down when the rate field changes from Java’s default value of zero to the configured price."
+      },
+      {
         "heading": "What a lifecycle means"
       },
       {
@@ -474,6 +559,11 @@ export const lessons: Lesson[] = [
       },
       {
         "diagram": true
+      },
+      {
+        "ask": "What does new ShippingRates().price() return in a plain unit test? Why might the application show a different price?",
+        "hint": "Look for the line assigning 50. Who calls the method containing it?",
+        "explain": "The direct construction prints Created and price returns zero. A Spring-managed instance also runs load during initialization, so its price is 50. The annotation is an instruction to Spring. Java alone does not call load when it sees the annotation."
       },
       {
         "text": "Here 50 stands in for the result of a file read. Once Spring hands the initialized bean to checkout, price returns 50. Calling new ShippingRates yourself prints Created only. With no one invoking load, the primitive int field keeps its Java default of zero. Imagine the accidental free shipping that could cause."
@@ -516,6 +606,9 @@ export const lessons: Lesson[] = [
     "summary": "Scope determines reuse. Thread safety depends on how the object handles state. Keep customer-specific values out of shared service fields.",
     "blocks": [
       {
+        "text": "Picture two customer requests arriving one millisecond apart. Draw one box for the service object and give each request its own sheet of paper for local variables. As you read the code, decide where each order ID is stored."
+      },
+      {
         "heading": "What is a scope?"
       },
       {
@@ -535,6 +628,11 @@ export const lessons: Lesson[] = [
       },
       {
         "diagram": true
+      },
+      {
+        "ask": "Would making the shared current field volatile guarantee that A always gets A17?",
+        "hint": "Assume every write becomes visible. What if B writes after A and just before A reads?",
+        "explain": "A can still read B42. Visibility guarantees do not bind a shared value to one request. The method argument belongs to that invocation, so reading it directly removes the shared field from the operation."
       },
       {
         "text": "The safe method reads its own parameter. Each call has its own id, so B cannot overwrite A’s local reference. Marking current volatile would still permit the sequence above. Visibility of the latest write is exactly what hurts here."
@@ -577,6 +675,9 @@ export const lessons: Lesson[] = [
     "summary": "Choose a stereotype by the job of the class. When asked what it does, distinguish discovery, architectural meaning and any extra framework behavior.",
     "blocks": [
       {
+        "text": "Imagine the shop accepts orders both through its website and through a nightly file import. Only the website receives an HTTP request. Both paths must reject an invalid order. This gives you a practical way to decide where each line belongs."
+      },
+      {
         "heading": "Follow a single request"
       },
       {
@@ -584,6 +685,11 @@ export const lessons: Lesson[] = [
       },
       {
         "diagram": true
+      },
+      {
+        "ask": "Where would you reject a blank order ID if both the website and a batch job call place?",
+        "hint": "Which object do both callers use before the database write?",
+        "explain": "Put the shared business check in OrderService. The controller may also validate the incoming web request for faster feedback. If the only check lives in the controller, a batch caller can bypass it."
       },
       {
         "text": "@Component is the general label for a class that Spring can discover. @Service, @Repository and @Controller are specialized component labels called stereotypes. They allow scanning to register classes and can provide additional information to framework features."
@@ -632,6 +738,9 @@ export const lessons: Lesson[] = [
     "summary": "Use component scanning for a class Spring can construct directly. Use a factory method when you need explicit construction or an external library type. Both can produce managed beans.",
     "blocks": [
       {
+        "text": "Imagine running the expiry test at exactly 10:00. You expect 10:15. By the time the assertion asks the clock for the current time again, a few milliseconds may have passed. Supplying a fixed clock removes that uncertainty."
+      },
+      {
         "heading": "Two ways an object becomes a bean"
       },
       {
@@ -648,6 +757,11 @@ export const lessons: Lesson[] = [
       },
       {
         "diagram": true
+      },
+      {
+        "ask": "If the fixed clock reads 10:00 UTC, what will two calls to expiresAt return a minute apart?",
+        "hint": "Which clock does the code actually read, the computer clock or the object you supplied?",
+        "explain": "Both return 10:15 UTC on the same date. The fixed clock always reports 10:00. Using a shared system clock in production still gives changing times because that implementation reads the current time on each call."
       },
       {
         "text": "The clock method returns the current time source. The constructor stores it. Each call to expiresAt asks for the current instant, then adds 900 seconds, which is 15 minutes. Registering the clock once does not freeze time. The clock object can keep reporting a new instant."
@@ -693,6 +807,9 @@ export const lessons: Lesson[] = [
     "summary": "Primary declares a default. A qualifier states a particular requirement. A per-order decision needs application logic that can inspect the order.",
     "blocks": [
       {
+        "text": "Go back to the checkout constructor and read its request literally. It asks for one object that implements Receipts. With one matching object the answer was obvious. The second sender forces us to state the choice that had previously been implicit."
+      },
+      {
         "heading": "Reproduce the ambiguity"
       },
       {
@@ -715,6 +832,11 @@ export const lessons: Lesson[] = [
       },
       {
         "diagram": true
+      },
+      {
+        "ask": "The SMS bean is removed, but the parameter still asks for sms. Does the primary email sender take over?",
+        "hint": "Apply the qualifier first. Which candidates remain?",
+        "explain": "None remain. The required parameter cannot be satisfied. A default among eligible beans cannot override an explicit qualifier. Check the label and the registration of the intended SMS bean."
       },
       {
         "text": "The qualifier narrows the eligible set. Email is primary but does not match this parameter. Remove the parameter qualifier and the primary email sender becomes the choice. If a constructor is the only constructor, the same parameter annotation works there without writing @Autowired on the constructor."
@@ -751,6 +873,9 @@ export const lessons: Lesson[] = [
     "summary": "A constructor cycle is a problem in the object graph. Separate the responsibility that is causing both sides to call back into each other.",
     "blocks": [
       {
+        "text": "Take two empty boxes and label them Checkout and Inventory. Try filling either one first without borrowing a half-built object. The moment you need to open the other box again is the point where Spring gets stuck."
+      },
+      {
         "heading": "Draw the constructors before reading the error"
       },
       {
@@ -782,6 +907,11 @@ export const lessons: Lesson[] = [
       },
       {
         "text": "A proxy is a stand-in object that can locate the real target when a method is called. @Lazy on an injection point can supply such a stand-in. If the constructor immediately calls through it, the real dependency may still be requested too early. Look for a design change before relying on deferred lookup."
+      },
+      {
+        "ask": "Would registering Inventory before Checkout solve this constructor cycle?",
+        "hint": "Start with Inventory and name the first argument its constructor requires.",
+        "explain": "Inventory immediately asks for Checkout. Checkout still asks for Inventory. Reversing the starting point leaves both required arguments unresolved. Moving coordination to PlaceOrder changes the dependencies themselves."
       }
     ]
   },
@@ -809,6 +939,9 @@ export const lessons: Lesson[] = [
     "summary": "A missing bean is a registration problem. Trace the class from the runtime classpath through the scan boundary and any conditions before changing the constructor.",
     "blocks": [
       {
+        "text": "Suppose the compiler can see EmailReceipts and lets you construct it manually. That proves the class exists at compile time. The next question is how Spring learns that this class should be created automatically when the application runs."
+      },
+      {
         "heading": "Being available and being registered are different"
       },
       {
@@ -825,6 +958,11 @@ export const lessons: Lesson[] = [
       },
       {
         "diagram": true
+      },
+      {
+        "ask": "If you move only EmailReceipts to com.shop.orders.mail, will the original scan find it?",
+        "hint": "Compare the start of that package name with com.shop.orders.",
+        "explain": "Yes, assuming the class is annotated, present at runtime and eligible for scanning. The new package is under the original root. Moving the main class to com.shop is another solution when several sibling packages belong to the application."
       },
       {
         "heading": "Make the search boundary deliberate"
@@ -870,6 +1008,9 @@ export const lessons: Lesson[] = [
     "summary": "A singleton guarantee applies to container lookups of that definition. A direct factory method call without interception can still execute new again.",
     "blocks": [
       {
+        "text": "Imagine each sender creates a separate network connection. You ask Spring for the sender and checkout also gets a sender. If they are different objects, your service could open two connections when you intended to share one. Count the times the factory body executes."
+      },
+      {
         "heading": "Start with ordinary Java behavior"
       },
       {
@@ -886,6 +1027,11 @@ export const lessons: Lesson[] = [
       },
       {
         "diagram": true
+      },
+      {
+        "ask": "With method interception disabled, does retrieving checkout from the context twice create two more senders?",
+        "hint": "Distinguish calling the Java factory method yourself from looking up a singleton through Spring.",
+        "explain": "The context normally returns its existing singleton Checkout both times. The extra sender was created when checkout was first built and called sender directly. Later lookups of the same Checkout do not rerun that factory."
       },
       {
         "heading": "What does a configuration proxy do?"
@@ -934,6 +1080,9 @@ export const lessons: Lesson[] = [
     "summary": "When you see @SpringBootApplication, ask which objects the application declares, which it discovers and which libraries supply conditionally.",
     "blocks": [
       {
+        "text": "Pretend a teammate asks where a particular object came from. Start by looking for an explicit factory method. Then check the application’s component classes. Finally look at the conditional configurations supplied by libraries. Each source gives you a different place to investigate."
+      },
+      {
         "heading": "Look at what is visible in the main class"
       },
       {
@@ -962,6 +1111,11 @@ export const lessons: Lesson[] = [
       },
       {
         "diagram": true
+      },
+      {
+        "ask": "You remove the orderClock method and nothing else provides Clock. Can the main annotation recreate that exact clock by itself?",
+        "hint": "Which of the three registration paths originally supplied this object?",
+        "explain": "The explicit method chose Clock.systemUTC(). Without another registration there is no managed Clock. A required Clock parameter now fails to resolve even though the main annotation is still present."
       },
       {
         "text": "These three sources of bean definitions can coexist. The diagram groups responsibilities. The main method starts the application by calling SpringApplication.run."
@@ -997,6 +1151,9 @@ export const lessons: Lesson[] = [
     },
     "summary": "Auto-configuration is discoverable configuration with rules. Explain the candidate, the condition and the resulting bean in that order.",
     "blocks": [
+      {
+        "text": "Suppose one team has already built its own sender. If a library supplies another one unconditionally, checkout may have two equally valid choices. The useful question for the library is whether it should register its sender at all."
+      },
       {
         "heading": "Start with a default that causes trouble"
       },
@@ -1035,6 +1192,11 @@ export const lessons: Lesson[] = [
       },
       {
         "text": "Look for the conditions evaluation report. Positive matches tell you which checks passed. Negative matches explain which requirements were absent or already satisfied. Search for ReceiptDefaults before guessing about the implementation."
+      },
+      {
+        "ask": "The application defines a Receipts bean named companyMail. The library factory is named defaultSender. Will both be registered?",
+        "hint": "Read the condition carefully. Does it name a method or a Java type?",
+        "explain": "The library checks the Receipts type. The existing companyMail bean already supplies that type, so the default is skipped even though the names differ."
       }
     ]
   },
@@ -1061,6 +1223,9 @@ export const lessons: Lesson[] = [
     },
     "summary": "Check class availability, configuration values and managed instances separately. Each answers a different question about whether a feature can run.",
     "blocks": [
+      {
+        "text": "Read a condition as a yes-or-no question. When a feature fails to start, record each answer separately. This prevents the common mistake of assuming that installing a client library also created a configured client object."
+      },
       {
         "heading": "Distinguish a class from an object"
       },
@@ -1093,6 +1258,11 @@ export const lessons: Lesson[] = [
       },
       {
         "text": "Java sometimes needs to resolve a type when it examines a method signature. Keeping library-specific signatures inside a separate configuration protected by a class-level check helps avoid loading them when the library is unavailable."
+      },
+      {
+        "ask": "The mail library exists and the property is true. There is no custom sender and no MailClient bean. Which line still needs something?",
+        "hint": "Look at the argument required by the sender factory after all the conditions pass.",
+        "explain": "The factory still asks Spring for a MailClient instance. Class availability cannot supply that object. Register a configured client, or require a client bean as a condition if the feature is meant to be optional."
       }
     ]
   },
@@ -1120,6 +1290,9 @@ export const lessons: Lesson[] = [
     "summary": "A starter changes which libraries are available. A BOM manages versions. Auto-configuration decides which beans to register at runtime.",
     "blocks": [
       {
+        "text": "Think of two different moments. At build time Maven chooses what goes into the application. At startup Spring examines what is available. A change made during the first moment can affect the second even if no Java method changed."
+      },
+      {
         "heading": "First understand the build"
       },
       {
@@ -1139,6 +1312,11 @@ export const lessons: Lesson[] = [
       },
       {
         "diagram": true
+      },
+      {
+        "ask": "Someone adds only a BOM to an otherwise empty project. Should a JDBC connection pool appear on the classpath?",
+        "hint": "Compare declaring a version for a library with requesting the library itself.",
+        "explain": "No. A BOM manages versions for dependencies the project selects. Declaring the JDBC starter brings in its dependencies. Once those libraries are present, Boot can consider the matching database configuration."
       },
       {
         "heading": "Why might startup fail?"
@@ -1184,6 +1362,9 @@ export const lessons: Lesson[] = [
     "summary": "Opening a port and completing business initialization are different milestones. Explain which milestone a check observes before relying on it.",
     "blocks": [
       {
+        "text": "Imagine the shipping service takes five seconds to download prices. Draw one timeline for the main startup work and another for any background work. The question is whether the first timeline actually waits for the second."
+      },
+      {
         "heading": "Follow the application from main"
       },
       {
@@ -1203,6 +1384,11 @@ export const lessons: Lesson[] = [
       },
       {
         "diagram": true
+      },
+      {
+        "ask": "A runner starts a background download and returns in 10 milliseconds. Can Ready print before the five-second download finishes?",
+        "hint": "Boot can observe when the runner returns. What does the runner actually wait for?",
+        "explain": "Yes. Returning after scheduling work tells Boot the runner finished. If correct prices are required for every order, complete or explicitly coordinate the load before declaring the service ready."
       },
       {
         "text": "In this example the first line printed by this class is Load shipping rules. The second is Ready. The print statement stands in for a real load. When loading is essential, the runner should finish it before returning or fail clearly if it cannot proceed."
@@ -1248,6 +1434,9 @@ export const lessons: Lesson[] = [
     "summary": "Prove the rules in isolated tests, then prove discovery by running a consumer with the packaged library. A test that explicitly supplies the configuration cannot catch a missing imports file.",
     "blocks": [
       {
+        "text": "You are now the person building a library for another team. The team will not copy your configuration into its application. Work backwards from what the consumer must observe, then decide how to test each promise separately."
+      },
+      {
         "heading": "Define what the consumer can depend on"
       },
       {
@@ -1276,6 +1465,11 @@ export const lessons: Lesson[] = [
       },
       {
         "diagram": true
+      },
+      {
+        "ask": "The isolated tests pass, but a separate consumer with the feature enabled cannot find a sender. What would you inspect before changing the Java implementation?",
+        "hint": "The tests explicitly pass the configuration class to the runner. How does a real application discover that class?",
+        "explain": "Inspect the packaged JAR for the imports resource and check the full class name. The isolated test supplied the configuration directly, so it could succeed even if the resource was absent. Then check the consumer’s property and condition report."
       },
       {
         "heading": "What the shop team should observe"
