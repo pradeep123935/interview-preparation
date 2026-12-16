@@ -1,14 +1,8 @@
-# Interview Preparation
+# DeepPrep
 
-Use this repository for last-minute revision and interview preparation.
+[ReactJS learning notes](https://pradeep123935.github.io/interview-preparation/courses/reactjs/)
 
-## Topics
-
-- **Java** — Core Java, advanced topics, worked examples, and interactive quizzes.
-
-- **Generative AI** — LLM fundamentals, Pydantic v2, LangChain, LangGraph, RAG, and evaluation.
-
-[Browse the courses](https://pradeep123935.github.io/interview-preparation/)
+To publish a note, add an entry with a unique title and a plain-text body to the notes array in [notes.ts](app/courses/reactjs/notes.ts). The home page and course page use the same notes.
 
 ## Run locally
 
@@ -16,5 +10,3 @@ Use this repository for last-minute revision and interview preparation.
 npm ci
 npm run dev
 ```
-
-Lesson and quiz progress are saved in your browser.
