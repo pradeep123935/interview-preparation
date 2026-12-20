@@ -1,12 +1,12 @@
 # Java File Handling and the Decorator Pattern
 
-How does Java turn bytes on disk into a line of text? Follow a payment log from the first write to a reader that reports errors by line number.
+Read a payment log, find failed transactions and choose between whole-file reads, buffered I/O, streams and random access.
 
 ## Write a log and find the failed payment
 
 A support engineer needs the line number of every failed payment. A log can grow to several gigabytes, so we want to process each line and move on. Let's start with three entries and use the same reading code we'd use for a much larger file.
 
-Save this as `PaymentLog.java` and run `java PaymentLog.java` with Java 11 or later. The example creates a fresh temporary file on every run and prints its location so you can inspect it.
+Save this as `PaymentLog.java` and run `java PaymentLog.java` with Java 17 or later. The example creates a fresh temporary file on every run and prints its location so you can inspect it.
 
 ```java
 import java.io.*;
@@ -68,8 +68,8 @@ Calling `newLine()` adds the platform's line separator. It doesn't force the buf
 The example uses `APPEND` because the file already exists and we want to preserve earlier entries. For a persistent log that might be missing, supply both `CREATE` and `APPEND`.
 
 ```java
-Path log = Path.of("payments.log");
-try (BufferedWriter out = Files.newBufferedWriter(log, UTF_8,
+Path persistent = Path.of("payments.log");
+try (BufferedWriter out = Files.newBufferedWriter(persistent, UTF_8,
         StandardOpenOption.CREATE, APPEND)) {
     out.write("INFO Payment 104 accepted");
     out.newLine();
@@ -123,10 +123,149 @@ try (LineNumberReader in = new LineNumberReader(new StringReader(sample))) {
 
 You'll get `3 | ERROR Timeout`. The blank line counts, and the final line is returned even without a trailing newline. We replaced the file and decoder with an in-memory source. The line numbering and error filtering stayed exactly the same.
 
-## Choose the right file API
+## Which file handling method should you use?
 
-- **Small text file** — Use `Files.readString(path, UTF_8)` when you need the entire contents at once.
-- **Large text file** — Use `Files.newBufferedReader(path, UTF_8)` for ordinary line processing. Memory usage depends on the buffer and the longest line, so a single enormous line can still be expensive.
-- **Binary file** — Use `Files.copy` to copy a PDF or image. Use byte streams when you need to inspect the bytes yourself. Decoding arbitrary binary data as text can change it.
+Suppose support now wants three things from the same log. They want to preview the second line, count all failures and archive the original. Each task needs a different amount of data in memory.
 
-For the readers in our example, closing the outer reader also closes the wrapped reader and its stream. The caller opens the reader and owns its lifetime. The helper only borrows it. That division lets the caller decide when reading is finished, even when an operation fails.
+Try each snippet separately at the end of `main` in `PaymentLog.java`. They use the original three-line `log` and its imports.
+
+### Read a small file with Files.readString or Files.readAllLines
+
+```java
+String text = Files.readString(log, UTF_8);
+System.out.println(text.contains("₹500"));
+
+var lines = Files.readAllLines(log, UTF_8);
+System.out.println(lines.get(1));
+```
+
+The first call returns one string, including line separators. The second returns a list of lines with the separators removed. Index 1 gives you the second line because list indexes start at zero.
+
+Both methods open and close the file for you. This comparison reads the file twice. In an application, pick one. Even if you only call `get(1)`, Java has already loaded every line into memory.
+
+### Stop early with BufferedReader
+
+What if the log is 5 GB and you only want the first failure?
+
+```java
+try (BufferedReader reader = Files.newBufferedReader(log, UTF_8)) {
+    String entry;
+    while ((entry = reader.readLine()) != null) {
+        if (entry.startsWith("ERROR ")) {
+            System.out.println(entry);
+            break;
+        }
+    }
+}
+```
+
+The loop stops at the second line of our sample. The buffer may already contain later lines, but the program can close the reader without scanning the rest of the file. Memory usage depends on the buffer and the longest line.
+
+You may also see `new BufferedReader(new FileReader(log.toFile(), UTF_8))`. This spells out the decorator explicitly. The `Files` factory gives you a buffered reader directly.
+
+### Count failures with Files.lines
+
+```java
+try (var entries = Files.lines(log, UTF_8)) {
+    long failures = entries.filter(line -> line.startsWith("ERROR "))
+                           .count();
+    System.out.println(failures);
+}
+```
+
+This prints `1`. The stream reads lines as the pipeline requests them. Counting every error requires scanning the entire log, but the filter can discard each entry after checking it.
+
+Two details matter here. Calling `count()` doesn't close the file, so keep the stream in try-with-resources. Calling `toList()` would retain every matching line, which can be expensive when most entries match.
+
+### Parse values with Scanner
+
+If the question is “Which payment failed?”, you might want the numeric ID instead of the whole line.
+
+```java
+try (java.util.Scanner scanner = new java.util.Scanner(log, UTF_8)) {
+    while (scanner.hasNextLine()) {
+        String entry = scanner.nextLine();
+        if (!entry.startsWith("ERROR ")) continue;
+        try (java.util.Scanner fields = new java.util.Scanner(entry)) {
+            fields.next(); // ERROR
+            fields.next(); // Payment
+            if (fields.hasNextLong()) {
+                System.out.println(fields.nextLong());
+            }
+        }
+    }
+}
+```
+
+This prints `102`. A scanner splits input into tokens using whitespace by default. Here the log format guarantees the first two fields. For simple prefix matching, a buffered reader avoids the work of parsing tokens.
+
+### Write a report with Files.writeString
+
+```java
+Path report = Files.createTempFile("summary-", ".txt");
+Files.writeString(report, "Payments: 3\n", UTF_8);
+Files.writeString(report, "Failures: 1\n", UTF_8, APPEND);
+System.out.print(Files.readString(report, UTF_8));
+```
+
+The first write replaces the contents. The second adds a line at the end. Each call opens and closes the file. For thousands of entries, open one `BufferedWriter` around the loop as we did in the first example.
+
+### Process binary files with byte streams
+
+A payment receipt might be a PDF. If you need to inspect or transform its bytes, use an `InputStream` and an `OutputStream`. We can demonstrate the same byte-preserving copy with our log.
+
+```java
+Path copy = Files.createTempFile("copy-", ".bin");
+try (InputStream in = Files.newInputStream(log);
+     OutputStream out = Files.newOutputStream(copy)) {
+    byte[] buffer = new byte[8192];
+    int n;
+    while ((n = in.read(buffer)) != -1) {
+        out.write(buffer, 0, n);
+    }
+}
+System.out.println(Files.mismatch(log, copy));
+```
+
+The result is `-1`, meaning the contents match. A read can return fewer bytes than the buffer holds. Writing the entire array would add unwanted bytes to the copy. Always use the count returned by `read`.
+
+`FileInputStream` and `FileOutputStream` are the traditional file-backed byte streams. The `Files` methods above accept a `Path` directly. For a small binary value that must fit in one array, use `Files.readAllBytes` and `Files.write`.
+
+### Jump to a record with RandomAccessFile
+
+Suppose we store one eight-byte payment ID per record in a separate index. To retrieve the third ID, skip two records. There's no need to read the first two IDs.
+
+```java
+Path index = Files.createTempFile("payments-", ".idx");
+try (RandomAccessFile file = new RandomAccessFile(index.toFile(), "rw")) {
+    file.writeLong(101);
+    file.writeLong(102);
+    file.writeLong(103);
+
+    file.seek(2L * Long.BYTES);
+    System.out.println(file.readLong());
+}
+```
+
+This prints `103`. The file pointer moves to byte offset 16. This works because each record has a fixed width. You can't locate the third line of a UTF-8 log this way unless you already know its byte offset. Both line lengths and encoded character widths can vary.
+
+### Copy, move and delete files with Files
+
+For a straightforward archive, let Java handle the copy. This example uses a fresh directory and removes only its temporary copy.
+
+```java
+Path archive = Files.createTempDirectory("archive-");
+Path backup = Files.copy(log, archive.resolve("payments.log"));
+Path renamed = Files.move(backup, archive.resolve("processed.log"));
+System.out.println(Files.size(renamed));
+Files.deleteIfExists(renamed);
+Files.deleteIfExists(archive);
+```
+
+`copy` leaves the original in place. `move` changes the copy's location or name. By default, both fail if a different file already occupies the target path. `size` reports bytes. A directory must be empty before you can delete it this way.
+
+## A quick way to decide
+
+Ask what you need to keep after reading. For a preview, stop as soon as you have the lines you need. For a count, keep only the running total. For an archive, copy the bytes directly. If you need repeated lookups by position, consider a fixed-width index.
+
+One rule applies across these examples. The code that opens a reader, writer or file-backed stream should close it. In the payment example, `main` owns the reader and `printErrors` borrows it. That lets the caller decide when reading is finished, even if an operation fails.
