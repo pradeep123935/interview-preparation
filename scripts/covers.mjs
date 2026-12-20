@@ -30,3 +30,7 @@ for (const [index, [slug]] of courses.entries()) {
 await mkdir("public/covers/reactjs", { recursive: true })
 await sharp("art/01-useeffect-best-practices.png").resize({width:1500,withoutEnlargement:true})
   .webp({quality:90}).toFile("public/covers/reactjs/01-useeffect-best-practices.webp")
+
+await mkdir("public/covers/java", { recursive: true })
+await sharp("art/01-file-handling-and-the-decorator-pattern.png").resize({width:1500,withoutEnlargement:true})
+  .webp({quality:90}).toFile("public/covers/java/01-file-handling-and-the-decorator-pattern.webp")
