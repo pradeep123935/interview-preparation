@@ -1,471 +1,408 @@
-# Java File Handling and the Decorator Pattern
+# Java File I/O for Interviews
 
-Read a payment log, find failed transactions and choose between whole-file reads, buffered I/O, streams and random access.
+How would you read a 10 GB log, update one field in a binary file or write a report without erasing yesterday’s data? Start with three questions. Do you need characters or bytes? Can the result fit in memory? Do you need to process the file in order or jump to a position?
 
-## Write a log and find the failed payment
+## How to run the examples
 
-A support engineer needs the line number of every failed payment. A log can grow to several gigabytes, so we want to process each line and move on. Let's start with three entries and use the same reading code we'd use for a much larger file.
-
-Save this as `PaymentLog.java` and run `java PaymentLog.java` with Java 17 or later. The example creates a fresh temporary file on every run and prints its location so you can inspect it.
+Save this as `FileLab.java`. Paste any example at the marked line and run `java FileLab.java` with Java 17 or later. Each example is independent. The braces let you paste several examples together. Each run creates a fresh temporary directory and prints its location so you can inspect the files and delete them afterwards.
 
 ```java
 import java.io.*;
+import java.nio.*;
+import java.nio.channels.*;
 import java.nio.file.*;
+import java.util.*;
+import java.util.concurrent.*;
 import static java.nio.charset.StandardCharsets.UTF_8;
-import static java.nio.file.StandardOpenOption.APPEND;
+import static java.nio.file.StandardOpenOption.*;
 
-public class PaymentLog {
-    public static void main(String[] args) throws IOException {
-        Path log = Files.createTempFile("payments-", ".log");
-        System.out.println(log);
+public class FileLab {
+    public static void main(String[] args) throws Exception {
+        Path dir = Files.createTempDirectory("file-lab-");
+        System.out.println(dir);
+        Path log = dir.resolve("events.txt");
+        Files.writeString(log, "INFO start\nERROR ₹500\nINFO end\n", UTF_8);
+        // Paste examples here
+    }
+}
+```
 
-        try (BufferedWriter out = Files.newBufferedWriter(log, UTF_8, APPEND)) {
-            out.write("INFO Payment 101 accepted");
-            out.newLine();
-            out.write("ERROR Payment 102 failed for ₹500");
-            out.newLine();
-            out.write("INFO Payment 103 accepted");
-            out.newLine();
-        }
+The lab lets exceptions reach the console. In an application, handle failures where you can decide whether to retry, report an error or discard incomplete output. Use try-with-resources for handles you open. Close the outer wrapper to close the stream it owns.
 
-        try (LineNumberReader in = new LineNumberReader(
-                new InputStreamReader(Files.newInputStream(log), UTF_8))) {
-            printErrors(in);
+## 1. Character I/O
+
+**Use characters when the meaning depends on text.** A `Reader` decodes bytes into characters. A `Writer` encodes characters into bytes. The symbol ₹ takes three bytes in UTF-8, so casting each byte to `char` breaks the text.
+
+### FileReader and FileWriter
+
+```java
+{
+    Path text = dir.resolve("message.txt");
+    try (Writer out = new FileWriter(text.toFile(), UTF_8)) {
+        out.write("Total ₹500");
+        out.append('\n');
+    }
+    try (Reader in = new FileReader(text.toFile(), UTF_8)) {
+        char[] chars = new char[4];
+        int n;
+        while ((n = in.read(chars)) != -1) {
+            System.out.print(new String(chars, 0, n));
         }
     }
+}
+```
 
-    static void printErrors(LineNumberReader in) throws IOException {
+The output is `Total ₹500`. The final read can be short. Only the first `n` characters are valid. A single `read()` returns an integer so it can also signal end of input with `-1`.
+
+Calling `Writer.append` writes at the current position. To keep an existing file’s contents when opening it, use `new FileWriter(file, UTF_8, true)`.
+
+### InputStreamReader, OutputStreamWriter and buffering
+
+```java
+{
+    Path report = dir.resolve("errors.txt");
+    try (var in = new BufferedReader(
+             new InputStreamReader(Files.newInputStream(log), UTF_8));
+         var out = new BufferedWriter(
+             new OutputStreamWriter(Files.newOutputStream(report), UTF_8))) {
         String line;
         while ((line = in.readLine()) != null) {
-            if (line.startsWith("ERROR ")) {
-                System.out.println(in.getLineNumber() + " | " + line);
+            if (line.startsWith("ERROR")) {
+                out.write(line);
+                out.newLine();
             }
         }
     }
+    System.out.print(Files.readString(report, UTF_8));
 }
 ```
 
-After the file path, you should see one result.
+The stream opens the file. The adapter converts between bytes and characters. The buffered decorator groups small operations and provides methods such as `readLine()` and `newLine()`. With a `Path`, `Files.newBufferedReader` and `Files.newBufferedWriter` are convenient shortcuts.
 
-```
-2 | ERROR Payment 102 failed for ₹500
-```
+`readLine()` strips the line ending. An empty string means a blank line. Only `null` means EOF. `newLine()` writes the platform separator, so this approach can change line endings.
 
-Why does the first block end before we start reading? The answer explains a common bug where a program writes a file and then reads back an empty string.
+## 2. Byte I/O
 
-## What happens when you write?
-
-A `Path` describes a location. Constructing `Path.of("payments.log")` alone creates nothing on disk. In our example, `createTempFile` creates an empty file, and `newBufferedWriter` opens it for writing. On a local file system, the operating system gives the process a handle to the open file.
-
-When you call `write`, the writer can collect characters in memory. That lets it pass larger chunks to the next layer instead of sending every small write separately. An encoder converts those characters to UTF-8 bytes. The operating system can cache the bytes before they reach storage.
-
-Calling `newLine()` adds the platform's line separator. It doesn't force the buffer to drain. If you open a reader while the writer still holds the characters, you might see an empty or incomplete file.
-
-**Closing the writer flushes pending output and releases the file handle.** The first try-with-resources block does this automatically, even if the body throws. Use `flush()` when you need to push pending output downstream while keeping the writer open. Flushing alone doesn't guarantee that the data will survive a power failure.
-
-### Append or replace?
-
-The example uses `APPEND` because the file already exists and we want to preserve earlier entries. For a persistent log that might be missing, supply both `CREATE` and `APPEND`.
+**Use bytes when every bit matters**, such as for an image, ZIP archive or PDF. A byte stream makes no assumptions about character encoding.
 
 ```java
-Path persistent = Path.of("payments.log");
-try (BufferedWriter out = Files.newBufferedWriter(persistent, UTF_8,
-        StandardOpenOption.CREATE, APPEND)) {
-    out.write("INFO Payment 104 accepted");
-    out.newLine();
-}
-```
-
-Be careful with `Files.newBufferedWriter(log, UTF_8)`. With no open options it creates a missing file or truncates an existing one as soon as it opens. Even if you never call `write`, the previous contents can be lost.
-
-## Follow one call to readLine()
-
-Read the nested constructors from the inside out. Each object has one job.
-
-1. `Files.newInputStream(log)` opens a stream of bytes. It has no idea what a rupee symbol or a line of text means.
-2. `InputStreamReader` decodes the bytes using UTF-8. The symbol `₹` occupies three bytes in UTF-8. Reading each byte and casting it to a Java `char` would corrupt that symbol.
-3. `LineNumberReader` extends `BufferedReader`. It buffers characters, recognizes line endings and keeps track of the current line number.
-
-When you call `readLine()`, the request starts at the outer reader. If it already has a complete line buffered, it can answer immediately. Otherwise it requests more characters from the decoder, which reads more bytes as needed. A single read from the file can supply several lines.
-
-The returned string excludes the line separator. A blank line gives you `""`, while `null` means there are no more lines to read. That's why the loop tests for `null`. A blank line in the middle of a log shouldn't hide the errors that follow it.
-
-## Where is the Decorator pattern?
-
-Imagine you need buffering for files, network connections and strings. You could write a separate buffered class for each source. Java lets you implement buffering once by wrapping any `Reader`.
-
-```java
-Reader source = new StringReader("first\nsecond");
-try (BufferedReader buffered = new BufferedReader(source)) {
-    System.out.println(buffered.readLine());
-}
-```
-
-**A decorator accepts an object, adds behavior and exposes the same base type.** Here, `BufferedReader` is a `Reader` and holds another `Reader`. It delegates to that reader when it needs more characters. Code that accepts a `Reader` can use either object.
-
-There's a subtle difference between the two wrappers in our payment example.
-
-- **Adapter** — `InputStreamReader` accepts an `InputStream` and presents a `Reader`. It changes the interface from bytes to characters.
-- **Decorator** — `LineNumberReader` accepts a `Reader` and remains a `Reader`. It adds buffering and line tracking. Since it already inherits buffering, you can skip an extra `BufferedReader` here.
-
-The example declares the parameter of `printErrors` as `LineNumberReader` because it calls `getLineNumber()`. A plain `Reader` reference wouldn't expose that method.
-
-### Test the same logic without opening a file
-
-Put this block inside `main`. Predict the output before running it.
-
-```java
-String sample = "INFO Started\n\nERROR Timeout";
-try (LineNumberReader in = new LineNumberReader(new StringReader(sample))) {
-    printErrors(in);
-}
-```
-
-You'll get `3 | ERROR Timeout`. The blank line counts, and the final line is returned even without a trailing newline. We replaced the file and decoder with an in-memory source. The line numbering and error filtering stayed exactly the same.
-
-## Which file handling method should you use?
-
-Suppose support now wants three things from the same log. They want to preview the second line, count all failures and archive the original. Each task needs a different amount of data in memory.
-
-Try each snippet separately at the end of `main` in `PaymentLog.java`. They use the original three-line `log` and its imports.
-
-### Read a small file with Files.readString or Files.readAllLines
-
-```java
-String text = Files.readString(log, UTF_8);
-System.out.println(text.contains("₹500"));
-
-var lines = Files.readAllLines(log, UTF_8);
-System.out.println(lines.get(1));
-```
-
-The first call returns one string, including line separators. The second returns a list of lines with the separators removed. Index 1 gives you the second line because list indexes start at zero.
-
-Both methods open and close the file for you. This comparison reads the file twice. In an application, pick one. Even if you only call `get(1)`, Java has already loaded every line into memory.
-
-### Stop early with BufferedReader
-
-What if the log is 5 GB and you only want the first failure?
-
-```java
-try (BufferedReader reader = Files.newBufferedReader(log, UTF_8)) {
-    String entry;
-    while ((entry = reader.readLine()) != null) {
-        if (entry.startsWith("ERROR ")) {
-            System.out.println(entry);
-            break;
+{
+    Path copy = dir.resolve("copy.bin");
+    try (InputStream in = new BufferedInputStream(
+             new FileInputStream(log.toFile()));
+         OutputStream out = new BufferedOutputStream(
+             new FileOutputStream(copy.toFile()))) {
+        byte[] block = new byte[8192];
+        int n;
+        while ((n = in.read(block)) != -1) {
+            out.write(block, 0, n);
         }
     }
+    System.out.println(Files.mismatch(log, copy)); // -1
 }
 ```
 
-The loop stops at the second line of our sample. The buffer may already contain later lines, but the program can close the reader without scanning the rest of the file. Memory usage depends on the buffer and the longest line.
+`FileInputStream` reads bytes and `FileOutputStream` writes them. A single `read()` returns 0 through 255 or `-1`. Writing the entire array after a short read can add stale bytes to the copy.
 
-You may also see `new BufferedReader(new FileReader(log.toFile(), UTF_8))`. This spells out the decorator explicitly. The `Files` factory gives you a buffered reader directly.
+Buffering helps most with many small operations. A bulk loop already batches data. For a plain copy, use `Files.copy(source, target)`. To copy the remaining bytes between open streams, use `in.transferTo(out)`. The caller still closes both streams.
 
-### Count failures with Files.lines
+**Interview trap:** `available()` estimates how many bytes can be read without blocking. Use the return value of `read` to detect EOF.
+
+## 3. Modern file APIs
+
+`Path` describes a location. `Files` performs operations on that location. `Path.of("reports", "daily.txt")` alone creates nothing on disk.
+
+### Whole-file reads and writes
 
 ```java
-try (var entries = Files.lines(log, UTF_8)) {
-    long failures = entries.filter(line -> line.startsWith("ERROR "))
-                           .count();
-    System.out.println(failures);
+{
+    Path names = dir.resolve("names.txt");
+    Files.write(names, List.of("Asha", "Ravi"), UTF_8);
+    Files.writeString(names, "Maya\n", UTF_8, APPEND);
+    System.out.println(Files.readAllLines(names, UTF_8)); // [Asha, Ravi, Maya]
+
+    byte[] raw = Files.readAllBytes(names);
+    Path backup = dir.resolve("names.bin");
+    Files.write(backup, raw);
+    System.out.println(Files.mismatch(names, backup)); // -1
 }
 ```
 
-This prints `1`. The stream reads lines as the pipeline requests them. Counting every error requires scanning the entire log, but the filter can discard each entry after checking it.
+- `readString` returns one string with its original line separators. `writeString` writes exactly the supplied text.
+- `readAllLines` returns a list without separators. `Files.write` with an iterable adds a platform line separator after every line, including the last.
+- `readAllBytes` returns one byte array. `Files.write` with a byte array preserves the bytes exactly.
+- `Files.lines` streams decoded lines lazily. Close the stream even if you stop early. Collecting every line into a list loses the memory advantage.
 
-Two details matter here. Calling `count()` doesn't close the file, so keep the stream in try-with-resources. Calling `toList()` would retain every matching line, which can be expensive when most entries match.
-
-### Parse values with Scanner
-
-If the question is “Which payment failed?”, you might want the numeric ID instead of the whole line.
+### Read a bounded prefix with readNBytes
 
 ```java
-try (java.util.Scanner scanner = new java.util.Scanner(log, UTF_8)) {
-    while (scanner.hasNextLine()) {
-        String entry = scanner.nextLine();
-        if (!entry.startsWith("ERROR ")) continue;
-        try (java.util.Scanner fields = new java.util.Scanner(entry)) {
-            fields.next(); // ERROR
-            fields.next(); // Payment
-            if (fields.hasNextLong()) {
-                System.out.println(fields.nextLong());
-            }
+{
+    try (InputStream in = Files.newInputStream(log)) {
+        byte[] header = in.readNBytes(4);
+        if (header.length != 4) throw new EOFException("Short header");
+        System.out.println(new String(header, UTF_8)); // INFO
+        System.out.println(in.read()); // 32, the space after INFO
+    }
+}
+```
+
+`readNBytes` belongs to `InputStream`. It tries to fill the request until EOF, whereas `read(buffer)` may return earlier. The overload `readNBytes(buffer, offset, length)` reuses an array and returns a count. A fixed number of bytes can split a UTF-8 character. Here the header is known to be ASCII.
+
+## 4. Formatted output
+
+Use `PrintWriter` for human-readable reports. `print` writes a value, `println` finishes a line and `printf` formats fields.
+
+```java
+{
+    Path bill = dir.resolve("bill.txt");
+    try (PrintWriter out = new PrintWriter(bill.toFile(), UTF_8)) {
+        out.println("Receipt");
+        out.printf(Locale.ROOT, "Order %05d | ₹%.2f%n", 42, 125.5);
+        if (out.checkError()) throw new IOException("Report write failed");
+    }
+    System.out.print(Files.readString(bill, UTF_8));
+}
+```
+
+The second line reads `Order 00042 | ₹125.50`. `%05d` pads an integer with zeros, `%.2f` gives two decimal places and `%n` inserts a platform newline. `Locale.ROOT` makes formatting independent of the machine’s regional settings.
+
+**What if the disk fills up?** `PrintWriter` usually records write failures internally. `checkError()` flushes the open writer and checks its flag. When callers need the original I/O exception, format the string and write it through `BufferedWriter` instead.
+
+## 5. Binary data
+
+`DataOutputStream` writes Java primitives in a defined binary representation. `DataInputStream` reads them back. Agree on the schema before writing the first byte.
+
+```java
+{
+    Path data = dir.resolve("order.bin");
+    try (var out = new DataOutputStream(Files.newOutputStream(data))) {
+        out.writeLong(42L);
+        out.writeInt(12550); // paise
+        out.writeBoolean(true);
+    }
+    try (var in = new DataInputStream(Files.newInputStream(data))) {
+        System.out.println(in.readLong());    // 42
+        System.out.println(in.readInt());     // 12550
+        System.out.println(in.readBoolean()); // true
+    }
+    System.out.println(Files.size(data)); // 13
+}
+```
+
+The record takes 8 + 4 + 1 bytes. Multi-byte numbers are big-endian. Reading an `int` first would consume only half the ID and leave all later reads misaligned. A truncated primitive raises `EOFException`. Use `readFully` for a required fixed-length byte field.
+
+`writeUTF` and `readUTF` use length-prefixed modified UTF-8 with a maximum encoded payload of 65,535 bytes. For an ordinary UTF-8 text file, use a character writer.
+
+## 6. Serialization
+
+**What changes when you store an object?** Object streams record type information and references as well as field values. A class can implement `Serializable` to participate in Java’s built-in object serialization.
+
+```java
+{
+    record Order(long id, int paise) implements Serializable {}
+    Path snapshot = dir.resolve("order.ser");
+    try (var out = new ObjectOutputStream(Files.newOutputStream(snapshot))) {
+        out.writeObject(new Order(42, 12550));
+    }
+    // Read only the trusted file just created in this lab.
+    try (var in = new ObjectInputStream(Files.newInputStream(snapshot))) {
+        Order restored = (Order) in.readObject();
+        System.out.println(restored); // Order[id=42, paise=12550]
+    }
+}
+```
+
+- `writeObject` traverses reachable objects. A non-serializable object in the saved graph can trigger `NotSerializableException`.
+- For ordinary serializable classes, default serialization skips `static` and `transient` fields. An explicit `serialVersionUID` helps control class-version compatibility. It cannot make incompatible changes safe.
+- `readObject` reconstructs the object before the cast happens. Never deserialize untrusted uploads this way. For exchange between services, prefer a documented format with explicit validation.
+
+**Why not append another ObjectOutputStream?** A fresh stream normally writes a header. A reader expecting the next object can encounter that header and fail. Keep one stream open for a sequence and define how many objects to read.
+
+## 7. Java NIO
+
+A channel moves bytes. A `ByteBuffer` tracks the region available for the next operation. A seekable channel also lets you change the file position.
+
+### FileChannel and ByteBuffer
+
+Store two four-byte counters and read the second one directly.
+
+```java
+{
+    Path counters = dir.resolve("counters.bin");
+    try (FileChannel file = FileChannel.open(counters, CREATE_NEW, READ, WRITE)) {
+        ByteBuffer b = ByteBuffer.allocate(8);
+        b.putInt(10).putInt(42);
+        b.flip();
+        while (b.hasRemaining()) file.write(b);
+
+        b.clear();
+        b.limit(Integer.BYTES);
+        file.position(Integer.BYTES);
+        while (b.hasRemaining()) {
+            if (file.read(b) == -1) throw new EOFException();
+        }
+        b.flip();
+        System.out.println(b.getInt()); // 42
+    }
+}
+```
+
+Trace the buffer before memorizing the calls.
+
+1. `allocate(8)` sets capacity and limit to 8, with position 0.
+2. Two `putInt` calls advance position to 8. `flip()` sets the limit to the number of bytes just produced and resets position to 0.
+3. `file.write(b)` consumes bytes from the buffer. A partial write leaves bytes remaining, so the loop continues.
+4. `clear()` resets the position and limit without erasing memory. We restrict the next read to four bytes and seek to file offset 4.
+5. `file.read(b)` fills the buffer. A second `flip()` prepares it for `getInt()`.
+
+If part of a record remains unread, `compact()` moves those remaining bytes to the front so you can fill the rest. `clear()` would lose track of the remainder.
+
+### SeekableByteChannel
+
+```java
+{
+    Path flags = dir.resolve("flags.bin");
+    Files.write(flags, new byte[] {1, 2, 3, 4});
+    try (SeekableByteChannel ch = Files.newByteChannel(flags, READ, WRITE)) {
+        ch.position(1);
+        ByteBuffer patch = ByteBuffer.wrap(new byte[] {9});
+        while (patch.hasRemaining()) ch.write(patch);
+        ch.truncate(3);
+        System.out.println(ch.size()); // 3
+    }
+    System.out.println(Arrays.toString(Files.readAllBytes(flags))); // [1, 9, 3]
+}
+```
+
+Seeking overwrites bytes in place. It does not insert space. `FileChannel` adds positional reads and writes, transfers, locking and mapping. Its `read(buffer, offset)` leaves the channel’s current position unchanged. `RandomAccessFile` is another option if you want `seek` with `readInt` or `writeLong`.
+
+## 8. Advanced I/O
+
+### Memory-mapped files
+
+Use a mapped region when an application repeatedly accesses offsets in a large file, such as an index. The operating system brings pages into memory as they are accessed.
+
+```java
+{
+    Path index = dir.resolve("index.bin");
+    Files.write(index, new byte[8]);
+    try (FileChannel ch = FileChannel.open(index, READ, WRITE)) {
+        MappedByteBuffer page = ch.map(FileChannel.MapMode.READ_WRITE, 0, 8);
+        page.putInt(4, 99);
+        page.force();
+        System.out.println(page.getInt(4)); // 99
+    }
+}
+```
+
+`READ_ONLY` prevents writes through the mapping. `READ_WRITE` shares changes with the file. `PRIVATE` uses copy-on-write and keeps changes private. `force()` requests that modified mapped data be written to storage.
+
+A mapping can outlive its channel. Large mappings consume address space and page faults can stall access. Benchmark against buffered reads for sequential scans.
+
+### AsynchronousFileChannel
+
+Submit a read, perform independent work, then wait for the result. Each request supplies its own file offset.
+
+```java
+{
+    Path dest = dir.resolve("header.bin");
+    try (var src = AsynchronousFileChannel.open(log, READ);
+         var dst = AsynchronousFileChannel.open(dest, CREATE_NEW, WRITE)) {
+        ByteBuffer b = ByteBuffer.allocate(4);
+        Future<Integer> pending = src.read(b, 0L);
+        System.out.println("Read submitted");
+        while (true) {
+            if (pending.get() == -1) throw new EOFException();
+            if (!b.hasRemaining()) break;
+            pending = src.read(b, b.position());
+        }
+        b.flip();
+        while (b.hasRemaining()) {
+            dst.write(b, b.position()).get();
         }
     }
+    System.out.println(Files.readString(dest, UTF_8)); // INFO
 }
 ```
 
-This prints `102`. A scanner splits input into tokens using whitespace by default. Here the log format guarantees the first two fields. For simple prefix matching, a buffered reader avoids the work of parsing tokens.
+The buffer position doubles as the file offset because both operations start at byte zero. For a region starting at byte 100, add 100 to the relative position.
 
-### Write a report with Files.writeString
+`get()` blocks until completion. This example waits between chunks for clarity. To overlap operations, submit independent requests with separate buffers or use a `CompletionHandler` with `completed` and `failed` callbacks. Keep the channel open and leave each buffer alone until its request completes.
+
+## 9. File modes
+
+**What happens if the file already exists?** Predict the contents after each operation.
 
 ```java
-Path report = Files.createTempFile("summary-", ".txt");
-Files.writeString(report, "Payments: 3\n", UTF_8);
-Files.writeString(report, "Failures: 1\n", UTF_8, APPEND);
-System.out.print(Files.readString(report, UTF_8));
+{
+    Path file = dir.resolve("modes.txt");
+    Files.writeString(file, "ABCDE", UTF_8, CREATE_NEW, WRITE);
+    Files.writeString(file, "XY", UTF_8, WRITE);
+    System.out.println(Files.readString(file)); // XYCDE
+
+    Files.writeString(file, "!", UTF_8, CREATE, APPEND);
+    System.out.println(Files.readString(file)); // XYCDE!
+
+    Files.writeString(file, "OK", UTF_8, WRITE, TRUNCATE_EXISTING);
+    System.out.println(Files.readString(file)); // OK
+}
 ```
 
-The first write replaces the contents. The second adds a line at the end. Each call opens and closes the file. For thousands of entries, open one `BufferedWriter` around the loop as we did in the first example.
+- **Create once.** `CREATE_NEW` fails with `FileAlreadyExistsException` on the usual local file system when the path exists. The existence check and creation happen atomically.
+- **Create or replace.** `Files.writeString(path, text)` defaults to `CREATE`, `WRITE` and `TRUNCATE_EXISTING`. Explicit options replace the defaults.
+- **Overwrite a prefix.** `WRITE` alone requires an existing file and leaves any old suffix in place.
+- **Append.** `CREATE, APPEND` creates a missing file or writes at the end. `APPEND` alone requires the file to exist. Add your own line separator when needed.
+- **Truncate.** `WRITE, TRUNCATE_EXISTING` clears an existing file at open time. Even closing immediately can leave an empty file.
 
-### Process binary files with byte streams
+Create missing parents with `Files.createDirectories`. Do not combine `APPEND` with `TRUNCATE_EXISTING`. For concurrent writers, avoid assuming an entire multi-call record will be appended atomically.
 
-A payment receipt might be a PDF. If you need to inspect or transform its bytes, use an `InputStream` and an `OutputStream`. We can demonstrate the same byte-preserving copy with our log.
+## 10. Interview scenarios
+
+### How would you process a 10 GB file with a 512 MB heap?
+
+First clarify the output. If you only need a count, keep a running total.
 
 ```java
-Path copy = Files.createTempFile("copy-", ".bin");
-try (InputStream in = Files.newInputStream(log);
-     OutputStream out = Files.newOutputStream(copy)) {
-    byte[] buffer = new byte[8192];
-    int n;
-    while ((n = in.read(buffer)) != -1) {
-        out.write(buffer, 0, n);
+{
+    try (var lines = Files.lines(log, UTF_8)) {
+        long errors = lines.filter(s -> s.startsWith("ERROR")).count();
+        System.out.println(errors); // 1
     }
 }
-System.out.println(Files.mismatch(log, copy));
 ```
 
-The result is `-1`, meaning the contents match. A read can return fewer bytes than the buffer holds. Writing the entire array would add unwanted bytes to the copy. Always use the count returned by `read`.
+One sequential pass takes time proportional to the input size. Peak memory depends on the longest line plus buffering. To save matching lines, write each match immediately as in section 1. Avoid `readAllLines`, `readString` and collecting the stream into a list.
 
-`FileInputStream` and `FileOutputStream` are the traditional file-backed byte streams. The `Files` methods above accept a `Path` directly. For a small binary value that must fit in one array, use `Files.readAllBytes` and `Files.write`.
+**Follow-up:** What if there is a single 10 GB line? Even `readLine` can exhaust the heap. Read fixed-size blocks, remember whether the current line matches the prefix and reset that state at each line break. For general text, use a `Reader` so partial UTF-8 sequences are decoded correctly across blocks.
 
-### Jump to a record with RandomAccessFile
-
-Suppose we store one eight-byte payment ID per record in a separate index. To retrieve the third ID, skip two records. There's no need to read the first two IDs.
+### How would you compare two files without loading both into memory?
 
 ```java
-Path index = Files.createTempFile("payments-", ".idx");
-try (RandomAccessFile file = new RandomAccessFile(index.toFile(), "rw")) {
-    file.writeLong(101);
-    file.writeLong(102);
-    file.writeLong(103);
-
-    file.seek(2L * Long.BYTES);
-    System.out.println(file.readLong());
+{
+    Path left = dir.resolve("left.txt");
+    Path right = dir.resolve("right.txt");
+    Files.writeString(left, "ABC");
+    Files.writeString(right, "ABX");
+    System.out.println(Files.mismatch(left, right)); // 2
+    Files.writeString(right, "AB");
+    System.out.println(Files.mismatch(left, right)); // 2
+    Files.writeString(right, "ABC");
+    System.out.println(Files.mismatch(left, right)); // -1
 }
 ```
 
-This prints `103`. The file pointer moves to byte offset 16. This works because each record has a fixed width. You can't locate the third line of a UTF-8 log this way unless you already know its byte offset. Both line lengths and encoded character widths can vary.
+`Files.mismatch` returns the first differing zero-based byte offset. When one file is a prefix, the result is the shorter length. Equal sizes alone prove nothing. If the requirement ignores line endings, compare decoded lines instead and decide whether a final newline matters.
 
-### Copy, move and delete files with Files
+### How would you make a large export memory-efficient and reliable?
 
-For a straightforward archive, let Java handle the copy. This example uses a fresh directory and removes only its temporary copy.
+Stream records from the source, write through one buffered writer and avoid flushing after every row. Use a temporary file in the destination directory. Close it successfully before moving it into place. If atomic publication is required, request `ATOMIC_MOVE` and handle `AtomicMoveNotSupportedException` explicitly. Replacement of an existing target with an atomic move depends on the provider.
 
-```java
-Path archive = Files.createTempDirectory("archive-");
-Path backup = Files.copy(log, archive.resolve("payments.log"));
-Path renamed = Files.move(backup, archive.resolve("processed.log"));
-System.out.println(Files.size(renamed));
-Files.deleteIfExists(renamed);
-Files.deleteIfExists(archive);
-```
+`flush()` pushes buffered data downstream. `close()` finishes the stream and releases resources. For stronger durability on local storage, consider `FileChannel.force(true)` after writing. Durability and atomic visibility are separate requirements.
 
-`copy` leaves the original in place. `move` changes the copy's location or name. By default, both fail if a different file already occupies the target path. `size` reports bytes. A directory must be empty before you can delete it this way.
+### Which API would you choose in an interview?
 
-## Write text and preserve the right details
-
-### Write a list of lines with `Files.write`
-
-Suppose support wants one failed payment ID per line. Start a new report and append another batch later.
-
-```java
-Path ids = Files.createTempFile("failed-", ".txt");
-Files.write(ids, java.util.List.of("102", "107"), UTF_8);
-Files.write(ids, java.util.List.of("109"), UTF_8, APPEND);
-System.out.println(Files.readAllLines(ids, UTF_8));
-```
-
-The result is `[102, 107, 109]`. The lines overload adds the platform line separator after **every** entry, including the last. `writeString` writes exactly the characters you supply. Use it when a protocol requires a specific newline or no trailing newline. Appending never inserts a missing separator before the first new entry.
-
-- `CREATE_NEW` fails if the report already exists. Use it when overwriting would be a bug.
-- `CREATE` with `APPEND` creates a missing file or adds to the end. `APPEND` alone expects an existing file.
-- `WRITE` alone starts at the beginning of an existing file and can leave old bytes at the end. Add `TRUNCATE_EXISTING` to clear it first.
-- `CREATE` creates the file only. Use `Files.createDirectories` first if the parent directories might be missing.
-
-### Copy characters with FileReader and FileWriter
-
-What if the archive must preserve a mix of Windows and Unix line endings? Reading lines and calling `newLine()` loses that distinction. Read blocks of characters instead.
-
-```java
-Path transcript = Files.createTempFile("transcript-", ".txt");
-try (Reader in = new FileReader(log.toFile(), UTF_8);
-     Writer out = new FileWriter(transcript.toFile(), UTF_8)) {
-    char[] block = new char[4096];
-    int n;
-    while ((n = in.read(block)) != -1) {
-        out.write(block, 0, n);
-    }
-}
-System.out.println(Files.mismatch(log, transcript));
-```
-
-Expect `-1` for this valid UTF-8 sample. The last read may fill only part of the array. Writing the whole array would include unused characters or stale data. For an unchanged text copy, `in.transferTo(out)` can replace the loop. For an exact copy of arbitrary bytes, use `Files.copy`.
-
-`new FileWriter(transcript.toFile(), UTF_8, true)` enables append mode. If you already have an output stream, wrap it in `new OutputStreamWriter(stream, UTF_8)` to encode characters, then add a `BufferedWriter` for frequent small writes.
-
-### Format a report with PrintWriter
-
-```java
-Path receipt = Files.createTempFile("receipt-", ".txt");
-try (PrintWriter out = new PrintWriter(receipt.toFile(), UTF_8)) {
-    out.printf(java.util.Locale.ROOT, "Payment %06d | ₹%.2f%n", 102, 500.0);
-    if (out.checkError()) throw new IOException("Receipt write failed");
-}
-System.out.print(Files.readString(receipt, UTF_8));
-```
-
-The report shows `Payment 000102 | ₹500.00`. `print` writes a value, `println` adds a line break and `printf` uses a format string. `PrintWriter` records I/O errors internally. `checkError()` flushes the open writer and checks its error flag. Prefer `BufferedWriter` when you need the original exception, including failures during close.
-
-## Work with binary data
-
-### Read and write a small byte array
-
-```java
-Path signature = Files.createTempFile("signature-", ".bin");
-Files.write(signature, new byte[] {0, 1, (byte) 255});
-byte[] bytes = Files.readAllBytes(signature);
-System.out.println(Byte.toUnsignedInt(bytes[2]));
-```
-
-This prints `255`. A single `InputStream.read()` returns an `int` so it can represent all 256 byte values plus `-1` for end of input. An array element is a signed Java `byte`. Keep the return value of `read()` as an `int` until you have checked for EOF.
-
-### Read a header and stream the rest
-
-```java
-Path duplicate = Files.createTempFile("duplicate-", ".bin");
-try (var in = new BufferedInputStream(new FileInputStream(log.toFile()));
-     var out = new BufferedOutputStream(new FileOutputStream(duplicate.toFile()))) {
-    byte[] header = in.readNBytes(4);
-    if (header.length < 4) throw new EOFException("Incomplete header");
-    System.out.println(new String(header, UTF_8));
-    out.write(header);
-    in.transferTo(out);
-}
-System.out.println(Files.mismatch(log, duplicate));
-```
-
-The first four bytes spell `INFO` here. The copy matches because we wrote those four bytes before transferring the remainder. A fixed byte count can split a multibyte character, so only decode a header this way when its format allows it. `available()` estimates what can be read without blocking. It cannot reliably tell you the total length or whether you reached EOF.
-
-### Store numbers with DataOutputStream and DataInputStream
-
-```java
-Path record = Files.createTempFile("payment-", ".bin");
-try (var out = new DataOutputStream(Files.newOutputStream(record))) {
-    out.writeLong(102L);
-    out.writeInt(50_000); // paise
-    out.writeBoolean(false);
-}
-try (var in = new DataInputStream(Files.newInputStream(record))) {
-    long id = in.readLong();
-    int paise = in.readInt();
-    boolean accepted = in.readBoolean();
-    System.out.println(id + " " + paise + " " + accepted);
-}
-```
-
-This prints `102 50000 false`. Both sides must agree on field order and width. Reading an `int` where a `long` was written can silently shift every later field. A truncated primitive throws `EOFException`. For a mandatory byte array of known size, `readFully` fills the array or throws.
-
-You may also encounter `ObjectOutputStream.writeObject` and `ObjectInputStream.readObject` in older applications. They store and reconstruct serializable Java objects. Avoid deserializing untrusted files. For this tiny payment record, explicit fields make the on-disk layout easy to inspect.
-
-## Read and update files with NIO channels
-
-### Update one field with FileChannel
-
-Imagine a file with two four-byte counters. Change only the second one. Paste this example into the same `main` method as before.
-
-```java
-Path counts = Files.createTempFile("counts-", ".bin");
-Files.write(counts, new byte[8]);
-try (var channel = java.nio.channels.FileChannel.open(counts,
-        StandardOpenOption.READ, StandardOpenOption.WRITE)) {
-    var buffer = java.nio.ByteBuffer.allocate(Integer.BYTES);
-    buffer.putInt(42);
-    buffer.flip();
-    channel.position(Integer.BYTES);
-    while (buffer.hasRemaining()) channel.write(buffer);
-
-    buffer.clear();
-    channel.position(Integer.BYTES);
-    while (buffer.hasRemaining()) {
-        if (channel.read(buffer) == -1) throw new EOFException();
-    }
-    buffer.flip();
-    System.out.println(buffer.getInt());
-}
-```
-
-This prints `42`. Follow the buffer position. After `putInt`, it is 4. `flip()` sets the limit to 4 and rewinds the position to 0 so the channel can consume those bytes. `clear()` makes room for input without erasing the contents. The second `flip()` prepares the bytes for `getInt()`.
-
-A channel operation can transfer fewer bytes than requested. The loops finish the field before moving on. `Files.newByteChannel` gives you a `SeekableByteChannel` for basic positioning, reading, writing and truncation. `FileChannel` also supports operations at explicit offsets, transfers with `transferTo` and `transferFrom`, and memory mapping.
-
-### Inspect a region with a memory-mapped buffer
-
-```java
-try (var channel = java.nio.channels.FileChannel.open(log, StandardOpenOption.READ)) {
-    var prefix = channel.map(java.nio.channels.FileChannel.MapMode.READ_ONLY, 0, 4);
-    System.out.println(UTF_8.decode(prefix));
-}
-```
-
-This reads `INFO` from the first four bytes of our sample. Mapping can be useful for repeated lookups in a large index. A `READ_WRITE` mapping on a channel opened for reading and writing lets you modify bytes with `put` or `putInt`. In Java 17, closing the channel does not immediately release the mapping. For one sequential pass through a log, a buffered reader is simpler.
-
-### Submit a read and write with AsynchronousFileChannel
-
-```java
-Path target = Files.createTempFile("prefix-", ".txt");
-try (var src = java.nio.channels.AsynchronousFileChannel.open(
-             log, StandardOpenOption.READ);
-     var dst = java.nio.channels.AsynchronousFileChannel.open(
-             target, StandardOpenOption.WRITE)) {
-    var buf = java.nio.ByteBuffer.allocate(4);
-    while (buf.hasRemaining()) {
-        int n = src.read(buf, buf.position()).get();
-        if (n == -1) throw new EOFException();
-    }
-    buf.flip();
-    while (buf.hasRemaining()) {
-        dst.write(buf, buf.position()).get();
-    }
-} catch (InterruptedException e) {
-    Thread.currentThread().interrupt();
-    throw new IOException("Interrupted while copying", e);
-} catch (java.util.concurrent.ExecutionException e) {
-    throw new IOException("Copy failed", e.getCause());
-}
-System.out.println(Files.readString(target, UTF_8));
-```
-
-The target contains `INFO`. Each call needs a file offset. Here both files start at zero, so the buffer position also tells us how far to advance in each file. Calling `get()` immediately waits for completion. This makes the sequence easy to trace but gives no overlap. To do other work while I/O runs, wait later or supply a `CompletionHandler`. Keep the channel open and leave the buffer untouched until the operation completes.
-
-## Interview practice
-
-### How would you filter a 10 GB log into a new file?
-
-```java
-Path failures = Files.createTempFile("failures-", ".log");
-try (var in = Files.newBufferedReader(log, UTF_8);
-     var out = Files.newBufferedWriter(failures, UTF_8)) {
-    String entry;
-    while ((entry = in.readLine()) != null) {
-        if (entry.startsWith("ERROR ")) {
-            out.write(entry);
-            out.newLine();
-        }
-    }
-}
-System.out.println(Files.size(failures));
-```
-
-Only payment 102 is written. Memory depends on the longest line plus the buffers. If one line could itself be gigabytes long, use bounded chunks and track whether the current line matches. Always use a separate output path. Opening the same file for writing could erase the input before the first read.
-
-### How would you check that an archive is identical?
-
-Use `Files.mismatch(original, archive)`. It returns the first differing byte offset or `-1` for identical files. Two files with equal sizes can still contain different bytes. Two files with equal lines can have different line endings.
-
-## A quick way to decide
-
-Ask what you need to keep after reading. For a preview, stop as soon as you have the lines you need. For a count, keep only the running total. For an archive, copy the bytes directly. If you need repeated lookups by position, consider a fixed-width index.
-
-One rule applies across these examples. The code that opens a reader, writer or file-backed stream should close it. In the payment example, `main` owns the reader and `printErrors` borrows it. That lets the caller decide when reading is finished, even if an operation fails.
+- **Small configuration file** — `Files.readString` and `Files.writeString` with a known charset.
+- **Large text report** — `BufferedReader` and `BufferedWriter` for per-line control, or `Files.lines` for a streaming aggregate.
+- **Exact binary copy** — `Files.copy`. Use byte streams when transforming data.
+- **Fixed-width records** — data streams for sequential processing, a seekable channel for direct updates.
+- **Repeated random access or many independent requests** — evaluate mapping or asynchronous I/O against a simpler baseline using representative files.
