@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { useEffect, useState } from "react"
+import tracks from "./phase-one.json"
 import patterns from "./patterns.json"
 import { solutions } from "./solutions"
 import "./practice.css"
@@ -21,8 +22,18 @@ function day(time=Date.now()){
   const d = new Date(time)
   return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000
 }
-function leetcode(q:Problem){
-  return "https://leetcode.com/problems/"+q.id+"/"
+const courses:Record<string,{title:string;start:string[];more:string[]}[]> = tracks.catalog
+const gfg:Record<string,string> = tracks.links
+const aliases:Record<string,string> = {
+  "jump-game-i":"jump-game", "gas-stations":"gas-station", "maximize-capital":"ipo",
+  "sqrt-x":"sqrtx",
+  "longest-subarray-with-diff-at-most-limit":"longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit",
+  "schedule-tasks-on-minimum-machines":"meeting-rooms-ii",
+
+}
+function platform(q:Problem){return gfg[q.id]?"GFG":"LeetCode"}
+function destination(q:Problem){
+  return gfg[q.id] || "https://leetcode.com/problems/"+(aliases[q.id]||q.id)+"/"
 }
 function find(q:Problem){
   return "https://leetcode.com/problemset/?search="+encodeURIComponent(q.title)
@@ -42,7 +53,7 @@ export default function Practice(){
   const [phase,setPhase]=useState(1)
   const [filter,setFilter]=useState("")
   const [query,search]=useState("")
-  const [core,important]=useState(true)
+  const [mode,setMode]=useState<"default"|"important"|"all">("default")
   const [level,setLevel]=useState("")
   const [status,setStatus]=useState("")
   const [today,setToday]=useState(()=>day())
@@ -54,10 +65,15 @@ export default function Practice(){
     return !!e?.solved && today-day(e.solved)>=intervals[e.reviewed||0]
   }
   const focus=p.items.filter(q=>q.core)
+  const lessons=courses[p.name]||[]
+  const core=mode==="default"?!lessons.length:mode==="important"
   const subset=core?focus:p.items
+  const grouped=lessons.length>0 && tab==="problems" && !query.trim()
+  const starters=lessons.flatMap(l=>l.start.map(id=>byId.get(id)!)).filter(q=>!core||q.core)
   const complete=subset.filter(done).length
   const review=all.filter(q=>due(q)||book[q.id]?.saved)
-  const next=subset.find(q=>!done(q))
+  const next=(grouped?starters.find(q=>!done(q)):undefined) || subset.find(q=>!done(q))
+  const nextGroup=lessons.find(l=>next && (l.start.includes(next.id)||l.more.includes(next.id)))
   const shown=(tab==="review"?review:query.trim()?all:subset).filter(q=>
     (!query.trim()||q.title.toLowerCase().includes(query.trim().toLowerCase())) &&
     (!level||q.difficulty===level) && (!status||done(q)===(status==="Solved")))
@@ -72,6 +88,7 @@ export default function Practice(){
     function navigate(){
       const r=readRoute()
       setRoute(r)
+      setMode("default")
       setPhase(groups[r.index].phase)
       search("");setLevel("");setStatus("");setFilter("")
       window.scrollTo(0,0)
@@ -115,6 +132,16 @@ export default function Practice(){
       if(confirm("Replace this browser’s practice history with this backup?"))setBook(data)
     }catch{alert("Choose a valid DeepPrep progress backup.")}
   }
+  const renderRow=(q:Problem)=><div key={q.id} className="row">
+          <div><a href={open(q)}>{q.title}</a> <a className="source" href={destination(q)} target="_blank" rel="noopener noreferrer" aria-label={platform(q)+" · "+q.title}>{platform(q)} ↗</a>{(query.trim()||tab==="review")&&<small>{groups[q.index].name}</small>}
+          {tab==="review"&&<button className="action" onClick={()=>update(q,{saved:false,reviewed:due(q)?(book[q.id].reviewed||0)+1:book[q.id].reviewed})}>✓ Reviewed</button>}</div>
+          <span className={q.difficulty}>{q.difficulty}</span>
+          <button className={done(q)?"finished":""} aria-label={"Toggle solved for "+q.title} aria-pressed={done(q)} onClick={()=>toggle(q)}>{done(q)?"✓ Solved":"○ Not started"}</button>
+          <a className="action" aria-label={"Solution for "+q.title} href={open(q,"solution")}>{"</>"} View</a>
+          <a aria-label={"Notes for "+q.title} href={open(q,"notes")}>{book[q.id]?.notes?"● ":""}Notes</a>
+        </div>
+  const visible=new Set(shown.map(q=>q.id))
+  const visibleItems=(ids:string[])=>ids.filter(id=>visible.has(id)).map(id=>byId.get(id)!)
   if(!ready)return <main>Loading practice…</main>
   const record=book[route.id]||{}
   return <main className="practice">
@@ -142,8 +169,8 @@ export default function Practice(){
        tab==="notes"?<textarea aria-label="Personal notes" placeholder="Your approach, edge cases and mistakes…" value={record.notes||""} onChange={e=>update(selected,{notes:e.target.value})}/>:
        <div className="panel">
          <p>{selected.core?"Important":"Extra"} · Phase {p.phase} · {p.name}</p>
-         <div className="line"><a target="_blank" rel="noopener noreferrer" className="primary" href={leetcode(selected)}>Open on LeetCode ↗</a>
-         <a href={find(selected)} target="_blank" rel="noopener noreferrer">Search by title ↗</a></div>
+         <div className="line"><a target="_blank" rel="noopener noreferrer" className="primary" href={destination(selected)}>Open on {platform(selected)} ↗</a>
+         {!gfg[selected.id]&&<a href={find(selected)} target="_blank" rel="noopener noreferrer">Search by title ↗</a>}</div>
          <div className="line"><button onClick={()=>toggle(selected)}>{done(selected)?"✓ Solved · Undo":"Mark solved"}</button>
          <button onClick={()=>update(selected,{saved:!record.saved})}>{record.saved?"Remove from review":"Save for review"}</button></div>
        </div>}
@@ -160,30 +187,40 @@ export default function Practice(){
       </div>:<>
       {tab==="review"?<div className="panel"><h2>Review across all patterns</h2><p>Saved problems and reviews due 1, 3, 7, 14 and 30 days after solving.</p></div>:
       !query.trim()&&<>
-        <div className="up"><div><b>{next?"UP NEXT":"COMPLETE"}</b><h2>{next?.title||"All done"}</h2>
-        {next&&<a className="primary" href={leetcode(next)} target="_blank" rel="noopener noreferrer">Solve on LeetCode ↗</a>}</div>
+        <div className="up"><div><b>{next?"UP NEXT"+(nextGroup?" · "+nextGroup.title:""):"COMPLETE"}</b><h2>{next?.title||"All done"}</h2>
+        {next&&<a className="primary" href={destination(next)} target="_blank" rel="noopener noreferrer">Solve on {platform(next)} ↗</a>}</div>
         <div className="cubes" aria-hidden>{[1,2,3,4,5].map(n=><i key={n}/>)}</div></div>
         <strong>{complete} of {subset.length} {core?"important ":""}problems solved</strong>
         <progress aria-label="Pattern progress" value={complete} max={subset.length}/>
       </>}
       <div className="line filters">
-        {tab==="problems"&&!query.trim()&&<><button aria-pressed={core} onClick={()=>important(true)}>Important ({focus.length})</button><button aria-pressed={!core} onClick={()=>important(false)}>All ({p.items.length})</button></>}
+        {tab==="problems"&&!query.trim()&&<><button aria-pressed={core} onClick={()=>setMode("important")}>Important ({focus.length})</button><button aria-pressed={!core} onClick={()=>setMode("all")}>All ({p.items.length})</button></>}
         <input aria-label="Search problems" type="search" value={query} placeholder={tab==="review"?"Search review":"Search all patterns"} onChange={e=>search(e.target.value)}/>
         <select aria-label="Difficulty" value={level} onChange={e=>setLevel(e.target.value)}><option value="">Difficulty</option><option>Easy</option><option>Medium</option><option>Hard</option></select>
         <select aria-label="Status" value={status} onChange={e=>setStatus(e.target.value)}><option value="">Status</option><option>Solved</option><option>Not started</option></select>
       </div>
+      {grouped&&shown.length>0?<div className="lessons" key={root+mode+level+status}>
+        <p>{core?"Showing important problems only. Choose All for the full starter sequence.":"Solve the starters in order. Try a variation without hints, then move on when you can explain the technique."}</p>
+        {lessons.map((lesson,i)=>{
+          const first=visibleItems(lesson.start), extra=visibleItems(lesson.more)
+          if(!first.length&&!extra.length)return null
+          const solved=lesson.start.filter(id=>done(byId.get(id)!)).length
+          return <details className="lessonGroup" key={lesson.title} open={lesson===nextGroup||!!level||!!status||core}>
+            <summary><span>{String(i+1).padStart(2,"0")} · {lesson.title}</span>
+              <small>{solved===lesson.start.length?"✓ ":null}{solved}/{lesson.start.length} starters solved · {extra.length} variations</small>
+            </summary>
+            {first.length>0&&<><h3>Start here</h3>{first.map(renderRow)}</>}
+            {extra.length>0&&<details className="variants" open={!first.length||!!level||!!status||core}>
+              <summary>Practice variations ({extra.length})</summary>{extra.map(renderRow)}
+            </details>}
+          </details>
+        })}
+      </div>:
       <div className="rows">
         <div className="row labels"><span>Problem</span><span>Difficulty</span><span>Status</span><span>Solution</span><span>Notes</span></div>
-        {shown.map(q=><div key={q.id} className="row">
-          <div><a href={open(q)}>{q.title}</a>{(query.trim()||tab==="review")&&<small>{groups[q.index].name}</small>}
-          {tab==="review"&&<button className="action" onClick={()=>update(q,{saved:false,reviewed:due(q)?(book[q.id].reviewed||0)+1:book[q.id].reviewed})}>✓ Reviewed</button>}</div>
-          <span className={q.difficulty}>{q.difficulty}</span>
-          <button className={done(q)?"finished":""} aria-label={"Toggle solved for "+q.title} aria-pressed={done(q)} onClick={()=>toggle(q)}>{done(q)?"✓ Solved":"○ Not started"}</button>
-          <a className="action" aria-label={"Solution for "+q.title} href={open(q,"solution")}>{"</>"} View</a>
-          <a aria-label={"Notes for "+q.title} href={open(q,"notes")}>{book[q.id]?.notes?"● ":""}Notes</a>
-        </div>)}
+        {shown.map(renderRow)}
         {!shown.length&&<p className="panel">{tab==="review"&&!review.length?"No reviews due.":"No matching problems."}</p>}
-      </div>
+      </div>}
       </>}
     </>}
     </section></div>
