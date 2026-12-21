@@ -43,12 +43,14 @@ export function CourseVisit({slug}: {slug: string}) {
 
 export function Catalog({items}: {items: Summary[]}) {
   const [query, setQuery] = useState("")
+  const [resume,setResume]=useState<{name:string;count:number;total:number}|null>(null)
   const [last, setLast] = useState<string | null>(null)
   useLayoutEffect(() => {
     function restore() {
       let slug = recent
       try { slug = localStorage.getItem(courseKey) ?? "" } catch { /* Storage may be unavailable. */ }
       setLast(slug)
+      try {setResume(slug==="dsa"?JSON.parse(localStorage.getItem("deepprep:resume")||"null"):null)} catch {setResume(null)}
     }
     restore()
     window.addEventListener("pageshow", restore)
@@ -63,13 +65,14 @@ export function Catalog({items}: {items: Summary[]}) {
   const clean = (s: string) => s.toLowerCase().replace(/[\s.-]+/g, "")
   const visible = items.filter(c => [c.title,c.aliases,c.slug].some(s => clean(s).includes(clean(query))))
   return <main className="catalog">
-    <div className="intro"><h1>Courses</h1><p>Explore articles by topic.</p></div>
+    <div className="intro"><h1>Courses</h1><p>Explore articles by topic or practice coding patterns.</p></div>
     <section className="feature" data-ready={last !== null}>
       <BannerArt key={current.slug} slug={current.slug} />
       <div className="eyebrow">{visited ? "Continue learning" : "Currently learning"}</div>
-      <h2>{current.title}</h2>
-      <p>{stats(current)}</p>
-      <Link className="open" href={route(current.slug)}>Open course <Arrow /></Link>
+      <h2>{resume?"DSA · "+resume.name:current.title}</h2>
+      <p>{resume?resume.count+" of "+resume.total+" important problems solved":stats(current)}</p>
+      <div className="courseActions">{current.slug==="dsa"&&<Link className="open" href="/practice/">{resume?"Resume practice":"Start practice"} <Arrow /></Link>}
+      <Link className="open" href={route(current.slug)}>Open course <Arrow /></Link></div>
     </section>
     <div className="tools">
       <h2>All courses</h2><span aria-live="polite">{visible.length}</span><i />

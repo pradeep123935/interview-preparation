@@ -17,7 +17,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: initTheme }} /></head>
       <body>
-        <header><div className="bar"><Brand /><Link className="nav" href="/">Courses</Link><Appearance /></div></header>
+        <header><div className="bar"><Brand /><Link className="nav" href="/">Courses</Link><Link className="nav practiceNav" href="/practice/">DSA Practice</Link><Appearance /></div></header>
         {children}
       </body>
     </html>

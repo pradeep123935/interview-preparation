@@ -178,3 +178,21 @@ article blockquote { border-left:4px solid var(--accent); margin:1em 0; padding-
  .reader article pre { padding:12px }
  .reader article ul,.reader article ol:not(.lesson ol) { padding-left:1.35em }
 }
+
+.practiceNav {margin-left:24px}
+.bar:has(.practiceNav) .practiceNav {color:var(--text)}
+.bar .practiceNav:after,body:has(.practice) .bar .nav:not(.practiceNav):after {display:none}
+body:has(.practice) .bar .practiceNav:after {display:block}
+body:has(.practice) .bar .practiceNav {color:var(--accent)}
+body:has(.practice) .bar .nav:not(.practiceNav) {color:var(--text)}
+.courseActions {display:flex;gap:10px;flex-wrap:wrap}
+.courseActions a+a {background:transparent;color:#005d55;text-decoration:underline}
+@media(max-width:560px){
+ .bar .brand:after {display:none}
+ .bar .nav {font-size:13px;margin-left:12px;white-space:nowrap}
+ .bar .brand {font-size:17px}
+ .bar .theme {width:30px}
+ .courseActions {display:block}
+ .courseActions a+a {margin-top:0;min-height:32px}
+}
+@media(max-width:375px){.bar .brand img {display:none}}
