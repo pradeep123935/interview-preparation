@@ -2,7 +2,10 @@
 
 import Link from "next/link"
 import { useEffect, useState } from "react"
-import tracks from "./phase-one.json"
+import phaseOne from "./phase-one.json"
+import phaseTwo from "./phase-2.json"
+import phaseThree from "./phase-3.json"
+import phaseFour from "./phase-4.json"
 import patterns from "./patterns.json"
 import { solutions } from "./solutions"
 import "./practice.css"
@@ -22,8 +25,10 @@ function day(time=Date.now()){
   const d = new Date(time)
   return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000
 }
-const courses:Record<string,{title:string;start:string[];more:string[]}[]> = tracks.catalog
-const gfg:Record<string,string> = tracks.links
+const phases = [phaseOne, phaseTwo, phaseThree, phaseFour]
+const courses:Record<string,{title:string;start:string[];more:string[]}[]> =
+  Object.assign({}, ...phases.map(phase=>phase.catalog))
+const gfg:Record<string,string> = Object.assign({}, ...phases.map(phase=>phase.links))
 const aliases:Record<string,string> = {
   "jump-game-i":"jump-game", "gas-stations":"gas-station", "maximize-capital":"ipo",
   "sqrt-x":"sqrtx",
@@ -53,6 +58,7 @@ export default function Practice(){
   const [phase,setPhase]=useState(1)
   const [filter,setFilter]=useState("")
   const [query,search]=useState("")
+  const [technique,setTechnique]=useState("")
   const [mode,setMode]=useState<"default"|"important"|"all">("default")
   const [level,setLevel]=useState("")
   const [status,setStatus]=useState("")
@@ -69,14 +75,17 @@ export default function Practice(){
   const core=mode==="default"?!lessons.length:mode==="important"
   const subset=core?focus:p.items
   const grouped=lessons.length>0 && tab==="problems" && !query.trim()
-  const starters=lessons.flatMap(l=>l.start.map(id=>byId.get(id)!)).filter(q=>!core||q.core)
+  const matchingLessons=lessons.filter(l=>l.title.toLowerCase().includes(technique.trim().toLowerCase()))
+  const matchingIds=new Set(matchingLessons.flatMap(l=>[...l.start,...l.more]))
+  const starters=matchingLessons.flatMap(l=>l.start.map(id=>byId.get(id)!)).filter(q=>!core||q.core)
   const complete=subset.filter(done).length
   const review=all.filter(q=>due(q)||book[q.id]?.saved)
-  const next=(grouped?starters.find(q=>!done(q)):undefined) || subset.find(q=>!done(q))
-  const nextGroup=lessons.find(l=>next && (l.start.includes(next.id)||l.more.includes(next.id)))
   const shown=(tab==="review"?review:query.trim()?all:subset).filter(q=>
     (!query.trim()||q.title.toLowerCase().includes(query.trim().toLowerCase())) &&
-    (!level||q.difficulty===level) && (!status||done(q)===(status==="Solved")))
+    (!grouped||matchingIds.has(q.id)) && (!level||q.difficulty===level) && (!status||done(q)===(status==="Solved")))
+  const visible=new Set(shown.map(q=>q.id))
+  const next=(grouped?starters.find(q=>visible.has(q.id)&&!done(q)):undefined) || shown.find(q=>!done(q))
+  const nextGroup=lessons.find(l=>next && (l.start.includes(next.id)||l.more.includes(next.id)))
   const open=(q:Problem,t="problem")=>"#"+(q.index+1)+"/"+q.id+"/"+t
   function update(q:Problem,patch:Entry){
     setBook(old=>({...old,[q.id]:{...old[q.id],...patch}}))
@@ -89,6 +98,7 @@ export default function Practice(){
       const r=readRoute()
       setRoute(r)
       setMode("default")
+      setTechnique("")
       setPhase(groups[r.index].phase)
       search("");setLevel("");setStatus("");setFilter("")
       window.scrollTo(0,0)
@@ -140,7 +150,6 @@ export default function Practice(){
           <a className="action" aria-label={"Solution for "+q.title} href={open(q,"solution")}>{"</>"} View</a>
           <a aria-label={"Notes for "+q.title} href={open(q,"notes")}>{book[q.id]?.notes?"● ":""}Notes</a>
         </div>
-  const visible=new Set(shown.map(q=>q.id))
   const visibleItems=(ids:string[])=>ids.filter(id=>visible.has(id)).map(id=>byId.get(id)!)
   if(!ready)return <main>Loading practice…</main>
   const record=book[route.id]||{}
@@ -187,7 +196,7 @@ export default function Practice(){
       </div>:<>
       {tab==="review"?<div className="panel"><h2>Review across all patterns</h2><p>Saved problems and reviews due 1, 3, 7, 14 and 30 days after solving.</p></div>:
       !query.trim()&&<>
-        <div className="up"><div><b>{next?"UP NEXT"+(nextGroup?" · "+nextGroup.title:""):"COMPLETE"}</b><h2>{next?.title||"All done"}</h2>
+        <div className="up"><div><b>{next?"UP NEXT"+(nextGroup?" · "+nextGroup.title:""):!shown.length?"FILTERS":"COMPLETE"}</b><h2>{next?.title||(!shown.length?"No matching problems":"All shown problems solved")}</h2>
         {next&&<a className="primary" href={destination(next)} target="_blank" rel="noopener noreferrer">Solve on {platform(next)} ↗</a>}</div>
         <div className="cubes" aria-hidden>{[1,2,3,4,5].map(n=><i key={n}/>)}</div></div>
         <strong>{complete} of {subset.length} {core?"important ":""}problems solved</strong>
@@ -199,13 +208,19 @@ export default function Practice(){
         <select aria-label="Difficulty" value={level} onChange={e=>setLevel(e.target.value)}><option value="">Difficulty</option><option>Easy</option><option>Medium</option><option>Hard</option></select>
         <select aria-label="Status" value={status} onChange={e=>setStatus(e.target.value)}><option value="">Status</option><option>Solved</option><option>Not started</option></select>
       </div>
-      {grouped&&shown.length>0?<div className="lessons" key={root+mode+level+status}>
+      {grouped&&<div className="line">
+        <label htmlFor="technique">Find a group</label>
+        <input id="technique" type="search" value={technique} placeholder="Filter by technique" onChange={e=>setTechnique(e.target.value)}/>
+        <small>{matchingLessons.filter(l=>[...l.start,...l.more].some(id=>visible.has(id))).length} of {lessons.length} groups</small>
+      </div>}
+      {grouped&&shown.length>0?<div className="lessons" key={root+mode+level+status+technique}>
         <p>{core?"Showing important problems only. Choose All for the full starter sequence.":"Solve the starters in order. Try a variation without hints, then move on when you can explain the technique."}</p>
         {lessons.map((lesson,i)=>{
+          if(!matchingLessons.includes(lesson))return null
           const first=visibleItems(lesson.start), extra=visibleItems(lesson.more)
           if(!first.length&&!extra.length)return null
           const solved=lesson.start.filter(id=>done(byId.get(id)!)).length
-          return <details className="lessonGroup" key={lesson.title} open={lesson===nextGroup||!!level||!!status||core}>
+          return <details className="lessonGroup" key={lesson.title} open={lesson===nextGroup||!!technique||!!level||!!status||core}>
             <summary><span>{String(i+1).padStart(2,"0")} · {lesson.title}</span>
               <small>{solved===lesson.start.length?"✓ ":null}{solved}/{lesson.start.length} starters solved · {extra.length} variations</small>
             </summary>

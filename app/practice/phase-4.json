@@ -1,0 +1,348 @@
+{
+  "catalog": {
+    "Ordered Set": [
+      {
+        "title": "Find the nearest eligible key",
+        "start": [
+          "floor-in-sorted-array",
+          "closest-room"
+        ],
+        "more": [
+          "max-sum-of-rectangle-no-larger-than-k"
+        ]
+      },
+      {
+        "title": "Delete obsolete neighbors in order",
+        "start": [
+          "minimum-pair-removal-to-sort-array-ii",
+          "shortest-distance-after-road-addition-queries-ii"
+        ],
+        "more": []
+      }
+    ],
+    "Segment Tree": [
+      {
+        "title": "Search a tree for a qualifying index",
+        "start": [
+          "range-minimum-query",
+          "fruits-into-baskets-iii",
+          "maximum-increasing-triplet-value"
+        ],
+        "more": [
+          "jump-game-ix",
+          "total-score-of-dungeon-runs",
+          "minimum-initial-strength-to-defeat-all-monsters",
+          "maximum-sum-queries"
+        ]
+      },
+      {
+        "title": "Apply updates across a range",
+        "start": [
+          "falling-squares",
+          "subarrays-distinct-element-sum-of-squares-ii"
+        ],
+        "more": [
+          "maximize-active-section-with-trade-ii"
+        ]
+      },
+      {
+        "title": "Combine child summaries after edits",
+        "start": [
+          "longest-substring-of-one-repeating-character",
+          "minimum-deletions-to-make-alternating-substring"
+        ],
+        "more": [
+          "find-x-value-of-array-ii",
+          "maximum-sum-of-subsequence-with-non-adjacent-elements"
+        ]
+      }
+    ],
+    "Binary Indexed Tree": [
+      {
+        "title": "Count ranks during insertion",
+        "start": [
+          "count-inversions",
+          "create-sorted-array-through-instructions",
+          "distribute-elements-into-two-arrays-ii"
+        ],
+        "more": [
+          "count-smaller-elements-with-opposite-parity",
+          "find-the-index-of-permutation"
+        ]
+      },
+      {
+        "title": "Count pairs with a prefix inequality",
+        "start": [
+          "number-of-pairs-satisfying-inequality",
+          "count-of-range-sum"
+        ],
+        "more": [
+          "count-subarrays-with-majority-element-ii"
+        ]
+      },
+      {
+        "title": "Query changing peaks and best scores",
+        "start": [
+          "peaks-in-array",
+          "maximum-profitable-triplets-with-increasing-prices-ii"
+        ],
+        "more": []
+      }
+    ],
+    "Graph Depth-First Search": [
+      {
+        "title": "Explore reachable components",
+        "start": [
+          "dfs-of-graph",
+          "reachable-nodes-with-restrictions",
+          "count-the-number-of-complete-components"
+        ],
+        "more": [
+          "remove-methods-from-project",
+          "minimize-malware-spread-ii",
+          "escape-a-large-maze",
+          "disconnect-path-in-a-binary-matrix-by-at-most-one-flip"
+        ]
+      },
+      {
+        "title": "Detect unsafe paths and cycles",
+        "start": [
+          "find-eventual-safe-states",
+          "all-paths-from-source-lead-to-destination"
+        ],
+        "more": [
+          "count-visited-nodes-in-a-directed-graph"
+        ]
+      },
+      {
+        "title": "Propagate values along edges",
+        "start": [
+          "unit-conversion-i",
+          "unit-conversion-ii"
+        ],
+        "more": [
+          "apply-substitutions",
+          "pythagorean-distance-nodes-in-a-tree"
+        ]
+      },
+      {
+        "title": "Build valid neighbors recursively",
+        "start": [
+          "numbers-with-same-consecutive-differences",
+          "flower-planting-with-no-adjacent"
+        ],
+        "more": []
+      }
+    ],
+    "Graph Breadth-First Search": [
+      {
+        "title": "Visit nodes a fixed distance away",
+        "start": [
+          "kill-process",
+          "get-watched-videos-by-your-friends"
+        ],
+        "more": [
+          "maximize-target-nodes-after-connecting-trees-i",
+          "maximum-candies-you-can-get-from-boxes"
+        ]
+      },
+      {
+        "title": "Color alternating levels",
+        "start": [
+          "is-graph-bipartite",
+          "possible-bipartition"
+        ],
+        "more": []
+      },
+      {
+        "title": "Find a shortest unweighted route",
+        "start": [
+          "shortest-path-in-unweighted-graph",
+          "jump-game-iii",
+          "nearest-exit-from-entrance-in-maze"
+        ],
+        "more": [
+          "jump-game-iv",
+          "the-time-when-the-network-becomes-idle",
+          "shortest-distance-after-road-addition-queries-i",
+          "map-of-highest-peak"
+        ]
+      }
+    ],
+    "State-Space BFS": [
+      {
+        "title": "Include position and movement constraints in the state",
+        "start": [
+          "steps-by-knight",
+          "shortest-path-with-alternating-colors",
+          "minimum-jumps-to-reach-home"
+        ],
+        "more": [
+          "minimum-moves-to-reach-target-with-rotations",
+          "second-minimum-time-to-reach-destination"
+        ]
+      },
+      {
+        "title": "Move between numbers",
+        "start": [
+          "stepping-numbers",
+          "minimum-number-of-operations-to-make-x-and-y-equal"
+        ],
+        "more": [
+          "minimum-reverse-operations"
+        ]
+      },
+      {
+        "title": "Transform one arrangement into another",
+        "start": [
+          "sort-array-using-prefix-reversals",
+          "split-and-merge-array-transformation"
+        ],
+        "more": [
+          "k-similar-strings"
+        ]
+      }
+    ],
+    "Grid as a Graph": [
+      {
+        "title": "Sum cells in a connected region",
+        "start": [
+          "count-islands",
+          "maximum-number-of-fish-in-a-grid"
+        ],
+        "more": [
+          "count-islands-with-total-value-divisible-by-k",
+          "count-sub-islands"
+        ]
+      },
+      {
+        "title": "Check whether a region touches the border",
+        "start": [
+          "number-of-enclaves",
+          "number-of-closed-islands"
+        ],
+        "more": [
+          "contain-virus"
+        ]
+      },
+      {
+        "title": "Follow valid grid edges",
+        "start": [
+          "shortest-path-to-get-food",
+          "check-if-there-is-a-valid-path-in-a-grid"
+        ],
+        "more": [
+          "detect-cycles-in-2d-grid",
+          "minimum-number-of-visited-cells-in-a-grid"
+        ]
+      }
+    ],
+    "Weighted Shortest Paths": [
+      {
+        "title": "Relax the cheapest available path",
+        "start": [
+          "dijkstra-algorithm",
+          "the-maze-ii",
+          "number-of-ways-to-arrive-at-destination"
+        ],
+        "more": [
+          "minimum-cost-of-a-path-with-special-roads",
+          "number-of-restricted-paths-from-first-to-last-node",
+          "reachable-nodes-in-subdivided-graph"
+        ]
+      },
+      {
+        "title": "Carry a discount or remaining budget",
+        "start": [
+          "minimum-cost-to-reach-city-with-discounts",
+          "find-shortest-path-with-k-hops"
+        ],
+        "more": [
+          "minimum-cost-to-reach-destination-in-time",
+          "minimum-distance-excluding-one-maximum-weighted-edge"
+        ]
+      },
+      {
+        "title": "Respect time windows on arrival",
+        "start": [
+          "find-minimum-time-to-reach-last-room-i",
+          "minimum-time-to-visit-disappearing-nodes"
+        ],
+        "more": [
+          "minimum-time-to-reach-destination-in-directed-graph"
+        ]
+      },
+      {
+        "title": "Distinguish free moves from paid moves",
+        "start": [
+          "minimum-obstacle-removal-to-reach-corner",
+          "minimum-cost-path-with-edge-reversals"
+        ],
+        "more": []
+      }
+    ],
+    "Minimum Spanning Trees": [
+      {
+        "title": "Connect components by cheapest edge",
+        "start": [
+          "minimum-spanning-tree",
+          "min-cost-to-connect-all-points"
+        ],
+        "more": [
+          "minimize-maximum-component-cost"
+        ]
+      }
+    ],
+    "Advanced Graph Algorithms": [
+      {
+        "title": "Reconstruct an edge traversal",
+        "start": [
+          "euler-circuit-in-an-undirected-graph",
+          "valid-arrangement-of-pairs"
+        ],
+        "more": []
+      },
+      {
+        "title": "Check local degrees and shared neighbors",
+        "start": [
+          "minimum-degree-of-a-connected-trio-in-a-graph",
+          "maximum-score-of-a-node-sequence"
+        ],
+        "more": [
+          "find-champion-ii",
+          "number-of-ways-to-reconstruct-a-tree"
+        ]
+      },
+      {
+        "title": "Detect cycles in directed graphs",
+        "start": [
+          "directed-graph-cycle",
+          "maximum-employees-to-be-invited-to-a-meeting"
+        ],
+        "more": []
+      },
+      {
+        "title": "Expand from all sources at once",
+        "start": [
+          "distance-of-nearest-cell-having-1",
+          "maximum-hamming-distances"
+        ],
+        "more": []
+      }
+    ]
+  },
+  "links": {
+    "floor-in-sorted-array": "https://www.geeksforgeeks.org/problems/floor-in-a-sorted-array-1587115620/1",
+    "range-minimum-query": "https://www.geeksforgeeks.org/problems/range-minimum-query/1",
+    "count-inversions": "https://www.geeksforgeeks.org/problems/inversion-of-array-1587115620/1",
+    "dfs-of-graph": "https://www.geeksforgeeks.org/problems/depth-first-traversal-for-a-graph/1",
+    "shortest-path-in-unweighted-graph": "https://www.geeksforgeeks.org/problems/shortest-path-in-undirected-graph-having-unit-distance/1",
+    "steps-by-knight": "https://www.geeksforgeeks.org/problems/steps-by-knight5927/1",
+    "count-islands": "https://www.geeksforgeeks.org/problems/find-the-number-of-islands/1",
+    "dijkstra-algorithm": "https://www.geeksforgeeks.org/problems/implementing-dijkstra-set-1-adjacency-matrix/1",
+    "minimum-spanning-tree": "https://www.geeksforgeeks.org/problems/minimum-spanning-tree/1",
+    "euler-circuit-in-an-undirected-graph": "https://www.geeksforgeeks.org/problems/euler-circuit-in-a-directed-graph/1",
+    "directed-graph-cycle": "https://www.geeksforgeeks.org/problems/detect-cycle-in-a-directed-graph/1",
+    "distance-of-nearest-cell-having-1": "https://www.geeksforgeeks.org/problems/distance-of-nearest-cell-having-1-1587115620/1"
+  }
+}

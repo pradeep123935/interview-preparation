@@ -1,0 +1,2054 @@
+{
+  "catalog": {
+    "Backtracking": [
+      {
+        "title": "Trace paths through a grid",
+        "start": [
+          "flood-fill",
+          "rat-in-maze",
+          "word-search"
+        ],
+        "more": [
+          "path-with-maximum-gold",
+          "unique-paths-iii",
+          "android-unlock-patterns"
+        ]
+      },
+      {
+        "title": "Enumerate root and graph paths",
+        "start": [
+          "binary-tree-paths",
+          "all-paths-from-source-to-target",
+          "maximum-path-quality-of-a-graph"
+        ],
+        "more": [
+          "word-ladder-ii",
+          "cracking-the-safe",
+          "house-robber-iii"
+        ]
+      },
+      {
+        "title": "Choose a subset under constraints",
+        "start": [
+          "combinations",
+          "combination-sum-ii",
+          "closest-dessert-cost"
+        ],
+        "more": [
+          "binary-watch",
+          "count-good-triplets",
+          "maximum-points-in-an-archery-competition",
+          "maximum-rows-covered-by-columns",
+          "the-number-of-beautiful-subsets",
+          "count-number-of-maximum-bitwise-or-subsets",
+          "longest-concatenated-string-with-unique-characters"
+        ]
+      },
+      {
+        "title": "Distribute items among buckets",
+        "start": [
+          "matchsticks-to-square",
+          "partition-to-k-equal-sum-subsets",
+          "fair-distribution-of-cookies"
+        ],
+        "more": [
+          "minimum-moves-to-spread-stones-over-grid",
+          "optimal-account-balancing",
+          "balanced-k-factor-decomposition"
+        ]
+      },
+      {
+        "title": "Split strings into valid pieces",
+        "start": [
+          "restore-ip-addresses",
+          "palindrome-partitioning",
+          "split-a-string-into-the-max-number-of-unique-substrings"
+        ],
+        "more": [
+          "ambiguous-coordinates",
+          "find-the-punishment-number-of-an-integer"
+        ]
+      },
+      {
+        "title": "Enforce a numeric sequence",
+        "start": [
+          "additive-number",
+          "split-array-into-fibonacci-sequence"
+        ],
+        "more": [
+          "splitting-a-string-into-descending-consecutive-values"
+        ]
+      },
+      {
+        "title": "Arrange digits without reuse",
+        "start": [
+          "unique-3-digit-even-numbers",
+          "largest-time-for-given-digits",
+          "next-closest-time"
+        ],
+        "more": [
+          "next-greater-numerically-balanced-number",
+          "closest-fair-integer",
+          "confusing-number-ii"
+        ]
+      },
+      {
+        "title": "Place values under local rules",
+        "start": [
+          "beautiful-arrangement",
+          "construct-the-lexicographically-largest-valid-sequence",
+          "number-of-squareful-arrays"
+        ],
+        "more": [
+          "palindrome-permutation-ii",
+          "number-of-valid-move-combinations-on-chessboard"
+        ]
+      },
+      {
+        "title": "Build valid strings one symbol at a time",
+        "start": [
+          "generate-binary-strings-without-adjacent-zeros",
+          "k-th-lexicographical-happy-string-of-length-n",
+          "generalized-abbreviation"
+        ],
+        "more": [
+          "brace-expansion",
+          "flip-game",
+          "remove-invalid-parentheses"
+        ]
+      },
+      {
+        "title": "Fill a board with constraints",
+        "start": [
+          "n-queens",
+          "n-queens-ii",
+          "sudoku-solver"
+        ],
+        "more": [
+          "word-squares-ii",
+          "word-squares"
+        ]
+      },
+      {
+        "title": "Combine smaller states recursively",
+        "start": [
+          "output-contest-matches",
+          "pyramid-transition-matrix"
+        ],
+        "more": [
+          "24-game",
+          "find-array-given-subset-sums"
+        ]
+      }
+    ],
+    "Dynamic Programming": [
+      {
+        "title": "Build from the last few positions",
+        "start": [
+          "climbing-stairs",
+          "min-cost-climbing-stairs",
+          "n-th-tribonacci-number"
+        ],
+        "more": [
+          "climbing-stairs-ii",
+          "minimum-cost-to-reach-every-position",
+          "domino-and-tromino-tiling",
+          "first-day-where-you-have-been-in-all-the-rooms",
+          "minimum-increment-operations-to-make-array-beautiful",
+          "count-number-of-ways-to-place-houses"
+        ]
+      },
+      {
+        "title": "Build the next row from the previous row",
+        "start": [
+          "pascals-triangle",
+          "pascals-triangle-ii",
+          "find-triangular-sum-of-an-array"
+        ],
+        "more": [
+          "champagne-tower",
+          "min-max-game"
+        ]
+      },
+      {
+        "title": "Reuse a smaller integer state",
+        "start": [
+          "counting-bits",
+          "minimum-operations-to-reduce-an-integer-to-0",
+          "2-keys-keyboard"
+        ],
+        "more": [
+          "4-keys-keyboard",
+          "least-operators-to-express-number",
+          "minimum-number-of-days-to-eat-n-oranges",
+          "race-car",
+          "ugly-number-ii",
+          "k-th-symbol-in-grammar"
+        ]
+      },
+      {
+        "title": "Choose the best sum ending here",
+        "start": [
+          "maximum-absolute-sum-of-any-subarray",
+          "maximum-sum-circular-subarray",
+          "find-the-substring-with-maximum-cost"
+        ],
+        "more": [
+          "k-concatenation-maximum-sum",
+          "maximum-score-of-spliced-array",
+          "substring-with-largest-variance",
+          "maximum-total-subarray-value-i"
+        ]
+      },
+      {
+        "title": "Carry both product extremes",
+        "start": [
+          "maximum-length-of-subarray-with-positive-product",
+          "maximum-product-subarray"
+        ],
+        "more": [
+          "maximum-non-negative-product-in-a-matrix",
+          "number-of-subarrays-with-lcm-equal-to-k"
+        ]
+      },
+      {
+        "title": "Allow one change in a running segment",
+        "start": [
+          "maximum-subarray-sum-after-one-operation",
+          "maximum-subarray-sum-with-one-deletion",
+          "longest-non-decreasing-subarray-after-one-replacement"
+        ],
+        "more": [
+          "longest-alternating-subarray-after-one-removal",
+          "longest-arithmetic-sequence-after-changing-one-element"
+        ]
+      },
+      {
+        "title": "Take or skip incompatible rewards",
+        "start": [
+          "house-robber-ii",
+          "delete-and-earn",
+          "solving-questions-with-brainpower"
+        ],
+        "more": [
+          "maximum-total-damage-with-spell-casting",
+          "house-robber-v",
+          "maximum-profit-from-trading-stocks",
+          "count-the-number-of-k-free-subsets"
+        ]
+      },
+      {
+        "title": "Spend a fixed capacity once per item",
+        "start": [
+          "0-1-knapsack",
+          "0-1-knapsack-problem",
+          "partition-equal-subset-sum"
+        ],
+        "more": [
+          "target-sum",
+          "ways-to-express-an-integer-as-sum-of-powers",
+          "length-of-the-longest-subsequence-that-sums-to-target",
+          "last-stone-weight-ii",
+          "maximum-total-reward-using-operations-i",
+          "zero-array-transformation-iv",
+          "maximum-total-reward-using-operations-ii",
+          "number-of-great-partitions",
+          "split-array-with-same-average"
+        ]
+      },
+      {
+        "title": "Track multiple resource limits",
+        "start": [
+          "ones-and-zeroes",
+          "maximize-total-tastiness-of-purchased-fruits",
+          "profitable-schemes"
+        ],
+        "more": [
+          "painting-the-walls",
+          "minimum-total-distance-traveled",
+          "minimum-time-to-make-array-sum-at-most-x",
+          "tallest-billboard",
+          "minimize-difference-between-target-and-chosen-elements",
+          "choose-numbers-from-two-arrays-in-range"
+        ]
+      },
+      {
+        "title": "Reuse coins and distinguish order",
+        "start": [
+          "coin-change",
+          "coin-change-ii",
+          "combination-sum-iv"
+        ],
+        "more": [
+          "combination-sum",
+          "integer-break",
+          "inverse-coin-change",
+          "minimum-number-of-primes-to-sum-to-target",
+          "the-number-of-ways-to-make-the-sum",
+          "form-largest-integer-with-digits-that-add-up-to-target"
+        ]
+      },
+      {
+        "title": "Limit the count of each denomination",
+        "start": [
+          "number-of-ways-to-earn-points",
+          "count-of-sub-multisets-with-bounded-sum"
+        ],
+        "more": [
+          "number-of-ways-to-build-house-of-cards"
+        ]
+      },
+      {
+        "title": "Advance along a grid at minimum cost",
+        "start": [
+          "minimum-path-sum",
+          "triangle",
+          "minimum-falling-path-sum"
+        ],
+        "more": [
+          "minimum-falling-path-sum-ii",
+          "dungeon-game",
+          "minimum-cost-path-with-alternating-directions-ii",
+          "maximum-number-of-points-with-cost",
+          "01-matrix"
+        ]
+      },
+      {
+        "title": "Count paths with constraints",
+        "start": [
+          "unique-paths-ii",
+          "out-of-boundary-paths",
+          "check-for-a-path-with-equal-number-of-0s-and-1s"
+        ],
+        "more": [
+          "count-paths-with-the-given-xor-value",
+          "minimum-xor-path-in-a-grid",
+          "check-if-there-is-a-valid-parentheses-string-path",
+          "twisted-mirror-path-count",
+          "number-of-ways-to-reach-destination-in-the-grid"
+        ]
+      },
+      {
+        "title": "Grow a square from neighboring cells",
+        "start": [
+          "count-square-submatrices-with-all-ones",
+          "maximal-square",
+          "largest-1-bordered-square"
+        ],
+        "more": [
+          "largest-plus-sign",
+          "longest-line-of-consecutive-one-in-matrix",
+          "count-fertile-pyramids-in-a-land",
+          "maximal-rectangle",
+          "maximum-area-of-two-non-overlapping-square-submatrices"
+        ]
+      },
+      {
+        "title": "Move to larger grid values",
+        "start": [
+          "maximum-number-of-moves-in-a-grid",
+          "longest-increasing-path-in-a-matrix"
+        ],
+        "more": [
+          "number-of-increasing-paths-in-a-grid",
+          "maximum-strictly-increasing-cells-in-a-matrix"
+        ]
+      },
+      {
+        "title": "Coordinate multiple grid walkers",
+        "start": [
+          "cherry-pickup",
+          "find-the-maximum-number-of-fruits-collected"
+        ],
+        "more": []
+      },
+      {
+        "title": "Encode one row as a state",
+        "start": [
+          "number-of-ways-to-paint-n-x-3-grid",
+          "number-of-ways-to-build-sturdy-brick-wall"
+        ],
+        "more": [
+          "maximize-grid-happiness",
+          "maximum-students-taking-exam"
+        ]
+      },
+      {
+        "title": "Extend an increasing subsequence",
+        "start": [
+          "largest-divisible-subset",
+          "number-of-longest-increasing-subsequence",
+          "best-team-with-no-conflicts"
+        ],
+        "more": [
+          "longest-ideal-subsequence",
+          "longest-strictly-increasing-subsequence-non-zero-and",
+          "longest-unequal-adjacent-groups-subsequence-ii",
+          "longest-string-chain",
+          "delete-columns-to-make-sorted-iii",
+          "maximum-balanced-subsequence-sum",
+          "maximum-height-by-stacking-cuboids",
+          "minimum-number-of-removals-to-make-mountain-array",
+          "minimum-operations-to-make-the-array-k-increasing"
+        ]
+      },
+      {
+        "title": "Count ordered triples and longer sequences",
+        "start": [
+          "count-number-of-teams",
+          "number-of-ways-to-select-buildings",
+          "count-number-of-special-subsequences"
+        ],
+        "more": [
+          "count-increasing-quadruplets",
+          "count-the-number-of-good-subsequences",
+          "sum-of-beautiful-subsequences",
+          "sum-of-good-subsequences",
+          "find-the-sum-of-the-power-of-all-subsequences"
+        ]
+      },
+      {
+        "title": "Extend an arithmetic or Fibonacci sequence",
+        "start": [
+          "arithmetic-slices",
+          "longest-arithmetic-subsequence"
+        ],
+        "more": [
+          "length-of-longest-fibonacci-subsequence"
+        ]
+      },
+      {
+        "title": "Limit changes between successive choices",
+        "start": [
+          "find-the-maximum-length-of-valid-subsequence-i",
+          "find-the-maximum-length-of-valid-subsequence-ii",
+          "find-the-maximum-length-of-a-good-subsequence-i"
+        ],
+        "more": [
+          "find-the-maximum-length-of-a-good-subsequence-ii",
+          "number-of-stable-subsequences",
+          "find-the-number-of-k-even-arrays",
+          "number-of-zigzag-arrays-i",
+          "maximize-consecutive-elements-after-array-modification"
+        ]
+      },
+      {
+        "title": "Keep adjacent values ordered after edits",
+        "start": [
+          "longest-non-decreasing-subarray-from-two-arrays",
+          "minimum-swaps-to-make-sequences-increasing",
+          "make-array-strictly-increasing"
+        ],
+        "more": [
+          "make-array-non-decreasing-or-non-increasing",
+          "constructing-two-increasing-arrays",
+          "find-maximum-non-decreasing-array-length"
+        ]
+      },
+      {
+        "title": "Match two sequences by their prefixes",
+        "start": [
+          "longest-common-subsequence",
+          "uncrossed-lines",
+          "delete-operation-for-two-strings"
+        ],
+        "more": [
+          "edit-distance",
+          "minimum-ascii-delete-sum-for-two-strings",
+          "max-dot-product-of-two-subsequences",
+          "shortest-common-supersequence",
+          "find-maximum-removals-from-source-string"
+        ]
+      },
+      {
+        "title": "Track a shared contiguous suffix",
+        "start": [
+          "maximum-length-of-repeated-subarray",
+          "count-substrings-that-differ-by-one-character",
+          "longest-repeating-substring"
+        ],
+        "more": [
+          "equalize-strings-by-adding-or-removing-end-characters",
+          "maximum-repeating-substring",
+          "longest-common-prefix-after-at-most-one-removal",
+          "unique-substrings-in-wraparound-string"
+        ]
+      },
+      {
+        "title": "Count ways to match a target",
+        "start": [
+          "interleaving-string",
+          "distinct-subsequences",
+          "number-of-ways-to-form-a-target-string-given-a-dictionary"
+        ],
+        "more": [
+          "count-distinct-ways-to-form-target-from-two-strings",
+          "check-if-an-original-string-exists-from-two-encodings",
+          "count-the-repetitions",
+          "regular-expression-matching"
+        ]
+      },
+      {
+        "title": "Decode a prefix into valid tokens",
+        "start": [
+          "decode-ways",
+          "count-number-of-texts",
+          "restore-the-array"
+        ],
+        "more": [
+          "decode-ways-ii",
+          "find-the-original-typed-string-ii",
+          "number-of-ways-to-separate-numbers"
+        ]
+      },
+      {
+        "title": "Split text at dictionary boundaries",
+        "start": [
+          "word-break",
+          "extra-characters-in-a-string",
+          "construct-string-with-minimum-cost-easy"
+        ],
+        "more": [
+          "word-break-ii",
+          "minimum-cost-to-convert-string-iii",
+          "maximum-deletions-on-a-string"
+        ]
+      },
+      {
+        "title": "Find the best substring partition",
+        "start": [
+          "minimum-substring-partition-of-equal-frequency",
+          "partition-string-into-minimum-beautiful-substrings",
+          "minimum-cost-to-separate-sentence-into-rows"
+        ],
+        "more": [
+          "minimum-cost-to-partition-a-binary-string",
+          "number-of-beautiful-partitions",
+          "sentence-screen-fitting"
+        ]
+      },
+      {
+        "title": "Track the current typing or rotation position",
+        "start": [
+          "decremental-string-concatenation",
+          "freedom-trail"
+        ],
+        "more": [
+          "minimum-distance-to-type-a-word-using-two-fingers",
+          "minimum-operations-to-transform-string"
+        ]
+      },
+      {
+        "title": "Count strings with allowed transitions",
+        "start": [
+          "count-sorted-vowel-strings",
+          "count-ways-to-build-good-strings",
+          "number-of-good-binary-strings"
+        ],
+        "more": [
+          "total-characters-in-string-after-transformations-i",
+          "count-vowels-permutation",
+          "student-attendance-record-ii",
+          "valid-binary-strings-with-cost-limit",
+          "count-the-number-of-winning-sequences",
+          "dice-roll-simulation",
+          "find-all-possible-stable-binary-arrays-i",
+          "find-all-possible-stable-binary-arrays-ii"
+        ]
+      },
+      {
+        "title": "Shrink both ends of a palindrome",
+        "start": [
+          "palindromic-substrings",
+          "longest-palindromic-subsequence",
+          "minimum-insertion-steps-to-make-a-string-palindrome"
+        ],
+        "more": [
+          "valid-palindrome-iii",
+          "longest-almost-palindromic-substring",
+          "longest-palindromic-subsequence-after-k-operations",
+          "longest-palindromic-subsequence-ii",
+          "maximize-palindrome-length-from-subsequences"
+        ]
+      },
+      {
+        "title": "Count palindromic subsequences",
+        "start": [
+          "count-palindromic-subsequences",
+          "count-different-palindromic-subsequences"
+        ],
+        "more": [
+          "find-the-largest-palindrome-divisible-by-k"
+        ]
+      },
+      {
+        "title": "Cut a string into palindromes",
+        "start": [
+          "palindrome-partitioning-ii",
+          "palindrome-partitioning-iv"
+        ],
+        "more": [
+          "palindrome-partitioning-iii",
+          "maximum-number-of-non-overlapping-palindrome-substrings"
+        ]
+      },
+      {
+        "title": "Track shares held and sales remaining",
+        "start": [
+          "best-time-to-buy-and-sell-stock-with-transaction-fee",
+          "best-time-to-buy-and-sell-stock-with-cooldown",
+          "best-time-to-buy-and-sell-stock-iii"
+        ],
+        "more": [
+          "best-time-to-buy-and-sell-stock-iv",
+          "best-time-to-buy-and-sell-stock-v",
+          "best-time-to-buy-and-sell-stock-with-cooldown-ii"
+        ]
+      },
+      {
+        "title": "Switch between alternating states",
+        "start": [
+          "maximum-alternating-subsequence-sum",
+          "maximum-alternating-subarray-sum",
+          "maximize-total-cost-of-alternating-subarrays"
+        ],
+        "more": [
+          "maximum-energy-boost-from-two-drinks",
+          "visit-array-positions-to-maximize-score",
+          "minimum-operations-to-make-array-modulo-alternating-i",
+          "minimum-costs-using-the-train-line",
+          "minimum-sideway-jumps",
+          "trionic-array-ii"
+        ]
+      },
+      {
+        "title": "Minimize edits to reach a target state",
+        "start": [
+          "flip-string-to-monotone-increasing",
+          "minimum-flips-to-make-binary-string-coherent",
+          "apply-operations-to-make-two-strings-equal"
+        ],
+        "more": [
+          "minimum-cost-to-make-two-binary-strings-equal",
+          "minimum-time-to-remove-all-cars-with-illegal-goods",
+          "minimum-operations-to-achieve-at-least-k-peaks"
+        ]
+      },
+      {
+        "title": "Choose a color different from its neighbors",
+        "start": [
+          "paint-fence",
+          "paint-house"
+        ],
+        "more": [
+          "paint-house-ii",
+          "paint-house-iv"
+        ]
+      },
+      {
+        "title": "Choose a valid final block",
+        "start": [
+          "check-if-there-is-a-valid-partition-for-the-array",
+          "filling-bookcase-shelves",
+          "minimum-cost-to-split-an-array"
+        ],
+        "more": [
+          "minimum-split-into-subarrays-with-gcd-greater-than-one",
+          "minimum-subarrays-in-a-valid-split",
+          "count-beautiful-splits-in-an-array",
+          "minimum-cost-to-divide-array-into-subarrays",
+          "minimum-partition-score",
+          "minimum-difficulty-of-a-job-schedule",
+          "merge-operations-for-minimum-travel-time"
+        ]
+      },
+      {
+        "title": "Choose the next paid stretch",
+        "start": [
+          "minimum-cost-for-tickets",
+          "minimum-number-of-coins-for-fruits",
+          "minimum-number-of-coins-for-fruits-ii"
+        ],
+        "more": [
+          "delivering-boxes-from-storage-to-ports",
+          "minimum-time-to-finish-the-race",
+          "minimum-skips-to-arrive-at-meeting-on-time",
+          "minimum-white-tiles-after-covering-with-carpets",
+          "collecting-chocolates",
+          "find-the-minimum-amount-of-time-to-brew-potions"
+        ]
+      },
+      {
+        "title": "Schedule profitable events without overlap",
+        "start": [
+          "maximum-earnings-from-taxi",
+          "maximum-number-of-events-that-can-be-attended-ii"
+        ],
+        "more": [
+          "maximize-meeting-earnings-with-idle-gaps",
+          "number-of-sets-of-k-non-overlapping-line-segments"
+        ]
+      },
+      {
+        "title": "Select disjoint subarrays",
+        "start": [
+          "maximum-sum-of-3-non-overlapping-subarrays",
+          "maximum-sum-of-m-non-overlapping-subarrays-i"
+        ],
+        "more": [
+          "sum-of-k-subarrays-with-length-at-least-m",
+          "maximum-strength-of-k-disjoint-subarrays"
+        ]
+      },
+      {
+        "title": "Split at a final cut or removal",
+        "start": [
+          "minimum-score-triangulation-of-polygon",
+          "minimum-cost-to-cut-a-stick",
+          "burst-balloons"
+        ],
+        "more": [
+          "minimum-cost-to-merge-stones",
+          "minimum-cost-to-split-into-ones",
+          "selling-pieces-of-wood",
+          "handshakes-that-dont-cross"
+        ]
+      },
+      {
+        "title": "Merge or delete equal endpoints",
+        "start": [
+          "maximum-number-of-operations-with-the-same-score-ii",
+          "palindrome-removal",
+          "strange-printer"
+        ],
+        "more": [
+          "remove-boxes",
+          "palindromic-subarray-sum"
+        ]
+      },
+      {
+        "title": "Choose a parenthesization",
+        "start": [
+          "different-ways-to-add-parentheses",
+          "minimum-cost-to-change-the-final-value-of-expression"
+        ],
+        "more": [
+          "scramble-string"
+        ]
+      },
+      {
+        "title": "Take values from either end",
+        "start": [
+          "maximum-score-from-performing-multiplication-operations",
+          "maximum-multiplication-score"
+        ],
+        "more": [
+          "find-minimum-cost-to-remove-array-elements",
+          "maximum-coin-collection"
+        ]
+      },
+      {
+        "title": "Build trees from smaller subtrees",
+        "start": [
+          "unique-binary-search-trees",
+          "binary-trees-with-factors"
+        ],
+        "more": [
+          "number-of-ways-to-reorder-array-to-get-same-bst"
+        ]
+      },
+      {
+        "title": "Track a parent decision in tree DP",
+        "start": [
+          "maximum-score-after-applying-operations-on-a-tree",
+          "binary-tree-cameras",
+          "maximum-points-after-collecting-coins-from-all-nodes"
+        ],
+        "more": [
+          "subtree-inversion-sum",
+          "subtree-removal-game-with-fibonacci-tree"
+        ]
+      },
+      {
+        "title": "Select edges with local constraints",
+        "start": [
+          "choose-edges-to-maximize-score-in-a-tree",
+          "maximize-sum-of-weights-after-edge-removals"
+        ],
+        "more": [
+          "find-the-maximum-sum-of-node-values"
+        ]
+      },
+      {
+        "title": "Bound paths by steps or fuel",
+        "start": [
+          "cheapest-flights-within-k-stops",
+          "count-all-possible-routes",
+          "maximum-weighted-k-edge-path"
+        ],
+        "more": [
+          "maximum-points-tourist-can-earn",
+          "maximum-vacation-days"
+        ]
+      },
+      {
+        "title": "Choose the best reachable jump",
+        "start": [
+          "maximum-number-of-jumps-to-reach-the-last-index",
+          "jump-game-vi",
+          "frog-jump"
+        ],
+        "more": [
+          "maximum-array-hopping-score-i",
+          "taking-maximum-energy-from-the-mystic-dungeon",
+          "find-all-good-indices",
+          "odd-even-jump",
+          "coin-path",
+          "jump-game-v"
+        ]
+      },
+      {
+        "title": "Count walks after a fixed number of moves",
+        "start": [
+          "number-of-ways-to-reach-a-position-in-exactly-k-steps",
+          "knight-dialer"
+        ],
+        "more": [
+          "number-of-ways-to-stay-in-the-same-place-after-steps",
+          "number-of-people-aware-of-a-secret"
+        ]
+      },
+      {
+        "title": "Optimize the next move against an opponent",
+        "start": [
+          "divisor-game",
+          "stone-removal-game",
+          "predict-the-winner"
+        ],
+        "more": [
+          "stone-game-ii",
+          "stone-game-vii",
+          "stone-game-iii",
+          "stone-game-iv",
+          "stone-game-v",
+          "stone-game-viii",
+          "can-i-win"
+        ]
+      },
+      {
+        "title": "Aggregate probabilities over outcomes",
+        "start": [
+          "new-21-game",
+          "soup-servings"
+        ],
+        "more": [
+          "the-earliest-and-latest-rounds-where-players-compete"
+        ]
+      },
+      {
+        "title": "Count outcomes that reach a sum",
+        "start": [
+          "number-of-dice-rolls-with-target-sum",
+          "count-ways-to-distribute-candies",
+          "count-sequences-to-k"
+        ],
+        "more": [
+          "greatest-sum-divisible-by-three",
+          "minimum-sum-after-divisible-sum-deletions"
+        ]
+      },
+      {
+        "title": "Assign tasks using a mask of used items",
+        "start": [
+          "campus-bikes-ii",
+          "maximum-compatibility-score-sum",
+          "minimum-xor-sum-of-two-arrays"
+        ],
+        "more": [
+          "minimum-time-to-break-locks-i",
+          "number-of-self-divisible-permutations",
+          "parallel-courses-ii",
+          "concatenated-divisibility",
+          "find-the-minimum-cost-array-permutation",
+          "minimum-time-to-kill-all-monsters"
+        ]
+      },
+      {
+        "title": "Cover requirements with overlapping subsets",
+        "start": [
+          "smallest-sufficient-team",
+          "stickers-to-spell-word"
+        ],
+        "more": [
+          "distribute-repeating-integers"
+        ]
+      },
+      {
+        "title": "Track prime factors or a running GCD",
+        "start": [
+          "count-the-number-of-square-free-subsets",
+          "the-number-of-good-subsets",
+          "find-the-number-of-subsequences-with-equal-gcd"
+        ],
+        "more": [
+          "count-ways-to-choose-coprime-integers-from-rows",
+          "count-the-number-of-ideal-arrays"
+        ]
+      },
+      {
+        "title": "Carry XOR or OR through choices",
+        "start": [
+          "minimum-removals-to-achieve-target-xor",
+          "number-of-alternating-xor-partitions",
+          "find-the-maximum-sequence-value-of-array"
+        ],
+        "more": [
+          "make-the-xor-of-all-segments-equal-to-zero",
+          "maximum-xor-score-subarray-queries"
+        ]
+      },
+      {
+        "title": "Count sequences by distinct choices",
+        "start": [
+          "count-all-valid-pickup-and-delivery-options",
+          "find-the-number-of-possible-ways-for-an-event",
+          "number-of-music-playlists"
+        ],
+        "more": [
+          "build-array-with-maximum-found-in-k-comparisons",
+          "number-of-ways-to-rearrange-sticks-with-k-visible",
+          "number-of-unique-good-subsequences"
+        ]
+      },
+      {
+        "title": "Count orderings with prefix sums",
+        "start": [
+          "find-the-count-of-monotonic-pairs-i",
+          "find-the-count-of-monotonic-pairs-ii",
+          "k-inverse-pairs-array"
+        ],
+        "more": [
+          "count-the-number-of-inversions",
+          "valid-permutations-for-di-sequence"
+        ]
+      },
+      {
+        "title": "Count digits without repetition",
+        "start": [
+          "count-numbers-with-unique-digits",
+          "count-special-integers"
+        ],
+        "more": [
+          "numbers-with-repeated-digits"
+        ]
+      },
+      {
+        "title": "Count valid digits up to a bound",
+        "start": [
+          "rotated-digits",
+          "numbers-at-most-n-given-digit-set",
+          "count-stepping-numbers-in-range"
+        ],
+        "more": [
+          "count-distinct-integers-after-removing-zeros",
+          "count-numbers-with-non-decreasing-digits",
+          "count-of-integers",
+          "count-the-number-of-powerful-integers",
+          "number-of-balanced-integers-in-a-range",
+          "non-negative-integers-without-consecutive-ones",
+          "count-k-reducible-numbers-less-than-n",
+          "count-no-zero-pairs-that-sum-to-n"
+        ]
+      },
+      {
+        "title": "Minimize the worst-case search cost",
+        "start": [
+          "guess-number-higher-or-lower-ii",
+          "super-egg-drop"
+        ],
+        "more": []
+      }
+    ],
+    "Cyclic Sort": [
+      {
+        "title": "Place values at their home index",
+        "start": [
+          "cyclic-sort",
+          "missing-number",
+          "missing-and-repeating"
+        ],
+        "more": [
+          "set-mismatch",
+          "find-the-corrupt-pair",
+          "sort-array-by-parity-ii"
+        ]
+      },
+      {
+        "title": "Find missing positives",
+        "start": [
+          "first-missing-positive",
+          "find-the-first-k-missing-positive-numbers"
+        ],
+        "more": [
+          "smallest-absent-positive-greater-than-average"
+        ]
+      },
+      {
+        "title": "Count swaps along permutation cycles",
+        "start": [
+          "minimum-operations-to-sort-a-permutation",
+          "minimum-swaps-to-sort-by-digit-sum"
+        ],
+        "more": [
+          "sort-array-by-moving-items-to-empty-space"
+        ]
+      }
+    ],
+    "Topological Sort": [
+      {
+        "title": "Check prerequisites and produce an order",
+        "start": [
+          "course-schedule",
+          "topological-sort",
+          "course-schedule-ii"
+        ],
+        "more": [
+          "find-all-possible-recipes-from-given-supplies",
+          "compilation-order"
+        ]
+      },
+      {
+        "title": "Infer and combine ordering constraints",
+        "start": [
+          "verifying-an-alien-dictionary",
+          "alien-dictionary",
+          "build-a-matrix-with-conditions"
+        ],
+        "more": [
+          "sort-items-by-groups-respecting-dependencies",
+          "stamping-the-sequence",
+          "strange-printer-ii"
+        ]
+      },
+      {
+        "title": "Propagate results in dependency order",
+        "start": [
+          "parallel-courses",
+          "parallel-courses-iii"
+        ],
+        "more": [
+          "largest-color-value-in-a-directed-graph"
+        ]
+      },
+      {
+        "title": "Peel leaves to expose the core",
+        "start": [
+          "distance-to-a-cycle-in-undirected-graph",
+          "collect-coins-in-a-tree"
+        ],
+        "more": [
+          "longest-path-with-different-adjacent-characters"
+        ]
+      }
+    ],
+    "Sort and Search": [
+      {
+        "title": "Sort and compare neighbors",
+        "start": [
+          "minimum-absolute-difference",
+          "can-make-arithmetic-progression-from-sequence",
+          "minimum-time-difference"
+        ],
+        "more": [
+          "moving-stones-until-consecutive",
+          "find-the-value-of-the-partition",
+          "minimum-lines-to-represent-a-line-chart",
+          "maximum-gap",
+          "widest-vertical-area-between-two-points-with-no-points",
+          "maximum-consecutive-floors-without-special-floors",
+          "maximize-area-of-square-hole-in-grid",
+          "maximum-cake-area-after-horizontal-and-vertical-cuts"
+        ]
+      },
+      {
+        "title": "Rank values and recover original positions",
+        "start": [
+          "height-checker",
+          "rank-transform-of-an-array",
+          "relative-ranks"
+        ],
+        "more": [
+          "find-target-indices-after-sorting-array",
+          "sort-the-people",
+          "sorting-the-sentence",
+          "reduction-operations-to-make-the-array-elements-equal",
+          "count-elements-with-at-least-k-greater-values",
+          "mark-elements-on-array-by-performing-queries",
+          "make-array-empty"
+        ]
+      },
+      {
+        "title": "Sort by a custom key",
+        "start": [
+          "relative-sort-array",
+          "sort-array-by-absolute-value",
+          "sort-the-jumbled-numbers"
+        ],
+        "more": [
+          "sort-threats-by-severity-and-exploitability",
+          "query-kth-smallest-trimmed-number",
+          "filter-restaurants-by-vegan-friendly-price-distance",
+          "sort-integers-by-the-power-value",
+          "rearrange-words-in-a-sentence",
+          "reorder-data-in-log-files",
+          "maximum-possible-number-by-binary-concatenation",
+          "smallest-value-of-the-rearranged-number"
+        ]
+      },
+      {
+        "title": "Sort separate positions or dimensions",
+        "start": [
+          "sort-even-and-odd-indices-independently",
+          "delete-greatest-value-in-each-row",
+          "largest-submatrix-with-rearrangements"
+        ],
+        "more": [
+          "lexicographically-smallest-array-by-swapping-elements",
+          "largest-lexicographic-string-after-pair-transformation"
+        ]
+      },
+      {
+        "title": "Pair values after sorting",
+        "start": [
+          "two-sum-less-than-k",
+          "minimum-number-of-moves-to-seat-everyone",
+          "valid-triangle-number"
+        ],
+        "more": [
+          "array-partition",
+          "largest-perimeter-triangle",
+          "minimum-number-game",
+          "count-pairs-in-two-arrays",
+          "maximum-number-of-coins-you-can-get",
+          "check-if-a-string-can-break-another-string",
+          "campus-bikes",
+          "minimum-cost-to-make-arrays-identical",
+          "minimum-number-of-operations-to-make-arrays-similar",
+          "count-pairs-of-nodes"
+        ]
+      },
+      {
+        "title": "Shrink the range by changing extremes",
+        "start": [
+          "minimum-difference-between-highest-and-lowest-k-scores",
+          "minimum-score-by-changing-two-elements",
+          "minimum-difference-between-max-and-min-in-three-moves"
+        ],
+        "more": [
+          "smallest-range-ii",
+          "absolute-difference-of-maximum-and-minimum-k-elements"
+        ]
+      },
+      {
+        "title": "Use the median to minimize moves",
+        "start": [
+          "minimum-moves-to-equal-array-elements-ii",
+          "minimum-operations-to-make-a-uni-value-grid",
+          "minimum-operations-to-make-median-of-array-equal-to-k"
+        ],
+        "more": [
+          "minimum-moves-to-equal-array-elements-iii",
+          "minimum-cost-to-make-array-equalindromic"
+        ]
+      },
+      {
+        "title": "Count above a sorted threshold",
+        "start": [
+          "special-array-with-x-elements-greater-than-or-equal-x",
+          "h-index",
+          "successful-pairs-of-spells-and-potions"
+        ],
+        "more": [
+          "find-the-distance-value-between-two-arrays",
+          "minimum-deletions-to-make-array-divisible"
+        ]
+      },
+      {
+        "title": "Search for a feasible distance or cap",
+        "start": [
+          "sum-of-mutated-array-closest-to-target",
+          "magnetic-force-between-two-balls"
+        ],
+        "more": [
+          "find-k-th-smallest-pair-distance",
+          "maximum-frequency-of-an-element-after-operations-ii"
+        ]
+      },
+      {
+        "title": "Answer cost queries with prefix sums",
+        "start": [
+          "longest-subsequence-with-limited-sum",
+          "minimum-operations-to-make-all-array-elements-equal",
+          "minimum-space-wasted-from-packaging"
+        ],
+        "more": [
+          "maximum-number-of-integers-to-choose-from-a-range-i",
+          "range-sum-of-sorted-subarray-sums",
+          "movement-of-robots",
+          "minimum-relative-loss-after-buying-chocolates"
+        ]
+      },
+      {
+        "title": "Sweep eligible items by query",
+        "start": [
+          "most-beautiful-item-for-each-query",
+          "most-profit-assigning-work",
+          "maximum-coins-heroes-can-collect"
+        ],
+        "more": [
+          "count-number-of-rectangles-containing-each-point",
+          "maximum-capacity-within-budget"
+        ]
+      },
+      {
+        "title": "Order events and test overlap",
+        "start": [
+          "number-of-intersecting-interval-pairs-i",
+          "two-best-non-overlapping-events",
+          "number-of-intersecting-interval-pairs-ii"
+        ],
+        "more": [
+          "the-latest-time-to-catch-a-bus",
+          "earliest-finish-time-for-land-and-water-rides-ii",
+          "maximum-total-area-occupied-by-pistons"
+        ]
+      },
+      {
+        "title": "Search a short time or index window",
+        "start": [
+          "contains-duplicate-ii",
+          "alert-using-same-key-card-3-or-more-times-in-an-hour"
+        ],
+        "more": [
+          "high-access-employees"
+        ]
+      },
+      {
+        "title": "Match strings and remove prefixes",
+        "start": [
+          "remove-sub-folders-from-the-filesystem",
+          "repeated-string-match"
+        ],
+        "more": [
+          "longest-uncommon-subsequence-ii",
+          "find-and-replace-in-string"
+        ]
+      },
+      {
+        "title": "Sort two dimensions and test dominance",
+        "start": [
+          "the-number-of-weak-characters-in-the-game",
+          "russian-doll-envelopes"
+        ],
+        "more": [
+          "find-the-number-of-ways-to-place-people-i",
+          "length-of-the-longest-increasing-path"
+        ]
+      },
+      {
+        "title": "Recover a transformation from sorted data",
+        "start": [
+          "find-the-integer-added-to-array-ii",
+          "recover-the-original-array"
+        ],
+        "more": []
+      },
+      {
+        "title": "Count each value’s contribution",
+        "start": [
+          "put-marbles-in-bags",
+          "sum-of-subsequence-widths",
+          "maximum-and-minimum-sums-of-at-most-size-k-subsequences"
+        ],
+        "more": [
+          "power-of-heroes",
+          "sum-of-sortable-integers"
+        ]
+      },
+      {
+        "title": "Count inversions while merging sorted halves",
+        "start": [
+          "merge-sort",
+          "reverse-pairs"
+        ],
+        "more": []
+      }
+    ],
+    "Matrices": [
+      {
+        "title": "Convert between flat and grid indices",
+        "start": [
+          "convert-1d-array-into-2d-array",
+          "reshape-the-matrix",
+          "transpose-matrix"
+        ],
+        "more": [
+          "print-words-vertically",
+          "valid-word-square"
+        ]
+      },
+      {
+        "title": "Transform rows and columns in place",
+        "start": [
+          "flip-square-submatrix-vertically",
+          "determine-whether-matrix-can-be-obtained-by-rotation",
+          "rotate-image"
+        ],
+        "more": [
+          "set-matrix-zeros",
+          "matrix-similarity-after-cyclic-shifts",
+          "cyclically-rotating-a-grid"
+        ]
+      },
+      {
+        "title": "Visit diagonals in order",
+        "start": [
+          "matrix-diagonal-sum",
+          "toeplitz-matrix",
+          "diagonal-traverse"
+        ],
+        "more": [
+          "check-if-matrix-is-x-matrix",
+          "sort-the-matrix-diagonally",
+          "decode-the-slanted-ciphertext",
+          "sort-matrix-by-diagonals"
+        ]
+      },
+      {
+        "title": "Traverse by shrinking boundaries",
+        "start": [
+          "spiral-matrix",
+          "create-a-spiral-matrix-from-an-array",
+          "spiral-matrix-ii"
+        ],
+        "more": [
+          "spiral-matrix-iv",
+          "zigzag-grid-traversal-with-skip"
+        ]
+      },
+      {
+        "title": "Accumulate row and column summaries",
+        "start": [
+          "richest-customer-wealth",
+          "row-with-maximum-ones",
+          "special-positions-in-a-binary-matrix"
+        ],
+        "more": [
+          "find-the-width-of-columns-of-a-grid",
+          "modify-the-matrix",
+          "projection-area-of-3d-shapes",
+          "find-the-degree-of-each-vertex",
+          "sparse-matrix-multiplication",
+          "total-characters-in-string-after-transformations-ii"
+        ]
+      },
+      {
+        "title": "Check neighboring cells",
+        "start": [
+          "island-perimeter",
+          "image-smoother",
+          "game-of-life"
+        ],
+        "more": [
+          "check-if-grid-satisfies-conditions",
+          "make-a-square-with-the-same-color",
+          "largest-local-values-in-a-matrix",
+          "candy-crush"
+        ]
+      },
+      {
+        "title": "Measure rectangular regions",
+        "start": [
+          "magic-squares-in-grid",
+          "maximum-sum-of-an-hourglass",
+          "matrix-block-sum"
+        ],
+        "more": [
+          "largest-magic-square",
+          "count-artifacts-that-can-be-extracted",
+          "match-alphanumerical-pattern-in-matrix-i",
+          "find-the-minimum-area-to-cover-all-ones-ii"
+        ]
+      },
+      {
+        "title": "Follow a direction until blocked",
+        "start": [
+          "available-captures-for-rook",
+          "snake-in-matrix",
+          "where-will-the-ball-fall"
+        ],
+        "more": [
+          "number-of-spaces-cleaning-robot-cleaned",
+          "alphabet-board-path",
+          "check-knight-tour-configuration",
+          "execution-of-all-suffix-instructions-staying-in-a-grid",
+          "check-if-move-is-legal",
+          "count-unguarded-cells-in-the-grid",
+          "bomb-enemy",
+          "find-winner-on-a-tic-tac-toe-game",
+          "check-if-word-can-be-placed-in-crossword"
+        ]
+      },
+      {
+        "title": "Use sorted rows to rule out cells",
+        "start": [
+          "count-negative-numbers-in-a-sorted-matrix",
+          "search-a-2d-matrix-ii",
+          "kth-smallest-number-in-multiplication-table"
+        ],
+        "more": [
+          "delete-columns-to-make-sorted",
+          "minimize-maximum-value-in-a-grid"
+        ]
+      },
+      {
+        "title": "Label connected shapes and borders",
+        "start": [
+          "battleships-in-a-board",
+          "coloring-a-border"
+        ],
+        "more": [
+          "find-all-groups-of-farmland",
+          "smallest-rectangle-enclosing-black-pixels"
+        ]
+      },
+      {
+        "title": "Compute distances and reachable paths",
+        "start": [
+          "matrix-cells-in-distance-order",
+          "minimum-time-takes-to-reach-destination-without-drowning",
+          "swim-in-rising-water"
+        ],
+        "more": [
+          "best-meeting-point",
+          "create-grid-with-exactly-one-path",
+          "create-grid-with-exactly-k-paths-i"
+        ]
+      },
+      {
+        "title": "Normalize binary rows or overlays",
+        "start": [
+          "flip-columns-for-maximum-number-of-equal-rows",
+          "remove-all-ones-with-row-and-column-flips"
+        ],
+        "more": [
+          "image-overlap",
+          "maximum-consistent-columns-in-a-grid"
+        ]
+      }
+    ],
+    "Stacks": [
+      {
+        "title": "Balance delimiters and repair mismatches",
+        "start": [
+          "valid-parentheses",
+          "parenthesis-checker",
+          "minimum-add-to-make-parentheses-valid"
+        ],
+        "more": [
+          "minimum-remove-to-make-valid-parentheses",
+          "maximum-nesting-depth-of-the-parentheses",
+          "longest-valid-parentheses",
+          "tag-validator"
+        ]
+      },
+      {
+        "title": "Cancel adjacent symbols",
+        "start": [
+          "remove-all-adjacent-duplicates-in-string",
+          "minimum-string-length-after-removing-substrings",
+          "remove-all-adjacent-duplicates-in-string-ii"
+        ],
+        "more": [
+          "remove-all-occurrences-of-a-substring",
+          "check-if-word-is-valid-after-substitutions",
+          "merge-close-characters-ii",
+          "minimum-string-length-after-balanced-removals",
+          "minimize-string-length",
+          "merge-adjacent-equal-elements",
+          "replace-non-coprime-numbers-in-array"
+        ]
+      },
+      {
+        "title": "Undo the latest action",
+        "start": [
+          "clear-digits",
+          "removing-stars-from-a-string",
+          "baseball-game"
+        ],
+        "more": [
+          "last-visited-integers",
+          "faulty-keyboard",
+          "process-string-with-special-operations-i",
+          "find-mirror-score-of-a-string",
+          "crawler-log-folder",
+          "simplify-path"
+        ]
+      },
+      {
+        "title": "Simulate a stack interface",
+        "start": [
+          "implement-queue-using-stacks",
+          "validate-stack-sequences",
+          "build-an-array-with-stack-operations"
+        ],
+        "more": [
+          "flatten-nested-list-iterator",
+          "add-two-numbers-ii",
+          "verify-preorder-serialization-of-a-binary-tree"
+        ]
+      },
+      {
+        "title": "Resolve nested frames",
+        "start": [
+          "decode-string",
+          "score-of-parentheses",
+          "reverse-substrings-between-each-pair-of-parentheses"
+        ],
+        "more": [
+          "exclusive-time-of-functions",
+          "ternary-expression-parser",
+          "parsing-a-boolean-expression",
+          "parse-lisp-expression",
+          "number-of-atoms",
+          "brace-expansion-ii",
+          "decrypt-string-from-alphabet-to-integer-mapping"
+        ]
+      },
+      {
+        "title": "Evaluate arithmetic by precedence",
+        "start": [
+          "basic-calculator-ii",
+          "basic-calculator",
+          "basic-calculator-iii"
+        ],
+        "more": [
+          "clumsy-factorial",
+          "basic-calculator-iv"
+        ]
+      },
+      {
+        "title": "Resolve the next greater or smaller value",
+        "start": [
+          "final-prices-with-a-special-discount-in-a-shop",
+          "daily-temperatures",
+          "number-of-visible-people-in-a-queue"
+        ],
+        "more": [
+          "next-greater-element-iv",
+          "number-of-valid-subarrays",
+          "steps-to-make-array-non-decreasing",
+          "maximum-binary-tree"
+        ]
+      },
+      {
+        "title": "Count contributions between stack boundaries",
+        "start": [
+          "sum-of-subarray-minimums",
+          "sum-of-subarray-ranges",
+          "maximum-subarray-min-product"
+        ],
+        "more": [
+          "count-submatrices-with-all-ones",
+          "subarray-with-elements-greater-than-varying-threshold"
+        ]
+      },
+      {
+        "title": "Keep an optimal ordered subsequence",
+        "start": [
+          "find-the-most-competitive-subsequence",
+          "remove-duplicate-letters"
+        ],
+        "more": [
+          "maximum-width-ramp",
+          "132-pattern"
+        ]
+      },
+      {
+        "title": "Reverse decreasing runs",
+        "start": [
+          "find-permutation",
+          "construct-smallest-number-from-di-string"
+        ],
+        "more": []
+      },
+      {
+        "title": "Merge or eliminate moving groups",
+        "start": [
+          "car-fleet",
+          "robot-collisions"
+        ],
+        "more": [
+          "count-robot-groups"
+        ]
+      }
+    ],
+    "Graphs": [
+      {
+        "title": "Count incoming and outgoing connections",
+        "start": [
+          "find-center-of-star-graph",
+          "find-the-town-judge",
+          "paths-in-maze-that-lead-to-same-room"
+        ],
+        "more": [
+          "lucky-numbers-in-a-matrix",
+          "maximum-sum-of-edge-values-in-a-graph"
+        ]
+      },
+      {
+        "title": "Visit each reachable node",
+        "start": [
+          "bfs-of-graph",
+          "keys-and-rooms"
+        ],
+        "more": [
+          "clone-graph",
+          "reconstruct-itinerary"
+        ]
+      },
+      {
+        "title": "Validate tree edges and directions",
+        "start": [
+          "graph-valid-tree",
+          "validate-binary-tree-nodes",
+          "reorder-routes-to-make-all-paths-lead-to-the-city-zero"
+        ],
+        "more": [
+          "minimum-edge-reversals-so-every-node-is-reachable",
+          "tree-diameter"
+        ]
+      },
+      {
+        "title": "Flood fill and connect regions",
+        "start": [
+          "max-area-of-island",
+          "surrounded-regions"
+        ],
+        "more": [
+          "making-a-large-island"
+        ]
+      },
+      {
+        "title": "Find the shortest path through a grid",
+        "start": [
+          "shortest-path-in-binary-matrix",
+          "walls-and-gates"
+        ],
+        "more": [
+          "the-maze",
+          "minimum-knight-moves"
+        ]
+      },
+      {
+        "title": "Move between discrete states",
+        "start": [
+          "snakes-and-ladders",
+          "minimum-genetic-mutation",
+          "sliding-puzzle"
+        ],
+        "more": [
+          "smallest-greater-multiple-made-of-two-digits",
+          "minimum-generations-to-target-point",
+          "bus-routes"
+        ]
+      },
+      {
+        "title": "Carry extra state in a shortest path",
+        "start": [
+          "shortest-path-in-a-grid-with-obstacles-elimination",
+          "shortest-path-visiting-all-nodes",
+          "shortest-path-with-k-consecutive-identical-characters"
+        ],
+        "more": [
+          "minimum-time-to-reach-target-with-limited-power",
+          "minimum-operations-to-equalize-binary-string",
+          "minimum-time-to-break-locks-ii"
+        ]
+      },
+      {
+        "title": "Relax weighted edges",
+        "start": [
+          "network-delay-time",
+          "path-with-maximum-probability",
+          "minimum-cost-to-make-at-least-one-valid-path-in-a-grid"
+        ],
+        "more": [
+          "minimum-cost-to-buy-apples",
+          "maximize-amount-after-two-days-of-conversions"
+        ]
+      },
+      {
+        "title": "Follow chains and detect cycles",
+        "start": [
+          "find-closest-node-to-given-two-nodes",
+          "longest-cycle-in-a-graph"
+        ],
+        "more": [
+          "shortest-cycle-in-a-graph",
+          "maximize-value-of-function-in-a-ball-passing-game"
+        ]
+      }
+    ],
+    "Tree DFS": [
+      {
+        "title": "Choose a traversal order",
+        "start": [
+          "binary-tree-preorder-traversal",
+          "binary-tree-inorder-traversal",
+          "binary-tree-postorder-traversal"
+        ],
+        "more": [
+          "leaf-similar-trees",
+          "boundary-of-binary-tree",
+          "binary-tree-right-side-view",
+          "find-all-the-lonely-nodes",
+          "sum-of-left-leaves"
+        ]
+      },
+      {
+        "title": "Transform matching subtrees",
+        "start": [
+          "invert-binary-tree",
+          "merge-two-binary-trees",
+          "flip-equivalent-binary-trees"
+        ],
+        "more": [
+          "reverse-odd-levels-of-binary-tree",
+          "binary-tree-upside-down",
+          "flip-binary-tree-to-match-preorder-traversal"
+        ]
+      },
+      {
+        "title": "Return subtree height and longest path",
+        "start": [
+          "maximum-depth-of-binary-tree",
+          "height-of-binary-tree",
+          "diameter-of-binary-tree"
+        ],
+        "more": [
+          "binary-tree-maximum-path-sum",
+          "height-of-special-binary-tree",
+          "number-of-good-leaf-nodes-pairs",
+          "time-needed-to-inform-all-employees",
+          "number-of-ways-to-assign-edge-weights-i",
+          "finish-time-of-tasks-i"
+        ]
+      },
+      {
+        "title": "Carry a root-to-leaf sum",
+        "start": [
+          "path-sum",
+          "path-sum-ii",
+          "sum-root-to-leaf-numbers"
+        ],
+        "more": [
+          "sum-of-root-to-leaf-binary-numbers",
+          "path-sum-iv",
+          "path-sum-iii",
+          "smallest-string-starting-from-leaf"
+        ]
+      },
+      {
+        "title": "Track ancestor state",
+        "start": [
+          "count-good-nodes-in-binary-tree",
+          "maximum-difference-between-node-and-ancestor",
+          "sum-of-nodes-with-even-valued-grandparent"
+        ],
+        "more": [
+          "pseudo-palindromic-paths-in-a-binary-tree",
+          "linked-list-in-binary-tree",
+          "tree-of-coprimes",
+          "count-paths-that-can-form-a-palindrome-in-a-tree"
+        ]
+      },
+      {
+        "title": "Combine subtree summaries",
+        "start": [
+          "binary-tree-tilt",
+          "count-nodes-equal-to-sum-of-descendants",
+          "count-nodes-equal-to-average-of-subtree"
+        ],
+        "more": [
+          "evaluate-boolean-binary-tree",
+          "distribute-coins-in-binary-tree",
+          "count-dominant-nodes-in-a-binary-tree",
+          "count-nodes-that-are-great-enough",
+          "find-number-of-coins-to-place-in-tree-nodes",
+          "smallest-missing-genetic-value-in-each-subtree"
+        ]
+      },
+      {
+        "title": "Check uniformity below a node",
+        "start": [
+          "univalued-binary-tree",
+          "count-univalue-subtrees",
+          "maximum-subtree-of-the-same-color"
+        ],
+        "more": [
+          "count-the-number-of-good-nodes",
+          "number-of-nodes-in-the-sub-tree-with-the-same-label",
+          "k-th-largest-perfect-subtree-size-in-binary-tree"
+        ]
+      },
+      {
+        "title": "Use sorted BST traversal",
+        "start": [
+          "minimum-distance-between-bst-nodes",
+          "kth-smallest-element-in-a-bst",
+          "validate-binary-search-tree"
+        ],
+        "more": [
+          "minimum-absolute-difference-in-bst",
+          "find-mode-in-binary-search-tree",
+          "convert-bst-to-greater-tree",
+          "binary-search-tree-to-greater-sum-tree",
+          "all-elements-in-two-binary-search-trees"
+        ]
+      },
+      {
+        "title": "Prune a BST by key",
+        "start": [
+          "closest-binary-search-tree-value",
+          "range-sum-of-bst",
+          "inorder-successor-in-bst"
+        ],
+        "more": [
+          "delete-node-in-a-bst",
+          "trim-a-binary-search-tree"
+        ]
+      },
+      {
+        "title": "Construct a balanced BST",
+        "start": [
+          "convert-sorted-array-to-binary-search-tree",
+          "convert-sorted-list-to-binary-search-tree"
+        ],
+        "more": [
+          "balance-a-binary-search-tree"
+        ]
+      },
+      {
+        "title": "Rebuild a tree from a representation",
+        "start": [
+          "build-binary-tree-from-preorder-and-inorder-traversal",
+          "construct-binary-tree-from-string"
+        ],
+        "more": [
+          "serialize-and-deserialize-binary-tree",
+          "recover-a-tree-from-preorder-traversal"
+        ]
+      },
+      {
+        "title": "Relink nodes into a chain",
+        "start": [
+          "increasing-order-search-tree",
+          "flatten-binary-tree-to-linked-list"
+        ],
+        "more": []
+      },
+      {
+        "title": "Find ancestors and path distances",
+        "start": [
+          "lowest-common-ancestor-of-a-binary-tree",
+          "find-distance-in-a-binary-tree",
+          "cycle-length-queries-in-a-tree"
+        ],
+        "more": [
+          "find-weighted-median-node-in-tree",
+          "minimum-edge-weight-equilibrium-queries-in-a-tree"
+        ]
+      },
+      {
+        "title": "Delete subtrees after visiting children",
+        "start": [
+          "delete-leaves-with-a-given-value",
+          "binary-tree-pruning",
+          "delete-nodes-and-return-forest"
+        ],
+        "more": [
+          "delete-tree-nodes",
+          "insufficient-nodes-in-root-to-leaf-paths"
+        ]
+      },
+      {
+        "title": "Extend paths with matching edge rules",
+        "start": [
+          "binary-tree-longest-consecutive-sequence",
+          "longest-univalue-path",
+          "binary-tree-longest-consecutive-sequence-ii"
+        ],
+        "more": [
+          "longest-zigzag-path-in-a-binary-tree",
+          "count-valid-paths-in-a-tree"
+        ]
+      },
+      {
+        "title": "Count nodes and subtree sizes",
+        "start": [
+          "count-complete-tree-nodes",
+          "binary-tree-coloring-game",
+          "count-nodes-with-the-highest-score"
+        ],
+        "more": [
+          "minimum-fuel-cost-to-report-to-the-capital",
+          "find-subtree-sizes-after-changes",
+          "count-ways-to-build-rooms-in-an-ant-colony"
+        ]
+      },
+      {
+        "title": "Find a balanced cut",
+        "start": [
+          "equal-tree-partition",
+          "maximum-product-of-splitted-binary-tree",
+          "create-components-with-same-value"
+        ],
+        "more": [
+          "minimum-score-after-removals-on-a-tree",
+          "total-sum-of-interaction-cost-in-tree-groups"
+        ]
+      },
+      {
+        "title": "Validate a BST from child ranges",
+        "start": [
+          "largest-bst-subtree",
+          "maximum-sum-bst-in-binary-tree"
+        ],
+        "more": []
+      },
+      {
+        "title": "Aggregate depth-weighted totals",
+        "start": [
+          "nested-list-weight-sum",
+          "nested-list-weight-sum-ii"
+        ],
+        "more": [
+          "weighted-sum-of-a-tree"
+        ]
+      },
+      {
+        "title": "Reroot and reuse child results",
+        "start": [
+          "sum-of-distances-in-a-tree",
+          "count-number-of-possible-root-nodes",
+          "height-of-binary-tree-after-subtree-removal-queries"
+        ],
+        "more": [
+          "difference-between-maximum-and-minimum-price-sum",
+          "maximum-subgraph-score-in-a-tree"
+        ]
+      },
+      {
+        "title": "Optimize choices on each subtree",
+        "start": [
+          "minimum-increments-to-equalize-leaf-paths",
+          "maximum-good-subtree-score"
+        ],
+        "more": [
+          "minimum-edge-toggles-on-a-tree"
+        ]
+      }
+    ],
+    "Tree BFS": [
+      {
+        "title": "Visit one level at a time",
+        "start": [
+          "level-order-traversal-of-binary-tree",
+          "level-order-traversal",
+          "average-of-levels-in-binary-tree"
+        ],
+        "more": [
+          "find-largest-value-in-each-tree-row",
+          "deepest-leaves-sum",
+          "find-the-level-of-tree-with-minimum-sum",
+          "maximum-level-sum-of-a-binary-tree",
+          "kth-largest-sum-in-a-binary-tree",
+          "zigzag-level-sum-of-binary-tree",
+          "median-of-a-binary-search-tree-level",
+          "find-bottom-left-tree-value"
+        ]
+      },
+      {
+        "title": "Change direction and connect neighbors",
+        "start": [
+          "binary-tree-zigzag-level-order-traversal",
+          "populating-next-right-pointers-in-each-node"
+        ],
+        "more": [
+          "populating-next-right-pointers-in-each-node-ii",
+          "connect-all-siblings-of-a-binary-tree"
+        ]
+      },
+      {
+        "title": "Check relationships within a level",
+        "start": [
+          "symmetric-tree",
+          "cousins-in-binary-tree",
+          "cousins-in-binary-tree-ii"
+        ],
+        "more": [
+          "even-odd-tree",
+          "two-sum-iv-input-is-a-bst"
+        ]
+      },
+      {
+        "title": "Track horizontal coordinates",
+        "start": [
+          "binary-tree-vertical-order-traversal",
+          "vertical-order-traversal-of-a-binary-tree"
+        ],
+        "more": [
+          "maximum-width-of-binary-tree",
+          "check-completeness-of-a-binary-tree"
+        ]
+      },
+      {
+        "title": "Walk outward from a source node",
+        "start": [
+          "minimum-depth-of-binary-tree",
+          "all-nodes-distance-k-in-binary-tree",
+          "amount-of-time-for-binary-tree-to-be-infected"
+        ],
+        "more": [
+          "closest-leaf-in-a-binary-tree",
+          "find-minimum-diameter-after-merging-two-trees",
+          "closest-node-to-path-in-tree",
+          "frog-position-after-t-seconds"
+        ]
+      },
+      {
+        "title": "Expand a shortest-path frontier",
+        "start": [
+          "open-the-lock",
+          "word-ladder"
+        ],
+        "more": [
+          "shortest-distance-from-all-buildings"
+        ]
+      }
+    ]
+  },
+  "links": {
+    "rat-in-maze": "https://www.geeksforgeeks.org/problems/rat-in-a-maze-problem/1",
+    "0-1-knapsack-problem": "https://www.geeksforgeeks.org/problems/0-1-knapsack-problem0945/1",
+    "missing-and-repeating": "https://www.geeksforgeeks.org/problems/find-missing-and-repeating2512/1",
+    "topological-sort": "https://www.geeksforgeeks.org/problems/topological-sort/1",
+    "merge-sort": "https://www.geeksforgeeks.org/problems/merge-sort/1",
+    "create-a-spiral-matrix-from-an-array": "https://www.geeksforgeeks.org/problems/create-a-spiral-matrix-of-nm-size-from-given-array/1",
+    "parenthesis-checker": "https://www.geeksforgeeks.org/problems/parenthesis-checker2744/1",
+    "bfs-of-graph": "https://www.geeksforgeeks.org/problems/bfs-traversal-of-graph/1",
+    "height-of-binary-tree": "https://www.geeksforgeeks.org/problems/height-of-binary-tree/1",
+    "level-order-traversal": "https://www.geeksforgeeks.org/problems/level-order-traversal/1"
+  }
+}
