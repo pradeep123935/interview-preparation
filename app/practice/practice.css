@@ -78,3 +78,17 @@
 .practice .source {display:inline-block;font-size:12px;font-weight:600;color:var(--accent);white-space:nowrap;padding:2px 6px;border-radius:5px;background:var(--wash)}
 .practice .variants>summary {font-size:14px}
 .practice .lessonGroup summary:focus-visible {outline-offset:-3px}
+
+.practice .trackSwitch {gap:16px;margin:0 0 22px}
+.practice .trackSwitch a {font-size:clamp(13px,3.6vw,17px)}
+.practice .interview .filters select {max-width:100%}
+.practice .interview .cubes .filled {background:#008f79}
+.practice .interview .cubes:before,.practice .interview .cubes:after {display:none}
+.practice .interview .row {padding-block:14px}
+.practice .interview .row small {margin-top:3px}
+.practice .interview .up b {text-transform:uppercase}
+.practice .interview .up {margin-bottom:22px}
+@media(max-width:580px){
+ .practice .interview .filters select:first-child {width:100%}
+ .practice .interview .line {gap:7px}
+}

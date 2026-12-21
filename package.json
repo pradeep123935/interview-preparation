@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "prebuild": "node scripts/covers.mjs",
+    "prebuild": "node scripts/check-practice.mjs && node scripts/covers.mjs",
     "predev": "node scripts/covers.mjs",
     "dev": "next dev",
     "build": "next build",

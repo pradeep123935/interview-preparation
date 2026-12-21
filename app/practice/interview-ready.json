@@ -1,0 +1,992 @@
+[
+  {
+    "topic": "Arrays and strings",
+    "title": "Membership and complement lookup",
+    "ids": [
+      "contains-duplicate",
+      "two-sum",
+      "contains-duplicate-ii",
+      "intersection-of-two-arrays",
+      "4sum-ii"
+    ]
+  },
+  {
+    "topic": "Arrays and strings",
+    "title": "Character counts and signatures",
+    "ids": [
+      "valid-anagram",
+      "first-unique-character-in-a-string",
+      "ransom-note",
+      "group-anagrams",
+      "longest-palindrome"
+    ]
+  },
+  {
+    "topic": "Arrays and strings",
+    "title": "Pattern mapping and encoding",
+    "ids": [
+      "isomorphic-strings",
+      "word-pattern",
+      "roman-to-integer",
+      "encode-and-decode-strings",
+      "valid-sudoku"
+    ]
+  },
+  {
+    "topic": "Arrays and strings",
+    "title": "Majorities and runs",
+    "ids": [
+      "majority-element",
+      "majority-element-ii",
+      "longest-consecutive-sequence",
+      "max-consecutive-ones",
+      "string-compression"
+    ]
+  },
+  {
+    "topic": "Arrays and strings",
+    "title": "Read and write pointers",
+    "ids": [
+      "remove-element",
+      "move-zeroes",
+      "remove-duplicates-from-sorted-array",
+      "remove-duplicates-from-sorted-array-ii",
+      "sort-colors"
+    ]
+  },
+  {
+    "topic": "Arrays and strings",
+    "title": "Mirror checks and reversal",
+    "ids": [
+      "reverse-string",
+      "valid-palindrome",
+      "valid-palindrome-ii",
+      "reverse-words-in-a-string",
+      "rotate-array"
+    ]
+  },
+  {
+    "topic": "Arrays and strings",
+    "title": "Sorted pair and triplet sums",
+    "ids": [
+      "two-sum-ii-input-array-is-sorted",
+      "3sum",
+      "3sum-closest",
+      "4sum",
+      "valid-triangle-number"
+    ]
+  },
+  {
+    "topic": "Arrays and strings",
+    "title": "Opposite ends and limiting boundaries",
+    "ids": [
+      "squares-of-a-sorted-array",
+      "container-with-most-water",
+      "boats-to-save-people",
+      "trapping-rain-water",
+      "next-permutation"
+    ]
+  },
+  {
+    "topic": "Arrays and strings",
+    "title": "Find text patterns and repeated prefixes",
+    "ids": [
+      "find-the-index-of-the-first-occurrence-in-a-string",
+      "repeated-substring-pattern",
+      "longest-happy-prefix",
+      "shortest-palindrome",
+      "longest-duplicate-substring"
+    ]
+  },
+  {
+    "topic": "Windows and prefix sums",
+    "title": "Fixed windows and frequency matches",
+    "ids": [
+      "maximum-average-subarray-i",
+      "maximum-vowels-in-a-substring-of-given-length",
+      "permutation-in-string",
+      "find-all-anagrams-in-a-string",
+      "maximum-sum-of-distinct-subarrays-with-length-k"
+    ]
+  },
+  {
+    "topic": "Windows and prefix sums",
+    "title": "Expand until a constraint breaks",
+    "ids": [
+      "longest-substring-without-repeating-characters",
+      "fruit-into-baskets",
+      "max-consecutive-ones-iii",
+      "longest-repeating-character-replacement",
+      "subarray-product-less-than-k"
+    ]
+  },
+  {
+    "topic": "Windows and prefix sums",
+    "title": "Shrink to a minimum or count exact windows",
+    "ids": [
+      "minimum-size-subarray-sum",
+      "minimum-window-substring",
+      "binary-subarrays-with-sum",
+      "count-number-of-nice-subarrays",
+      "subarrays-with-k-different-integers"
+    ]
+  },
+  {
+    "topic": "Windows and prefix sums",
+    "title": "Prefix and suffix totals",
+    "ids": [
+      "range-sum-query-immutable",
+      "find-pivot-index",
+      "partition-array-into-three-parts-with-equal-sum",
+      "product-of-array-except-self",
+      "sum-of-absolute-differences-in-a-sorted-array"
+    ]
+  },
+  {
+    "topic": "Windows and prefix sums",
+    "title": "Prefix sums as map keys",
+    "ids": [
+      "subarray-sum-equals-k",
+      "contiguous-array",
+      "continuous-subarray-sum",
+      "subarray-sums-divisible-by-k",
+      "maximum-size-subarray-sum-equals-k"
+    ]
+  },
+  {
+    "topic": "Windows and prefix sums",
+    "title": "Range updates and running differences",
+    "ids": [
+      "range-addition",
+      "corporate-flight-bookings",
+      "car-pooling",
+      "xor-queries-of-a-subarray",
+      "minimum-operations-to-move-all-balls-to-each-box"
+    ]
+  },
+  {
+    "topic": "Windows and prefix sums",
+    "title": "Running extremes and window maxima",
+    "ids": [
+      "best-time-to-buy-and-sell-stock",
+      "maximum-subarray",
+      "sliding-window-maximum",
+      "longest-subarray-with-diff-at-most-limit",
+      "constrained-subsequence-sum"
+    ]
+  },
+  {
+    "topic": "Sorting and binary search",
+    "title": "Sort, merge and count inversions",
+    "ids": [
+      "minimum-absolute-difference",
+      "merge-sorted-array",
+      "sort-an-array",
+      "count-inversions",
+      "reverse-pairs"
+    ]
+  },
+  {
+    "topic": "Sorting and binary search",
+    "title": "Index placement and missing values",
+    "ids": [
+      "cyclic-sort",
+      "missing-number",
+      "set-mismatch",
+      "find-the-corrupt-pair",
+      "first-missing-positive"
+    ]
+  },
+  {
+    "topic": "Sorting and binary search",
+    "title": "Binary search boundaries",
+    "ids": [
+      "binary-search",
+      "search-insert-position",
+      "first-bad-version",
+      "find-first-and-last-position-of-element-in-sorted-array",
+      "find-smallest-letter-greater-than-target"
+    ]
+  },
+  {
+    "topic": "Sorting and binary search",
+    "title": "Rotations, duplicates and peaks",
+    "ids": [
+      "search-in-rotated-sorted-array",
+      "find-minimum-in-rotated-sorted-array",
+      "search-in-rotated-sorted-array-ii",
+      "find-peak-element",
+      "single-element-in-a-sorted-array"
+    ]
+  },
+  {
+    "topic": "Sorting and binary search",
+    "title": "Search a monotone answer",
+    "ids": [
+      "koko-eating-bananas",
+      "capacity-to-ship-packages-within-d-days",
+      "split-array-largest-sum",
+      "magnetic-force-between-two-balls",
+      "minimum-number-of-days-to-make-m-bouquets"
+    ]
+  },
+  {
+    "topic": "Sorting and binary search",
+    "title": "Search ranks and partitions",
+    "ids": [
+      "h-index",
+      "kth-missing-positive-number",
+      "find-k-closest-elements",
+      "sqrt-x",
+      "median-of-two-sorted-arrays"
+    ]
+  },
+  {
+    "topic": "Lists and pointer movement",
+    "title": "Cycles and implicit graphs",
+    "ids": [
+      "linked-list-cycle",
+      "linked-list-cycle-ii",
+      "happy-number",
+      "find-the-duplicate-number",
+      "circular-array-loop"
+    ]
+  },
+  {
+    "topic": "Lists and pointer movement",
+    "title": "Midpoints, offsets and intersections",
+    "ids": [
+      "middle-of-the-linked-list",
+      "remove-nth-node-from-end-of-list",
+      "intersection-of-two-linked-lists",
+      "remove-duplicates-from-sorted-list",
+      "remove-duplicates-from-sorted-list-ii"
+    ]
+  },
+  {
+    "topic": "Lists and pointer movement",
+    "title": "Reverse a chain or segment",
+    "ids": [
+      "reverse-linked-list",
+      "reverse-linked-list-ii",
+      "swap-nodes-in-pairs",
+      "reverse-nodes-in-k-group",
+      "palindrome-linked-list"
+    ]
+  },
+  {
+    "topic": "Lists and pointer movement",
+    "title": "Reorder and partition links",
+    "ids": [
+      "odd-even-linked-list",
+      "partition-list",
+      "rotate-list",
+      "reorder-list",
+      "remove-nodes-from-linked-list"
+    ]
+  },
+  {
+    "topic": "Lists and pointer movement",
+    "title": "Build, merge and copy lists",
+    "ids": [
+      "merge-two-sorted-lists",
+      "sort-list",
+      "add-two-numbers",
+      "copy-list-with-random-pointer",
+      "merge-k-sorted-lists"
+    ]
+  },
+  {
+    "topic": "Stacks and queues",
+    "title": "Push, pop and undo",
+    "ids": [
+      "valid-parentheses",
+      "remove-all-adjacent-duplicates-in-string",
+      "simplify-path",
+      "implement-queue-using-stacks",
+      "min-stack"
+    ]
+  },
+  {
+    "topic": "Stacks and queues",
+    "title": "Expressions and nested strings",
+    "ids": [
+      "evaluate-reverse-polish-notation",
+      "decode-string",
+      "basic-calculator-ii",
+      "basic-calculator",
+      "minimum-add-to-make-parentheses-valid"
+    ]
+  },
+  {
+    "topic": "Stacks and queues",
+    "title": "Next greater and visible elements",
+    "ids": [
+      "next-greater-element-i",
+      "daily-temperatures",
+      "next-greater-element-ii",
+      "buildings-with-an-ocean-view",
+      "car-fleet"
+    ]
+  },
+  {
+    "topic": "Stacks and queues",
+    "title": "Boundaries and contributions",
+    "ids": [
+      "largest-rectangle-in-histogram",
+      "sum-of-subarray-minimums",
+      "sum-of-subarray-ranges",
+      "smallest-subsequence-of-distinct-characters",
+      "remove-k-digits"
+    ]
+  },
+  {
+    "topic": "Intervals and greedy decisions",
+    "title": "Merge and intersect intervals",
+    "ids": [
+      "merge-intervals",
+      "insert-interval",
+      "interval-list-intersections",
+      "employee-free-time",
+      "count-days-without-meetings"
+    ]
+  },
+  {
+    "topic": "Intervals and greedy decisions",
+    "title": "Resource allocation and concurrency",
+    "ids": [
+      "meeting-rooms",
+      "meeting-rooms-ii",
+      "schedule-tasks-on-minimum-machines",
+      "meeting-rooms-iii",
+      "task-scheduler"
+    ]
+  },
+  {
+    "topic": "Intervals and greedy decisions",
+    "title": "Choose by finish time",
+    "ids": [
+      "non-overlapping-intervals",
+      "minimum-number-of-arrows-to-burst-balloons",
+      "maximum-length-of-pair-chain",
+      "two-best-non-overlapping-events",
+      "maximum-profit-in-job-scheduling"
+    ]
+  },
+  {
+    "topic": "Intervals and greedy decisions",
+    "title": "Greedy matching and local constraints",
+    "ids": [
+      "can-place-flowers",
+      "assign-cookies",
+      "best-time-to-buy-and-sell-stock-ii",
+      "candy",
+      "partition-labels"
+    ]
+  },
+  {
+    "topic": "Intervals and greedy decisions",
+    "title": "Reachability and feasible ranges",
+    "ids": [
+      "jump-game-i",
+      "jump-game-ii",
+      "gas-stations",
+      "valid-parenthesis-string",
+      "video-stitching"
+    ]
+  },
+  {
+    "topic": "Heaps and ranked results",
+    "title": "Select the best K",
+    "ids": [
+      "kth-largest-element-in-an-array",
+      "kth-largest-element-in-a-stream",
+      "top-k-frequent-elements",
+      "k-closest-points-to-origin",
+      "find-the-kth-largest-integer-in-the-array"
+    ]
+  },
+  {
+    "topic": "Heaps and ranked results",
+    "title": "Merge sorted sources",
+    "ids": [
+      "kth-smallest-number-in-m-sorted-lists",
+      "kth-smallest-element-in-a-sorted-matrix",
+      "find-k-pairs-with-smallest-sums",
+      "smallest-range-covering-elements-from-k-lists",
+      "k-th-smallest-prime-fraction"
+    ]
+  },
+  {
+    "topic": "Heaps and ranked results",
+    "title": "Priority queues and repeated choices",
+    "ids": [
+      "last-stone-weight",
+      "minimum-cost-to-connect-sticks",
+      "reorganize-string",
+      "single-threaded-cpu",
+      "maximize-capital"
+    ]
+  },
+  {
+    "topic": "Heaps and ranked results",
+    "title": "Balance heaps and stream candidates",
+    "ids": [
+      "find-median-from-a-data-stream",
+      "sliding-window-median",
+      "furthest-building-you-can-reach",
+      "minimum-cost-to-hire-k-workers",
+      "total-cost-to-hire-k-workers"
+    ]
+  },
+  {
+    "topic": "Backtracking and tries",
+    "title": "Choose subsets and combinations",
+    "ids": [
+      "subsets",
+      "subsets-ii",
+      "combinations",
+      "combination-sum",
+      "combination-sum-ii"
+    ]
+  },
+  {
+    "topic": "Backtracking and tries",
+    "title": "Generate valid arrangements",
+    "ids": [
+      "permutations",
+      "permutations-ii",
+      "letter-combinations-of-a-phone-number",
+      "generate-parentheses",
+      "restore-ip-addresses"
+    ]
+  },
+  {
+    "topic": "Backtracking and tries",
+    "title": "Partition under constraints",
+    "ids": [
+      "palindrome-partitioning",
+      "matchsticks-to-square",
+      "partition-to-k-equal-sum-subsets",
+      "beautiful-arrangement",
+      "fair-distribution-of-cookies"
+    ]
+  },
+  {
+    "topic": "Backtracking and tries",
+    "title": "Search and undo board moves",
+    "ids": [
+      "word-search",
+      "n-queens",
+      "sudoku-solver",
+      "unique-paths-iii",
+      "word-search-ii"
+    ]
+  },
+  {
+    "topic": "Backtracking and tries",
+    "title": "Index and match prefixes",
+    "ids": [
+      "longest-common-prefix",
+      "implement-trie",
+      "replace-words",
+      "search-suggestions-system",
+      "design-add-and-search-words-data-structure"
+    ]
+  },
+  {
+    "topic": "Trees and binary search trees",
+    "title": "Structural recursion",
+    "ids": [
+      "maximum-depth-of-binary-tree",
+      "same-tree",
+      "symmetric-tree",
+      "invert-binary-tree",
+      "balanced-binary-tree"
+    ]
+  },
+  {
+    "topic": "Trees and binary search trees",
+    "title": "Paths from the root",
+    "ids": [
+      "binary-tree-paths",
+      "path-sum",
+      "path-sum-ii",
+      "sum-root-to-leaf-numbers",
+      "count-good-nodes-in-binary-tree"
+    ]
+  },
+  {
+    "topic": "Trees and binary search trees",
+    "title": "Return subtree information",
+    "ids": [
+      "diameter-of-binary-tree",
+      "binary-tree-maximum-path-sum",
+      "path-sum-iii",
+      "distribute-coins-in-binary-tree",
+      "house-robber-iii"
+    ]
+  },
+  {
+    "topic": "Trees and binary search trees",
+    "title": "Visit each level",
+    "ids": [
+      "level-order-traversal-of-binary-tree",
+      "average-of-levels-in-binary-tree",
+      "minimum-depth-of-binary-tree",
+      "binary-tree-zigzag-level-order-traversal",
+      "binary-tree-right-side-view"
+    ]
+  },
+  {
+    "topic": "Trees and binary search trees",
+    "title": "Level relationships and coordinates",
+    "ids": [
+      "populating-next-right-pointers-in-each-node",
+      "populating-next-right-pointers-in-each-node-ii",
+      "maximum-width-of-binary-tree",
+      "vertical-order-traversal-of-a-binary-tree",
+      "check-completeness-of-a-binary-tree"
+    ]
+  },
+  {
+    "topic": "Trees and binary search trees",
+    "title": "Use BST ordering",
+    "ids": [
+      "validate-binary-search-tree",
+      "kth-smallest-element-in-a-bst",
+      "range-sum-of-bst",
+      "delete-node-in-a-bst",
+      "lowest-common-ancestor-of-a-binary-search-tree"
+    ]
+  },
+  {
+    "topic": "Trees and binary search trees",
+    "title": "Build and serialize a tree",
+    "ids": [
+      "convert-sorted-array-to-binary-search-tree",
+      "build-binary-tree-from-preorder-and-inorder-traversal",
+      "flatten-binary-tree-to-linked-list",
+      "serialize-and-deserialize-binary-tree",
+      "recover-a-tree-from-preorder-traversal"
+    ]
+  },
+  {
+    "topic": "Trees and binary search trees",
+    "title": "Move between parents and children",
+    "ids": [
+      "lowest-common-ancestor-of-a-binary-tree",
+      "all-nodes-distance-k-in-binary-tree",
+      "amount-of-time-for-binary-tree-to-be-infected",
+      "minimum-height-trees",
+      "sum-of-distances-in-a-tree"
+    ]
+  },
+  {
+    "topic": "Matrices and grids",
+    "title": "Traverse and rewrite matrices",
+    "ids": [
+      "transpose-matrix",
+      "rotate-image",
+      "spiral-matrix",
+      "set-matrix-zeros",
+      "game-of-life"
+    ]
+  },
+  {
+    "topic": "Matrices and grids",
+    "title": "Search rows and submatrices",
+    "ids": [
+      "search-a-2d-matrix",
+      "search-a-2d-matrix-ii",
+      "matrix-block-sum",
+      "number-of-submatrices-that-sum-to-target",
+      "max-sum-of-rectangle-no-larger-than-k"
+    ]
+  },
+  {
+    "topic": "Matrices and grids",
+    "title": "Label regions",
+    "ids": [
+      "flood-fill",
+      "island-perimeter",
+      "number-of-islands",
+      "max-area-of-island",
+      "count-sub-islands"
+    ]
+  },
+  {
+    "topic": "Matrices and grids",
+    "title": "Use the grid boundary",
+    "ids": [
+      "surrounded-regions",
+      "number-of-enclaves",
+      "number-of-closed-islands",
+      "pacific-atlantic-water-flow",
+      "shortest-bridge"
+    ]
+  },
+  {
+    "topic": "Matrices and grids",
+    "title": "Find the nearest source",
+    "ids": [
+      "rotting-oranges",
+      "walls-and-gates",
+      "shortest-path-in-binary-matrix",
+      "nearest-exit-from-entrance-in-maze",
+      "shortest-path-to-get-food"
+    ]
+  },
+  {
+    "topic": "Graphs and dependencies",
+    "title": "Reachability and graph copying",
+    "ids": [
+      "find-if-path-exists-in-graph",
+      "keys-and-rooms",
+      "reachable-nodes-with-restrictions",
+      "clone-graph",
+      "all-paths-from-source-to-target"
+    ]
+  },
+  {
+    "topic": "Graphs and dependencies",
+    "title": "Degrees, components and trees",
+    "ids": [
+      "find-the-town-judge",
+      "find-champion-ii",
+      "count-the-number-of-complete-components",
+      "graph-valid-tree",
+      "number-of-connected-components-in-an-undirected-graph"
+    ]
+  },
+  {
+    "topic": "Graphs and dependencies",
+    "title": "Color classes and cycles",
+    "ids": [
+      "is-graph-bipartite",
+      "possible-bipartition",
+      "find-eventual-safe-states",
+      "longest-cycle-in-a-graph",
+      "redundant-connection"
+    ]
+  },
+  {
+    "topic": "Graphs and dependencies",
+    "title": "Merge components and relationships",
+    "ids": [
+      "accounts-merge",
+      "evaluate-division",
+      "most-stones-removed-with-same-row-or-column",
+      "number-of-islands-ii",
+      "last-day-where-you-can-still-cross"
+    ]
+  },
+  {
+    "topic": "Graphs and dependencies",
+    "title": "Order prerequisite tasks",
+    "ids": [
+      "course-schedule",
+      "course-schedule-ii",
+      "find-all-possible-recipes-from-given-supplies",
+      "verifying-an-alien-dictionary",
+      "alien-dictionary"
+    ]
+  },
+  {
+    "topic": "Graphs and dependencies",
+    "title": "Propagate values through a DAG",
+    "ids": [
+      "parallel-courses-iii",
+      "loud-and-rich",
+      "longest-increasing-path-in-a-matrix",
+      "largest-color-value-in-a-directed-graph",
+      "build-a-matrix-with-conditions"
+    ]
+  },
+  {
+    "topic": "Graphs and dependencies",
+    "title": "Find the shortest transformation",
+    "ids": [
+      "jump-game-iii",
+      "open-the-lock",
+      "word-ladder",
+      "bus-routes",
+      "jump-game-iv"
+    ]
+  },
+  {
+    "topic": "Graphs and dependencies",
+    "title": "Include extra state in BFS",
+    "ids": [
+      "shortest-path-with-alternating-colors",
+      "minimum-jumps-to-reach-home",
+      "shortest-path-in-a-grid-with-obstacles-elimination",
+      "shortest-path-visiting-all-nodes",
+      "sliding-puzzle"
+    ]
+  },
+  {
+    "topic": "Graphs and dependencies",
+    "title": "Relax weighted edges",
+    "ids": [
+      "network-delay-time",
+      "path-with-maximum-probability",
+      "the-maze-ii",
+      "number-of-ways-to-arrive-at-destination",
+      "cheapest-flights-within-k-stops"
+    ]
+  },
+  {
+    "topic": "Graphs and dependencies",
+    "title": "Minimize connection or traversal cost",
+    "ids": [
+      "min-cost-to-connect-all-points",
+      "minimum-spanning-tree",
+      "swim-in-rising-water",
+      "minimum-obstacle-removal-to-reach-corner",
+      "minimum-cost-to-make-at-least-one-valid-path-in-a-grid"
+    ]
+  },
+  {
+    "topic": "Graphs and dependencies",
+    "title": "Construct a route or analyze cycles",
+    "ids": [
+      "reconstruct-itinerary",
+      "valid-arrangement-of-pairs",
+      "maximum-employees-to-be-invited-to-a-meeting",
+      "redundant-connection-ii",
+      "shortest-cycle-in-a-graph"
+    ]
+  },
+  {
+    "topic": "Dynamic programming",
+    "title": "Build a recurrence",
+    "ids": [
+      "fibonacci-number",
+      "climbing-stairs",
+      "min-cost-climbing-stairs",
+      "n-th-tribonacci-number",
+      "decode-ways"
+    ]
+  },
+  {
+    "topic": "Dynamic programming",
+    "title": "Take or skip a reward",
+    "ids": [
+      "house-robber",
+      "house-robber-ii",
+      "delete-and-earn",
+      "solving-questions-with-brainpower",
+      "minimum-cost-for-tickets"
+    ]
+  },
+  {
+    "topic": "Dynamic programming",
+    "title": "Keep a running optimum",
+    "ids": [
+      "maximum-product-subarray",
+      "maximum-sum-circular-subarray",
+      "maximum-subarray-sum-with-one-deletion",
+      "maximum-absolute-sum-of-any-subarray",
+      "jump-game-vi"
+    ]
+  },
+  {
+    "topic": "Dynamic programming",
+    "title": "Spend a budget once per item",
+    "ids": [
+      "0-1-knapsack",
+      "partition-equal-subset-sum",
+      "target-sum",
+      "last-stone-weight-ii",
+      "ones-and-zeroes"
+    ]
+  },
+  {
+    "topic": "Dynamic programming",
+    "title": "Reuse choices and count orderings",
+    "ids": [
+      "coin-change",
+      "coin-change-ii",
+      "combination-sum-iv",
+      "perfect-squares",
+      "integer-break"
+    ]
+  },
+  {
+    "topic": "Dynamic programming",
+    "title": "Count and optimize grid paths",
+    "ids": [
+      "unique-paths",
+      "unique-paths-ii",
+      "minimum-path-sum",
+      "triangle",
+      "maximal-square"
+    ]
+  },
+  {
+    "topic": "Dynamic programming",
+    "title": "Extend an increasing subsequence",
+    "ids": [
+      "longest-increasing-subsequence",
+      "number-of-longest-increasing-subsequence",
+      "largest-divisible-subset",
+      "russian-doll-envelopes",
+      "minimum-number-of-removals-to-make-mountain-array"
+    ]
+  },
+  {
+    "topic": "Dynamic programming",
+    "title": "Align two sequences",
+    "ids": [
+      "longest-common-subsequence",
+      "edit-distance",
+      "interleaving-string",
+      "distinct-subsequences",
+      "minimum-ascii-delete-sum-for-two-strings"
+    ]
+  },
+  {
+    "topic": "Dynamic programming",
+    "title": "Segment or match text",
+    "ids": [
+      "word-break",
+      "word-break-ii",
+      "regular-expression-matching",
+      "wildcard-matching",
+      "minimum-deletions-to-make-string-balanced"
+    ]
+  },
+  {
+    "topic": "Dynamic programming",
+    "title": "Shrink palindrome intervals",
+    "ids": [
+      "longest-palindromic-substring",
+      "palindromic-substrings",
+      "longest-palindromic-subsequence",
+      "minimum-insertion-steps-to-make-a-string-palindrome",
+      "palindrome-partitioning-ii"
+    ]
+  },
+  {
+    "topic": "Dynamic programming",
+    "title": "Track trading states",
+    "ids": [
+      "best-time-to-buy-and-sell-stock-with-cooldown",
+      "best-time-to-buy-and-sell-stock-with-transaction-fee",
+      "best-time-to-buy-and-sell-stock-iii",
+      "best-time-to-buy-and-sell-stock-iv",
+      "paint-house"
+    ]
+  },
+  {
+    "topic": "Dynamic programming",
+    "title": "Split intervals and play optimal moves",
+    "ids": [
+      "burst-balloons",
+      "minimum-cost-to-cut-a-stick",
+      "unique-binary-search-trees",
+      "predict-the-winner",
+      "stone-game-ii"
+    ]
+  },
+  {
+    "topic": "Dynamic programming",
+    "title": "Memoize subsets and assignments",
+    "ids": [
+      "can-i-win",
+      "campus-bikes-ii",
+      "maximum-compatibility-score-sum",
+      "minimum-xor-sum-of-two-arrays",
+      "smallest-sufficient-team"
+    ]
+  },
+  {
+    "topic": "Data structure design",
+    "title": "Design a stateful interface",
+    "ids": [
+      "moving-average-from-data-stream",
+      "design-tic-tac-toe",
+      "insert-delete-getrandom-o-1",
+      "time-based-key-value-store",
+      "snapshot-array"
+    ]
+  },
+  {
+    "topic": "Data structure design",
+    "title": "Combine maps, heaps and lists",
+    "ids": [
+      "implement-lru-cache",
+      "lfu-cache",
+      "maximum-frequency-stack",
+      "design-twitter",
+      "max-stack"
+    ]
+  },
+  {
+    "topic": "Bits, numbers and geometry",
+    "title": "Read and count bits",
+    "ids": [
+      "power-of-two",
+      "hamming-distance",
+      "reverse-bits",
+      "counting-bits",
+      "number-of-1-bits"
+    ]
+  },
+  {
+    "topic": "Bits, numbers and geometry",
+    "title": "Cancel and combine bit patterns",
+    "ids": [
+      "single-number",
+      "single-number-ii",
+      "single-number-iii",
+      "bitwise-and-of-numbers-range",
+      "sum-of-two-integers"
+    ]
+  },
+  {
+    "topic": "Bits, numbers and geometry",
+    "title": "Handle digits and overflow",
+    "ids": [
+      "plus-one",
+      "palindrome-number",
+      "reverse-integer",
+      "string-to-integer-atoi",
+      "multiply-strings"
+    ]
+  },
+  {
+    "topic": "Bits, numbers and geometry",
+    "title": "Use arithmetic invariants",
+    "ids": [
+      "count-primes",
+      "pow-x-n",
+      "water-and-jug-problem",
+      "max-points-on-a-line",
+      "lcm-and-gcd"
+    ]
+  },
+  {
+    "topic": "Advanced queries",
+    "title": "Search ordered keys and ranks",
+    "ids": [
+      "closest-room",
+      "create-sorted-array-through-instructions",
+      "count-of-range-sum",
+      "number-of-pairs-satisfying-inequality",
+      "peaks-in-array"
+    ]
+  },
+  {
+    "topic": "Advanced queries",
+    "title": "Maintain interval summaries",
+    "ids": [
+      "range-minimum-query",
+      "fruits-into-baskets-iii",
+      "falling-squares",
+      "longest-substring-of-one-repeating-character",
+      "maximum-sum-queries"
+    ]
+  }
+]

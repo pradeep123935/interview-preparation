@@ -43,7 +43,7 @@ export function CourseVisit({slug}: {slug: string}) {
 
 export function Catalog({items}: {items: Summary[]}) {
   const [query, setQuery] = useState("")
-  const [resume,setResume]=useState<{name:string;count:number;total:number}|null>(null)
+  const [resume,setResume]=useState<{name:string;count:number;total:number;interview?:boolean}|null>(null)
   const [last, setLast] = useState<string | null>(null)
   useLayoutEffect(() => {
     function restore() {
@@ -70,8 +70,8 @@ export function Catalog({items}: {items: Summary[]}) {
       <BannerArt key={current.slug} slug={current.slug} />
       <div className="eyebrow">{visited ? "Continue learning" : "Currently learning"}</div>
       <h2>{resume?"DSA · "+resume.name:current.title}</h2>
-      <p>{resume?resume.count+" of "+resume.total+" important problems solved":stats(current)}</p>
-      <div className="courseActions">{current.slug==="dsa"&&<Link className="open" href="/practice/">{resume?"Resume practice":"Start practice"} <Arrow /></Link>}
+      <p>{resume?resume.count+" of "+resume.total+(resume.interview?" problems solved":" important problems solved"):stats(current)}</p>
+      <div className="courseActions">{current.slug==="dsa"&&<Link className="open" href={resume?.interview?"/practice/#interview-ready":"/practice/"}>{resume?"Resume practice":"Start practice"} <Arrow /></Link>}
       <Link className="open" href={route(current.slug)}>Open course <Arrow /></Link></div>
     </section>
     <div className="tools">
