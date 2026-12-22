@@ -1,0 +1,3428 @@
+{
+  "templates": {
+    "pair": {
+      "idea": "Sorted order lets one comparison eliminate a whole set of pairs.",
+      "code": "int l = 0, r = a.length - 1;\nwhile (l < r) {\n    long sum = (long) a[l] + a[r];\n    if (sum < target) l++;\n    else if (sum > target) r--;\n    else { record(l, r); l++; r--; }\n}"
+    },
+    "triple": {
+      "idea": "Fix one position so that a three-value search becomes a two-value search on its suffix.",
+      "code": "Arrays.sort(a);\nfor (int i = 0; i + 2 < a.length; i++) {\n    if (i > 0 && a[i] == a[i-1]) continue; // unique triples\n    searchPairs(a, i + 1, a.length - 1, (long) target - a[i]);\n}"
+    },
+    "mirror": {
+      "idea": "Two cursors compare the unresolved edges of a string. Matching edges shrink the remaining question.",
+      "code": "int l = 0, r = s.length() - 1;\nwhile (l < r && s.charAt(l) == s.charAt(r)) {\n    l++; r--;\n}\nif (l < r) handleMismatch(s, l, r);"
+    },
+    "swap": {
+      "idea": "Separate finding the positions from moving the values. Each exchange should settle at least one position.",
+      "code": "int l = 0, r = a.length - 1;\nwhile (l < r) {\n    if (fixed(a[l])) l++;\n    else if (fixed(a[r])) r--;\n    else swap(a, l++, r--);\n}"
+    },
+    "write": {
+      "idea": "The prefix before write already contains the correct output in order. The read cursor inspects each original value once.",
+      "code": "int write = 0;\nfor (int read = 0; read < a.length; read++) {\n    if (keep(a, write, a[read])) a[write++] = a[read];\n}\n// Only a[0..write) is finalized."
+    },
+    "partition": {
+      "idea": "Maintain low, middle, unknown and high regions. Only the unknown region needs work.",
+      "code": "int lo = 0, i = 0, hi = a.length - 1;\nwhile (i <= hi) {\n    if (a[i] < pivot) swap(a, lo++, i++);\n    else if (a[i] > pivot) swap(a, i, hi--);\n    else i++;\n}"
+    },
+    "ends": {
+      "idea": "Select the next candidate from one of two extremes. Prove that the skipped side is safe to discard.",
+      "code": "int l = 0, r = a.length - 1;\nwhile (l <= r) {\n    int chosen = takeLeft(a[l], a[r]) ? a[l++] : a[r--];\n    accept(chosen);\n}"
+    },
+    "match": {
+      "idea": "Ordered matching uses the smallest sufficient resource for the current demand.",
+      "code": "Arrays.sort(needs); Arrays.sort(supply);\nint i = 0;\nfor (int x : supply) {\n    if (i == needs.length) break;\n    if (x >= needs[i]) i++;\n}"
+    },
+    "merge": {
+      "idea": "Two ordered streams can be compared without revisiting discarded values.",
+      "code": "int i = 0, j = 0;\nwhile (i < a.length && j < b.length) {\n    if (a[i] < b[j]) i++;\n    else if (a[i] > b[j]) j++;\n    else { match(i, j); i++; j++; }\n}"
+    },
+    "subseq": {
+      "idea": "The target cursor records how much of a sequence has been matched in order.",
+      "code": "int j = 0;\nfor (int i = 0; i < s.length() && j < t.length(); i++) {\n    if (s.charAt(i) == t.charAt(j)) j++;\n}"
+    },
+    "run": {
+      "idea": "Break the input into maximal contiguous segments sharing a rule. Use a half-open range to measure each segment.",
+      "code": "for (int start = 0; start < n; ) {\n    int end = start + 1;\n    while (end < n && extendsRun(start, end)) end++;\n    consume(start, end);\n    start = end;\n}"
+    },
+    "gap": {
+      "idea": "Two references follow the same chain with a controlled separation. When the leader stops, the follower identifies the boundary.",
+      "code": "ListNode fast = head, slow = head;\nfor (int i = 0; i < gap && fast != null; i++) fast = fast.next;\nwhile (fast != null) {\n    fast = fast.next; slow = slow.next;\n}"
+    },
+    "index": {
+      "idea": "An index rule maps original positions to destinations. A separate buffer makes the mapping easier to verify.",
+      "code": "int[] out = new int[n];\nfor (int i = 0; i < n; i++) {\n    int j = destination(i, n);\n    out[j] = a[i];\n}"
+    },
+    "kmp": {
+      "idea": "A prefix table records the longest proper prefix that also ends at each position. Reuse a shorter border after a mismatch.",
+      "code": "int[] pi = new int[s.length()];\nfor (int i = 1, j = 0; i < s.length(); i++) {\n    while (j > 0 && s.charAt(i) != s.charAt(j)) j = pi[j-1];\n    if (s.charAt(i) == s.charAt(j)) j++;\n    pi[i] = j;\n}"
+    },
+    "cycle": {
+      "idea": "In a deterministic chain, a faster runner eventually catches a slower runner inside a loop. Each step must have a unique successor.",
+      "code": "ListNode slow = head, fast = head;\nwhile (fast != null && fast.next != null) {\n    slow = slow.next; fast = fast.next.next;\n    if (slow == fast) { onCycle(slow); break; }\n}"
+    },
+    "middle": {
+      "idea": "A two-to-one speed ratio converts the end of a list into a midpoint without measuring its length.",
+      "code": "ListNode slow = head, fast = head;\nwhile (fast != null && fast.next != null) {\n    slow = slow.next; fast = fast.next.next;\n}\n// Even length gives the second middle."
+    },
+    "reverse": {
+      "idea": "Reverse one link at a time while keeping the untouched suffix reachable. The stop node is exclusive.",
+      "code": "ListNode prev = stop, cur = first;\nwhile (cur != stop) {\n    ListNode next = cur.next;\n    cur.next = prev; prev = cur; cur = next;\n}"
+    },
+    "fixed": {
+      "idea": "An exact-width window updates its total with one incoming and one outgoing value. Assume k is positive.",
+      "code": "long sum = 0;\nfor (int r = 0; r < a.length; r++) {\n    sum += a[r];\n    if (r >= k) sum -= a[r-k];\n    if (r >= k-1) record(sum);\n}"
+    },
+    "freqwin": {
+      "idea": "A fixed window stores counts instead of a single sum. Remove keys at zero when the map size represents distinct values.",
+      "code": "Map<Integer,Integer> f = new HashMap<>();\nfor (int r = 0; r < a.length; r++) {\n    f.merge(a[r], 1, Integer::sum);\n    if (r >= k) f.compute(a[r-k], (x,c) -> c == 1 ? null : c-1);\n    if (r >= k-1) inspect(f);\n}"
+    },
+    "window": {
+      "idea": "Find the longest valid contiguous range when removing from the left can restore validity. Each endpoint only moves forward.",
+      "code": "int l = 0, best = 0;\nfor (int r = 0; r < n; r++) {\n    add(a[r]);\n    while (l <= r && invalid()) remove(a[l++]);\n    best = Math.max(best, r-l+1);\n}"
+    },
+    "shrink": {
+      "idea": "For a shortest covering range, extend until valid and record each candidate before shrinking.",
+      "code": "int l = 0, best = n + 1;\nfor (int r = 0; r < n; r++) {\n    add(a[r]);\n    while (l <= r && meetsGoal()) {\n        best = Math.min(best, r-l+1);\n        remove(a[l++]);\n    }\n}"
+    },
+    "countwin": {
+      "idea": "When every suffix of a valid window is valid, one left boundary counts all valid starts for this end.",
+      "code": "long count = 0;\nfor (int l = 0, r = 0; r < n; r++) {\n    add(a[r]);\n    while (l <= r && invalid()) remove(a[l++]);\n    count += r-l+1;\n}"
+    },
+    "exact": {
+      "idea": "Two nested sets of windows differ by exactly one count. This works when the at-most constraint is monotone.",
+      "code": "long answer = atMost(a, k) - atMost(a, k-1);\n// In atMost, return 0 for a negative limit.\n// Shrink until valid, then add right - left + 1."
+    },
+    "deque": {
+      "idea": "Keep unexpired candidates in decreasing score order. A newer candidate with a better score dominates an older one.",
+      "code": "Deque<Integer> q = new ArrayDeque<>();\nfor (int i = 0; i < n; i++) {\n    while (!q.isEmpty() && q.peekFirst() <= i-k) q.removeFirst();\n    while (!q.isEmpty() && a[q.peekLast()] <= a[i]) q.removeLast();\n    q.addLast(i);\n    if (i >= k-1) report(a[q.peekFirst()]);\n}"
+    },
+    "prefix": {
+      "idea": "Store the total before every boundary. A range is the difference between the totals at its endpoints.",
+      "code": "long[] pre = new long[n+1];\nfor (int i = 0; i < n; i++) pre[i+1] = pre[i] + a[i];\nlong range = pre[rightExclusive] - pre[left];"
+    },
+    "ordered": {
+      "idea": "An ordered map answers predecessor and successor queries while keys change. Counts preserve duplicates.",
+      "code": "TreeMap<Integer,Integer> counts = new TreeMap<>();\ncounts.merge(x, 1, Integer::sum);\nInteger below = counts.floorKey(target);\nInteger above = counts.ceilingKey(target);\n// Either neighbor may be null."
+    },
+    "interval": {
+      "idea": "An overlap is bounded by the later start and earlier finish. Choose closed or half-open endpoints explicitly.",
+      "code": "int start = Math.max(a[0], b[0]);\nint end = Math.min(a[1], b[1]);\nif (start <= end) emit(start, end); // closed intervals"
+    },
+    "mergeI": {
+      "idea": "Sort by start so the current right boundary summarizes all connected intervals seen so far.",
+      "code": "Arrays.sort(ranges, Comparator.comparingInt(x -> x[0]));\nint end = Integer.MIN_VALUE;\nfor (int[] x : ranges) {\n    if (x[0] > end) begin(x[0]);\n    end = Math.max(end, x[1]);\n    updateEnd(end);\n}"
+    },
+    "sort": {
+      "idea": "A suitable ordering turns a global comparison into a scan over nearby candidates. Include a deterministic tie rule.",
+      "code": "Arrays.sort(items, Comparator.comparingInt(Item::key)\n    .thenComparingInt(Item::tie));\nfor (Item item : items) update(item);"
+    },
+    "sweep": {
+      "idea": "Convert changes into ordered events. At each coordinate, maintain exactly the contributions currently active.",
+      "code": "TreeMap<Integer,Integer> events = new TreeMap<>();\nfor (int[] x : ranges) { // [start,end)\n    events.merge(x[0], 1, Integer::sum);\n    events.merge(x[1], -1, Integer::sum);\n}\nint live = 0;\nfor (int delta : events.values()) { live += delta; inspect(live); }"
+    },
+    "unlink": {
+      "idea": "A dummy predecessor lets the same relinking rule handle the head and interior nodes.",
+      "code": "ListNode dummy = new ListNode(0); dummy.next = head;\nListNode p = dummy;\nwhile (p.next != null) {\n    if (drop(p.next)) p.next = p.next.next;\n    else p = p.next;\n}"
+    },
+    "chains": {
+      "idea": "Build separate linked chains and join them after classifying every node.",
+      "code": "while (cur != null) {\n    ListNode next = cur.next; cur.next = null;\n    if (left(cur)) { a.next = cur; a = cur; }\n    else { b.next = cur; b = cur; }\n    cur = next;\n}"
+    },
+    "heap": {
+      "idea": "A heap exposes the next extreme without sorting again after each update. Reverse the comparator for a maximum.",
+      "code": "PriorityQueue<Long> pq = new PriorityQueue<>();\nfor (long x : values) pq.offer(x);\nwhile (!pq.isEmpty() && needsStep(pq)) {\n    long x = pq.poll();\n    applyAndReinsert(pq, x);\n}"
+    },
+    "median": {
+      "idea": "The lower half is a max heap and the upper half is a min heap. Their sizes differ by at most one.",
+      "code": "PriorityQueue<Integer> lo = new PriorityQueue<>(Comparator.reverseOrder());\nPriorityQueue<Integer> hi = new PriorityQueue<>();\nfor (int x : a) {\n    lo.offer(x); hi.offer(lo.poll());\n    if (hi.size() > lo.size()) lo.offer(hi.poll());\n}"
+    },
+    "rooms": {
+      "idea": "The earliest finishing resource becomes reusable first. The largest simultaneous demand determines capacity.",
+      "code": "Arrays.sort(jobs, Comparator.comparingInt(j -> j[0]));\nPriorityQueue<Integer> ends = new PriorityQueue<>();\nfor (int[] j : jobs) {\n    while (!ends.isEmpty() && ends.peek() <= j[0]) ends.poll();\n    ends.offer(j[1]); record(ends.size());\n}"
+    },
+    "jobs": {
+      "idea": "Separate eligibility from priority. Move released work into a ready heap before making each decision.",
+      "code": "while (pending() || !ready.isEmpty()) {\n    if (ready.isEmpty()) time = Math.max(time, nextRelease());\n    releaseThrough(time, ready);\n    time += run(ready.poll());\n}"
+    },
+    "top": {
+      "idea": "A bounded min heap retains the largest k scores using space proportional to k.",
+      "code": "PriorityQueue<Integer> best = new PriorityQueue<>();\nfor (int x : a) {\n    best.offer(x);\n    if (best.size() > k) best.poll();\n}"
+    },
+    "kmerge": {
+      "idea": "Represent each sorted source by its smallest unconsumed item. Only one source advances per extraction.",
+      "code": "PriorityQueue<Entry> pq = new PriorityQueue<>(Comparator.comparingLong(Entry::value));\nseedHeads(pq);\nwhile (!pq.isEmpty()) {\n    Entry e = pq.poll(); consume(e);\n    if (hasNext(e)) pq.offer(successor(e));\n}"
+    },
+    "lower": {
+      "idea": "A lower bound finds the first true position in a false-then-true sequence. The answer can be n.",
+      "code": "int lo = 0, hi = n;\nwhile (lo < hi) {\n    int mid = lo + (hi-lo)/2;\n    if (a[mid] >= target) hi = mid;\n    else lo = mid+1;\n}"
+    },
+    "rotated": {
+      "idea": "A rotated sorted range still has an ordered half when keys are distinct. Compare the target with that half’s bounds.",
+      "code": "while (lo <= hi) {\n    int m = lo + (hi-lo)/2;\n    if (a[m] == x) return m;\n    boolean left = a[lo] <= a[m]\n        ? a[lo] <= x && x < a[m]\n        : !(a[m] < x && x <= a[hi]);\n    if (left) hi = m-1; else lo = m+1;\n}"
+    },
+    "maxbs": {
+      "idea": "Search for the largest feasible value when smaller candidates also work. Start with a feasible lower bound.",
+      "code": "while (lo < hi) {\n    long mid = hi - (hi-lo)/2;\n    if (feasible(mid)) lo = mid;\n    else hi = mid-1;\n}"
+    },
+    "minbs": {
+      "idea": "Search for the smallest feasible value when larger candidates also work. Start with a feasible upper bound.",
+      "code": "while (lo < hi) {\n    long mid = lo + (hi-lo)/2;\n    if (feasible(mid)) hi = mid;\n    else lo = mid+1;\n}"
+    },
+    "reverseNum": {
+      "idea": "Undo the final step until you reach a base state. Prove the inverse choice decreases the work remaining.",
+      "code": "while (!base(x)) {\n    x = predecessor(x);\n    steps++;\n}"
+    },
+    "choose": {
+      "idea": "Each element creates two branches. Keep the index increasing so a position is chosen at most once.",
+      "code": "void visit(int i, List<Integer> path) {\n    if (i == a.length) { save(List.copyOf(path)); return; }\n    visit(i+1, path);\n    path.add(a[i]); visit(i+1, path);\n    path.remove(path.size()-1);\n}"
+    },
+    "backtrack": {
+      "idea": "Explore legal choices in depth-first order. Restore the exact prior state before trying the next alternative.",
+      "code": "void search() {\n    if (complete()) { saveSnapshot(); return; }\n    for (Move m : choices()) {\n        if (!legal(m)) continue;\n        apply(m); search(); undo(m);\n    }\n}"
+    },
+    "reach": {
+      "idea": "Every reachable index can extend the current frontier. A gap beyond the frontier cannot be crossed.",
+      "code": "int far = 0;\nfor (int i = 0; i < n && i <= far; i++) {\n    far = Math.max(far, i + a[i]);\n}"
+    },
+    "finish": {
+      "idea": "For equally valuable intervals, finishing earlier leaves at least as much space for the next selection.",
+      "code": "Arrays.sort(jobs, Comparator.comparingInt(j -> j[1]));\nint end = Integer.MIN_VALUE;\nfor (int[] j : jobs) {\n    if (j[0] >= end) { accept(j); end = j[1]; }\n}"
+    },
+    "scan": {
+      "idea": "Summarize the processed prefix in a few variables. Update the answer at the point where the current decision becomes final.",
+      "code": "State state = initial();\nfor (int i = 0; i < n; i++) {\n    state = advance(state, a[i]);\n    record(state, i);\n}"
+    },
+    "balance": {
+      "idea": "Keep the minimum and maximum feasible unmatched opening counts after each character.",
+      "code": "int low = 0, high = 0;\nfor (char c : s.toCharArray()) {\n    low = Math.max(0, low + minDelta(c));\n    high += maxDelta(c);\n    if (high < 0) return false;\n}\nreturn low == 0;"
+    },
+    "freq": {
+      "idea": "A histogram preserves multiplicity while discarding order. The second pass examines each distinct key once.",
+      "code": "Map<Integer,Integer> f = new HashMap<>();\nfor (int x : a) f.merge(x, 1, Integer::sum);\nfor (var e : f.entrySet()) inspect(e.getKey(), e.getValue());"
+    },
+    "digits": {
+      "idea": "Repeated division reveals digits from least to most significant. Use a nonnegative value and a base of at least two.",
+      "code": "do {\n    int digit = (int)(value % base);\n    consume(digit); value /= base;\n} while (value > 0);"
+    },
+    "mono": {
+      "idea": "Keep unresolved indices in order. A new value may resolve several earlier positions in one step.",
+      "code": "Deque<Integer> st = new ArrayDeque<>();\nfor (int i = 0; i < n; i++) {\n    while (!st.isEmpty() && a[st.peek()] < a[i]) {\n        resolve(st.pop(), i);\n    }\n    st.push(i);\n}"
+    },
+    "tails": {
+      "idea": "Store the smallest possible tail for each increasing length. The array of tails is a summary, not necessarily a valid subsequence.",
+      "code": "int[] tails = new int[n]; int size = 0;\nfor (int x : a) {\n    int i = lowerBound(tails, size, x);\n    tails[i] = x;\n    if (i == size) size++;\n}"
+    },
+    "cover": {
+      "idea": "Maintain the first uncovered positive sum. A sorted positive value no larger than this boundary extends continuous coverage.",
+      "code": "long missing = 1;\nfor (int x : sorted) {\n    if (x > missing) break;\n    missing += x;\n}"
+    },
+    "diff": {
+      "idea": "Represent a range update by its starting change and its cancellation. A prefix scan reconstructs every position.",
+      "code": "long[] d = new long[n+1];\nfor (int[] u : updates) {\n    d[u[0]] += u[2]; d[u[1]+1] -= u[2];\n}\nlong cur = 0;\nfor (int i = 0; i < n; i++) { cur += d[i]; emit(cur); }"
+    },
+    "queue": {
+      "idea": "A queue preserves processing order while new work joins the back.",
+      "code": "Deque<Integer> q = new ArrayDeque<>();\nq.addLast(start);\nwhile (!q.isEmpty()) {\n    int x = q.removeFirst();\n    process(x, q);\n}"
+    },
+    "stack": {
+      "idea": "The newest pending item is the first eligible for resolution. Handle an empty stack explicitly.",
+      "code": "Deque<Character> st = new ArrayDeque<>();\nfor (char c : s.toCharArray()) {\n    if (!st.isEmpty() && matches(st.peek(), c)) st.pop();\n    else handle(st, c);\n}"
+    },
+    "mod": {
+      "idea": "Equivalent residues group values by divisibility. Normalize negative values with a positive modulus.",
+      "code": "Map<Integer,Integer> seen = new HashMap<>();\nfor (int x : a) {\n    int r = Math.floorMod(x, k);\n    inspect(seen, r); seen.merge(r, 1, Integer::sum);\n}"
+    },
+    "grid": {
+      "idea": "Visit each coordinate once and inspect only in-bounds neighbors. Separate reading and writing when changes are simultaneous.",
+      "code": "int[][] dirs = {{1,0},{-1,0},{0,1},{0,-1}};\nfor (int[] d : dirs) {\n    int x = r+d[0], y = c+d[1];\n    if (0 <= x && x < rows && 0 <= y && y < cols) visit(x,y);\n}"
+    },
+    "cuts": {
+      "idea": "Every branch chooses the next nonempty substring. The recursive state begins at the first unused character.",
+      "code": "void split(int i) {\n    if (i == s.length()) { saveSnapshot(); return; }\n    for (int j = i+1; j <= s.length(); j++) {\n        if (!valid(i,j)) continue;\n        path.add(s.substring(i,j)); split(j);\n        path.remove(path.size()-1);\n    }\n}"
+    },
+    "memo": {
+      "idea": "Cache one result per complete state. Each recursive call must move toward a terminal state.",
+      "code": "long solve(State s) {\n    if (terminal(s)) return base(s);\n    if (memo.containsKey(s)) return memo.get(s);\n    long ans = evaluateChildren(s);\n    memo.put(s, ans); return ans;\n}"
+    },
+    "dp": {
+      "idea": "Define one answer per prefix or smaller input. Fill states only after their dependencies are ready.",
+      "code": "long[] dp = new long[n+1];\ndp[0] = base;\nfor (int i = 1; i <= n; i++) {\n    dp[i] = combineEarlier(dp, i);\n}"
+    },
+    "layers": {
+      "idea": "Separate old and new layers when a transition may otherwise reuse a newly written value.",
+      "code": "long[] prev = initialLayer();\nfor (int step = 0; step < steps; step++) {\n    long[] next = new long[prev.length];\n    for (int j = 0; j < next.length; j++) next[j] = transition(prev,j);\n    prev = next;\n}"
+    },
+    "kadane": {
+      "idea": "Track the best nonempty interval ending here and the best anywhere. Initialize from the first element of a nonempty array.",
+      "code": "long end = a[0], best = end;\nfor (int i = 1; i < a.length; i++) {\n    end = Math.max(a[i], end+a[i]);\n    best = Math.max(best, end);\n}"
+    },
+    "product": {
+      "idea": "A negative factor can turn the smallest product into the largest. Carry both extrema through every step.",
+      "code": "long low = a[0], high = a[0];\nfor (int i = 1; i < n; i++) {\n    long x = a[i], p = x*low, q = x*high;\n    low = Math.min(x, Math.min(p,q));\n    high = Math.max(x, Math.max(p,q));\n    record(high);\n}"
+    },
+    "states": {
+      "idea": "Keep separate results for each permitted mode. Compute the next modes from a snapshot of the old ones.",
+      "code": "for (int x : a) {\n    long nextA = toA(stateA, stateB, x);\n    long nextB = toB(stateA, stateB, x);\n    stateA = nextA; stateB = nextB;\n}"
+    },
+    "rob": {
+      "idea": "Compare skipping the current item with taking it plus the best compatible prefix. This version excludes adjacent positions.",
+      "code": "long prev2 = 0, prev = 0;\nfor (int x : a) {\n    long cur = Math.max(prev, prev2+x);\n    prev2 = prev; prev = cur;\n}"
+    },
+    "bag": {
+      "idea": "Use one state per capacity. For a single-use item, iterate downward so the source state belongs to the prior round.",
+      "code": "int[] best = new int[capacity+1];\nfor (int i = 0; i < n; i++)\n    for (int c = capacity; c >= weight[i]; c--)\n        best[c] = Math.max(best[c], best[c-weight[i]] + value[i]);"
+    },
+    "coins": {
+      "idea": "With unlimited positive coins, increasing totals permit reuse. Coin-first counts combinations. Total-first counts ordered sequences.",
+      "code": "long[] ways = new long[target+1]; ways[0] = 1;\nfor (int coin : coins)\n    for (int s = coin; s <= target; s++)\n        ways[s] += ways[s-coin];"
+    },
+    "gridDP": {
+      "idea": "A cell summarizes paths or shapes ending there. Fill in an order where all predecessor cells are already known.",
+      "code": "for (int r = 0; r < rows; r++)\n    for (int c = 0; c < cols; c++) {\n        if (boundary(r,c)) dp[r][c] = base(r,c);\n        else dp[r][c] = combine(dp[r-1][c], dp[r][c-1], r, c);\n    }"
+    },
+    "mask": {
+      "idea": "Encode a small set as bits. Adding one unused choice creates a new state. Check that exponential storage fits first.",
+      "code": "for (int mask = 0; mask < (1 << n); mask++) {\n    for (int j = 0; j < n; j++) {\n        int bit = 1 << j;\n        if ((mask & bit) == 0) relax(mask, mask | bit, j);\n    }\n}"
+    },
+    "lcs": {
+      "idea": "Each cell describes two prefixes. The diagonal consumes both final symbols, while the other neighbors consume one each.",
+      "code": "for (int i = 1; i <= m; i++)\n    for (int j = 1; j <= n; j++) {\n        boolean same = a.charAt(i-1) == b.charAt(j-1);\n        dp[i][j] = step(same, dp[i-1][j-1], dp[i-1][j], dp[i][j-1]);\n    }"
+    },
+    "split": {
+      "idea": "Each state ends at a cut. Select the last valid piece and combine it with the answer for the preceding prefix.",
+      "code": "dp[0] = base;\nfor (int end = 1; end <= n; end++) {\n    dp[end] = initial;\n    for (int i = 0; i < end; i++)\n        if (valid(i,end)) dp[end] = extend(dp[end], dp[i], i, end);\n}"
+    },
+    "pal": {
+      "idea": "Compute short inner intervals before longer outer ones. Decide whether the endpoints are paired or one may be dropped.",
+      "code": "for (int l = n-1; l >= 0; l--) {\n    dp[l][l] = base;\n    for (int r = l+1; r < n; r++)\n        dp[l][r] = evaluate(l,r,dp);\n}"
+    },
+    "stock": {
+      "idea": "Separate cash while holding a share from cash after selling. This base form permits one position and no cooldown.",
+      "code": "long cash = 0, hold = Long.MIN_VALUE / 2;\nfor (int price : prices) {\n    long old = cash;\n    cash = Math.max(cash, hold + price - fee);\n    hold = Math.max(hold, old - price);\n}"
+    },
+    "finishDP": {
+      "idea": "A job can be skipped or appended to the best compatible schedule. Search only earlier jobs ordered by finish time.",
+      "code": "for (int i = 0; i < n; i++) {\n    int compatible = upperBound(ends, i, start[i]);\n    best[i+1] = Math.max(best[i], best[compatible]+profit[i]);\n}"
+    },
+    "intervalDP": {
+      "idea": "A state covers a closed interval. Try each legal final decision with smaller intervals already solved.",
+      "code": "for (int len = 1; len <= n; len++)\n    for (int l = 0; l+len <= n; l++) {\n        int r = l+len-1;\n        dp[l][r] = solveRange(l,r,dp);\n    }"
+    },
+    "treeDP": {
+      "idea": "Return one result per allowed relationship with the parent. This example forbids selecting adjacent nodes.",
+      "code": "long[] visit(Node u) {\n    long skip = 0, take = u.value;\n    for (Node child : u.children) {\n        long[] v = visit(child);\n        skip += Math.max(v[0],v[1]); take += v[0];\n    }\n    return new long[]{skip,take};\n}"
+    },
+    "game": {
+      "idea": "For alternating zero-sum play, the current player’s gain is offset by the opponent’s best reply.",
+      "code": "long best = Long.MIN_VALUE;\nfor (Move m : legalMoves(state)) {\n    long score = gain(m) - solve(after(state,m));\n    best = Math.max(best, score);\n}"
+    },
+    "digitDP": {
+      "idea": "Track the digit position, whether the prefix still matches the bound and any feature needed for validity.",
+      "code": "int limit = tight ? digits[pos] : 9;\nfor (int d = 0; d <= limit; d++) {\n    if (!allowed(state,d)) continue;\n    ans += count(pos+1, tight && d == limit, update(state,d));\n}"
+    },
+    "dijkstra": {
+      "idea": "With nonnegative edge costs, process the cheapest pending route first. Ignore queued distances that have since improved.",
+      "code": "Arrays.fill(dist, Long.MAX_VALUE); dist[src] = 0;\nvar pq = new PriorityQueue<Step>(Comparator.comparingLong(Step::cost));\npq.add(new Step(src,0));\nwhile (!pq.isEmpty()) {\n    Step s = pq.poll(); int u = s.node();\n    if (dist[u] != s.cost()) continue;\n    for (Edge e : adj[u]) {\n        long d = dist[u] + e.weight();\n        if (d >= dist[e.to()]) continue;\n        dist[e.to()] = d; pq.add(new Step(e.to(), d));\n    }\n}"
+    },
+    "cyclic": {
+      "idea": "Values in 1 through n act as addresses. Move each legal value home until it is placed or a duplicate blocks the move.",
+      "code": "for (int i = 0; i < a.length; ) {\n    int x = a[i];\n    if (x >= 1 && x <= a.length && a[x-1] != x)\n        swap(a, i, x-1);\n    else i++;\n}"
+    },
+    "topo": {
+      "idea": "Indegree counts remaining prerequisites. Process a node only when its last dependency is satisfied.",
+      "code": "Queue<Integer> q = new ArrayDeque<>();\nfor (int i = 0; i < n; i++) if (in[i] == 0) q.add(i);\nint count = 0;\nwhile (!q.isEmpty()) {\n    int u = q.remove(); count++;\n    for (int v : adj[u]) if (--in[v] == 0) q.add(v);\n}\n// count < n indicates a cycle."
+    },
+    "mergeCount": {
+      "idea": "When merging sorted halves, a right element smaller than the next left element precedes every remaining left element.",
+      "code": "int i = lo, j = mid, k = lo;\nwhile (i < mid && j < hi) {\n    if (a[i] <= a[j]) tmp[k++] = a[i++];\n    else { count += mid-i; tmp[k++] = a[j++]; }\n}\n// Copy the remaining tail, then copy back."
+    },
+    "spiral": {
+      "idea": "Four boundaries describe the unvisited rectangle. Consume one side at a time and tighten its boundary.",
+      "code": "while (top <= bottom && left <= right) {\n    rowForward(top++, left, right);\n    colDown(right--, top, bottom);\n    if (top <= bottom) rowBack(bottom--, right, left);\n    if (left <= right) colUp(left++, bottom, top);\n}"
+    },
+    "rect": {
+      "idea": "Use a padded matrix so every rectangle is a combination of four boundaries. Here the lower and right limits are exclusive.",
+      "code": "long total = pre[r2][c2] - pre[r1][c2]\n           - pre[r2][c1] + pre[r1][c1];\n// For updates, apply +, -, -, + at the four corners instead."
+    },
+    "corner": {
+      "idea": "With rows and columns sorted ascending, the top-right cell is the largest in its row and smallest in its column.",
+      "code": "int r = 0, c = cols-1;\nwhile (r < rows && c >= 0) {\n    if (a[r][c] == target) return true;\n    if (a[r][c] > target) c--; else r++;\n}"
+    },
+    "flood": {
+      "idea": "A flood fill visits one connected region. Mark each cell before expanding its neighbors so it contributes only once.",
+      "code": "int fill(int r, int c) {\n    if (!inside(r,c) || seen[r][c] || !land(r,c)) return 0;\n    seen[r][c] = true; int total = value(r,c);\n    for (int[] d : dirs) total += fill(r+d[0], c+d[1]);\n    return total;\n}"
+    },
+    "bfs": {
+      "idea": "In an unweighted graph, a queue visits nodes in order of distance. Seed all starting nodes before the first layer.",
+      "code": "Queue<Node> q = new ArrayDeque<>();\nfor (Node s : sources) if (seen.add(s)) q.add(s);\nfor (int depth = 0; !q.isEmpty(); depth++) {\n    for (int k = q.size(); k > 0; k--) {\n        Node u = q.remove(); visit(u, depth);\n        for (Node v : neighbors(u)) if (seen.add(v)) q.add(v);\n    }\n}"
+    },
+    "span": {
+      "idea": "An element owns ranges between its blocking neighbors. For minimum contributions use strictly smaller on one side and smaller or equal on the other.",
+      "code": "for (int i = 0; i < n; i++) {\n    long starts = i - prevLess[i];\n    long ends = nextLessOrEqual[i] - i;\n    total += starts * ends * a[i];\n}"
+    },
+    "degree": {
+      "idea": "Incoming and outgoing counts summarize local connectivity. For undirected edges, update both endpoints symmetrically.",
+      "code": "for (int[] edge : edges) {\n    int u = edge[0], v = edge[1];\n    out[u]++; in[v]++;\n    adj[u].add(v);\n}"
+    },
+    "dfs": {
+      "idea": "Explore a branch fully before returning. A shared visited set prevents processing a vertex twice.",
+      "code": "void dfs(int u) {\n    if (seen[u]) return;\n    seen[u] = true; enter(u);\n    for (int v : adj[u]) dfs(v);\n    leave(u);\n}"
+    },
+    "stateBfs": {
+      "idea": "A search node includes both location and anything that changes the next legal move. Use value equality for visited states.",
+      "code": "record State(int node, int mode) {}\nQueue<State> q = new ArrayDeque<>();\nSet<State> seen = new HashSet<>();\nq.add(start); seen.add(start);\nwhile (!q.isEmpty()) {\n    State s = q.remove();\n    for (State next : moves(s)) if (seen.add(next)) q.add(next);\n}"
+    },
+    "tree": {
+      "idea": "A recursive call summarizes one subtree. Decide what must happen before the calls, between them or after both return.",
+      "code": "Info visit(TreeNode node) {\n    if (node == null) return empty();\n    Info left = visit(node.left);\n    Info right = visit(node.right);\n    return combine(node.val, left, right);\n}"
+    },
+    "path": {
+      "idea": "Carry information from parent to child. Passing a fresh value to each child keeps sibling paths independent.",
+      "code": "void walk(TreeNode u, long sum) {\n    if (u == null) return;\n    long next = sum + u.val;\n    if (u.left == null && u.right == null) record(next);\n    walk(u.left,next); walk(u.right,next);\n}"
+    },
+    "inorder": {
+      "idea": "Inorder traversal exposes BST keys in sorted order. The stack stores ancestors whose right sides are pending.",
+      "code": "Deque<TreeNode> st = new ArrayDeque<>();\nwhile (cur != null || !st.isEmpty()) {\n    while (cur != null) { st.push(cur); cur = cur.left; }\n    cur = st.pop(); visit(cur); cur = cur.right;\n}"
+    },
+    "bst": {
+      "idea": "The BST key invariant can exclude a whole side at once. Adapt the comparison for a range or an ancestor query.",
+      "code": "while (node != null && node.val != key) {\n    node = key < node.val ? node.left : node.right;\n}"
+    },
+    "divide": {
+      "idea": "A root divides a half-open index range into the left and right subtree ranges. Pass indices to avoid repeated copying.",
+      "code": "TreeNode build(int lo, int hi) {\n    if (lo >= hi) return null;\n    int m = rootIndex(lo, hi);\n    TreeNode u = new TreeNode(a[m]);\n    u.left = build(lo,m); u.right = build(m+1,hi);\n    return u;\n}"
+    },
+    "lca": {
+      "idea": "Each subtree reports whether it contains a target. With both targets present, a split identifies their shared ancestor.",
+      "code": "TreeNode find(TreeNode u, TreeNode a, TreeNode b) {\n    if (u == null || u == a || u == b) return u;\n    TreeNode l = find(u.left,a,b), r = find(u.right,a,b);\n    if (l != null && r != null) return u;\n    return l != null ? l : r;\n}"
+    },
+    "reroot": {
+      "idea": "One traversal gathers subtree totals. A second transfers the answer across each edge. For distance sums, descendants get one step closer.",
+      "code": "void shift(int u, int parent) {\n    for (int v : adj[u]) if (v != parent) {\n        ans[v] = ans[u] + n - 2L*size[v];\n        shift(v,u);\n    }\n}"
+    },
+    "trie": {
+      "idea": "A trie shares prefixes between words. Each edge consumes one symbol. A terminal flag distinguishes a word from a partial match.",
+      "code": "Node cur = root;\nfor (char c : word.toCharArray()) {\n    cur = cur.next.computeIfAbsent(c, k -> new Node());\n}\ncur.terminal = true;\n// For lookup, use get(c) and stop at a missing edge."
+    },
+    "bits": {
+      "idea": "Inspect one bit column at a time. Unsigned right shift avoids copying a negative sign bit.",
+      "code": "for (int b = 31; b >= 0; b--) {\n    int bit = (x >>> b) & 1;\n    process(b, bit);\n}"
+    },
+    "set": {
+      "idea": "A set records whether a value has been seen. Its add method distinguishes a first visit from a duplicate.",
+      "code": "Set<Integer> seen = new HashSet<>();\nfor (int x : a) {\n    if (!seen.add(x)) repeated(x);\n}"
+    },
+    "bijection": {
+      "idea": "A one-to-one correspondence must agree in both directions. Two maps expose collisions on either side.",
+      "code": "Map<Character,Character> f = new HashMap<>(), g = new HashMap<>();\nif (f.getOrDefault(x,y) != y || g.getOrDefault(y,x) != x) return false;\nf.put(x,y); g.put(y,x); // x and y are primitive chars"
+    },
+    "map": {
+      "idea": "Choose a stable key for equivalent observations and retain exactly the information needed for the next query.",
+      "code": "Map<Key,Summary> groups = new HashMap<>();\nfor (Item item : items) {\n    Key key = keyOf(item);\n    groups.computeIfAbsent(key, k -> new Summary()).add(item);\n}"
+    },
+    "complement": {
+      "idea": "Translate a pair condition into a lookup for the required earlier partner. Counts preserve repeated matches.",
+      "code": "Map<Long,Integer> freq = new HashMap<>();\nlong count = 0;\nfor (long x : a) {\n    count += freq.getOrDefault(target-x, 0);\n    freq.merge(x, 1, Integer::sum);\n}"
+    },
+    "factors": {
+      "idea": "For positive n, factors occur in pairs on opposite sides of the square root.",
+      "code": "for (int d = 1; d <= n/d; d++) {\n    if (n % d != 0) continue;\n    visit(d);\n    if (d != n/d) visit(n/d);\n}"
+    },
+    "prefixMap": {
+      "idea": "A range sum is a difference of two prefix sums. Earlier frequencies count matches even when values are negative.",
+      "code": "Map<Long,Integer> freq = new HashMap<>();\nfreq.put(0L,1); long sum = 0, count = 0;\nfor (int x : a) {\n    sum += x; count += freq.getOrDefault(sum-target,0);\n    freq.merge(sum,1,Integer::sum);\n}"
+    },
+    "compress": {
+      "idea": "Keep distinct outcomes of all suffixes ending at the current index. Add counts if equal outcomes need multiplicity.",
+      "code": "Set<Integer> prev = new HashSet<>();\nfor (int x : a) {\n    Set<Integer> next = new HashSet<>(); next.add(x);\n    for (int v : prev) next.add(combine(v,x));\n    prev = next; inspect(prev);\n}"
+    },
+    "vote": {
+      "idea": "For a strict majority, unequal values cancel in pairs. A remaining candidate still needs verification unless existence is guaranteed.",
+      "code": "int candidate = 0, votes = 0;\nfor (int x : a) {\n    if (votes == 0) candidate = x;\n    votes += x == candidate ? 1 : -1;\n}\nverify(candidate);"
+    },
+    "dsu": {
+      "idea": "Disjoint sets maintain one representative per connected component. Initialize each parent to itself and each size to one.",
+      "code": "int find(int x) {\n    if (parent[x] != x) parent[x] = find(parent[x]);\n    return parent[x];\n}\nboolean union(int a, int b) {\n    int x = find(a), y = find(b);\n    if (x == y) return false;\n    if (size[x] < size[y]) { int t=x; x=y; y=t; }\n    parent[y] = x; size[x] += size[y]; return true;\n}"
+    },
+    "mst": {
+      "idea": "Kruskal’s algorithm processes edges by increasing weight and keeps only edges joining different components.",
+      "code": "Arrays.sort(edges, Comparator.comparingInt(e -> e[2]));\nlong cost = 0; int used = 0;\nfor (int[] e : edges) {\n    if (union(e[0],e[1])) { cost += e[2]; used++; }\n}\n// A connected graph with n vertices needs n-1 accepted edges."
+    },
+    "cache": {
+      "idea": "A lookup table finds an entry directly. A separate order tracks which entry is evicted next.",
+      "code": "Node node = index.get(key);\nif (node != null) {\n    unlink(node);\n    updatePriority(node);\n    insertInOrder(node);\n}"
+    },
+    "xor": {
+      "idea": "Equal values cancel under XOR. A running XOR retains only odd contributions at each bit.",
+      "code": "int result = 0;\nfor (int x : a) result ^= x;\n// When two distinct values remain, result & -result separates them."
+    },
+    "carry": {
+      "idea": "Combine one digit from each input and a carry. Keep going until both inputs and any final carry are exhausted.",
+      "code": "int carry = 0;\nwhile (hasA() || hasB() || carry != 0) {\n    int sum = nextAOrZero() + nextBOrZero() + carry;\n    emit(sum % 10); carry = sum / 10;\n}"
+    },
+    "sieve": {
+      "idea": "Mark multiples of each prime once smaller factors have already been processed. Only indices from two onward are prime candidates.",
+      "code": "boolean[] composite = new boolean[n+1];\nfor (int p = 2; p <= n/p; p++) {\n    if (!composite[p])\n        for (long j = (long)p*p; j <= n; j += p) composite[(int)j] = true;\n}"
+    },
+    "gcd": {
+      "idea": "Euclid’s algorithm preserves the common divisors while reducing the larger problem to a remainder. Use nonnegative inputs.",
+      "code": "long gcd(long a, long b) {\n    while (b != 0) {\n        long r = a % b; a = b; b = r;\n    }\n    return a;\n}"
+    },
+    "power": {
+      "idea": "Use the binary expansion of a nonnegative exponent. Each square doubles the power represented by the current base.",
+      "code": "double result = 1;\nwhile (exp > 0) {\n    if ((exp & 1) != 0) result *= base;\n    base *= base; exp >>= 1;\n}"
+    },
+    "cross": {
+      "idea": "Coordinate differences allow exact integer tests without dividing by a slope. Check that the products fit in long.",
+      "code": "long dx = (long)bx-ax, dy = (long)by-ay;\nlong turn = dx*((long)cy-ay) - dy*((long)cx-ax);\nlong distanceSquared = dx*dx + dy*dy;"
+    },
+    "segment": {
+      "idea": "Each node summarizes a range. Recompute only ancestors affected by an edit, or descend using the child summaries.",
+      "code": "void set(int pos, int value) {\n    int i = base + pos; tree[i] = value;\n    while (i > 1) {\n        i /= 2;\n        tree[i] = merge(tree[2*i], tree[2*i+1]);\n    }\n}"
+    },
+    "lazy": {
+      "idea": "A full-cover update changes the node summary and records a pending change. Push it before descending into a partial overlap.",
+      "code": "if (qr <= l || r <= ql) return;\nif (ql <= l && r <= qr) { apply(node,l,r,delta); return; }\npush(node,l,r);\nupdateChildren(node,l,r,ql,qr,delta);\npull(node);"
+    },
+    "bit": {
+      "idea": "A Fenwick tree stores cumulative contributions by one-based index. A prefix query collects disjoint blocks.",
+      "code": "void add(int i, long delta) { // i >= 1\n    for (; i < bit.length; i += i & -i) bit[i] += delta;\n}\nlong prefix(int i) {\n    long sum = 0;\n    for (; i > 0; i -= i & -i) sum += bit[i];\n    return sum;\n}"
+    },
+    "color": {
+      "idea": "Three colors distinguish unseen nodes, nodes on the current path and completed nodes. Only an edge to the active path proves a directed cycle.",
+      "code": "boolean cycle(int u) {\n    if (color[u] != 0) return color[u] == 1;\n    color[u] = 1;\n    for (int v : adj[u]) if (cycle(v)) return true;\n    color[u] = 2; return false;\n}"
+    },
+    "colorB": {
+      "idea": "Each edge must connect opposite colors. Initialize all entries to minus one and give the starting vertex color zero.",
+      "code": "while (!q.isEmpty()) {\n    int u = q.remove();\n    for (int v : adj[u]) {\n        if (color[v] == color[u]) return false;\n        if (color[v] < 0) { color[v] = 1-color[u]; q.add(v); }\n    }\n}"
+    },
+    "stateD": {
+      "idea": "For weighted paths with limited resources, compare costs only within compatible states. Run heap relaxation on the expanded graph.",
+      "code": "for (Move m : moves(current)) {\n    int v = m.to(), left = current.left() - m.used();\n    if (left < 0) continue;\n    long d = current.cost() + m.cost();\n    if (d < dist[v][left]) {\n        dist[v][left] = d; pq.add(new State(v,left,d));\n    }\n}"
+    },
+    "zero": {
+      "idea": "With only zero and one edge costs, a deque keeps cheaper improvements ahead of paid moves.",
+      "code": "for (Edge e : adj[u]) {\n    int v = e.to(), w = e.weight();\n    if (dist[u] + w >= dist[v]) continue;\n    dist[v] = dist[u] + w;\n    if (w == 0) q.addFirst(v); else q.addLast(v);\n}"
+    },
+    "euler": {
+      "idea": "An Euler trail uses each edge exactly once. Consume directed edges while advancing and append vertices only after exhausting their outgoing edges.",
+      "code": "Deque<Integer> path = new ArrayDeque<>(); path.push(start);\nwhile (!path.isEmpty()) {\n    int u = path.peek();\n    if (adj[u].isEmpty()) order.addFirst(path.pop());\n    else path.push(adj[u].removeFirst());\n}\n// For undirected edges, mark the shared edge ID in both directions."
+    },
+    "stocks": {
+      "idea": "For a single trade, the best earlier purchase is the smallest price seen before the current sale. Avoid using future prices.",
+      "code": "int low = prices[0], best = 0;\nfor (int price : prices) {\n    best = Math.max(best, price-low);\n    low = Math.min(low,price);\n}"
+    },
+    "productSides": {
+      "idea": "Build left and right products without dividing. The exclusive prefix omits the current item, and a reverse pass supplies the other side.",
+      "code": "long left = 1, right = 1;\nfor (int i = 0; i < n; i++) { out[i] = left; left *= a[i]; }\nfor (int i = n-1; i >= 0; i--) { out[i] *= right; right *= a[i]; }"
+    },
+    "codec": {
+      "idea": "A length prefix separates arbitrary strings even if they contain the chosen delimiter. The decoder consumes exactly that many characters.",
+      "code": "for (String word : words) {\n    out.append(word.length()).append('#').append(word);\n}\n// Decode a length up to #, then advance by that length."
+    },
+    "copy": {
+      "idea": "When copying linked structures, map each original node to one new node before copying outgoing references. This handles cycles and shared neighbors.",
+      "code": "Map<Node,Node> copies = new IdentityHashMap<>();\nfor (Node u : nodes) copies.put(u, new Node(u.val));\nfor (Node u : nodes)\n    for (Node v : neighbors(u)) connect(copies.get(u), copies.get(v));"
+    },
+    "hashSearch": {
+      "idea": "For a fixed length, compare candidate substrings using an index. Confirm actual equality before trusting a hash collision.",
+      "code": "Map<Long,List<Integer>> starts = new HashMap<>();\nfor (int i = 0; i+len <= n; i++) {\n    long h = hash(i,i+len);\n    var bucket = starts.computeIfAbsent(h,k -> new ArrayList<>());\n    for (int j : bucket) if (equal(i,j,len)) report(i,j);\n    bucket.add(i);\n}"
+    },
+    "walk": {
+      "idea": "A list operation needs the current node and access to what follows it. Save the next reference before modifying links.",
+      "code": "ListNode cur = head;\nwhile (cur != null) {\n    ListNode next = cur.next;\n    process(cur);\n    cur = next;\n}"
+    },
+    "calc": {
+      "idea": "An expression parser saves intermediate results and the operator that connects them. Apply higher precedence operations before lower ones.",
+      "code": "while (!ops.isEmpty() && ops.peek() != '('\n        && priority(ops.peek()) >= priority(incoming)) {\n    int b = nums.pop(), a = nums.pop();\n    nums.push(apply(ops.pop(), a, b));\n}\nops.push(incoming);"
+    },
+    "bounded": {
+      "idea": "A limit on edges turns each round into an extra state. Copy the previous distances so an update cannot use two new edges in one round.",
+      "code": "for (int step = 0; step < maxEdges; step++) {\n    long[] next = dist.clone();\n    for (Edge e : edges) if (dist[e.from()] != INF)\n        next[e.to()] = Math.min(next[e.to()], dist[e.from()] + e.weight());\n    dist = next;\n}"
+    },
+    "build": {
+      "idea": "Traversal tokens tell you where a subtree starts and stops. Include an explicit null marker when the shape would otherwise be ambiguous.",
+      "code": "TreeNode read(Iterator<String> it) {\n    String token = it.next();\n    if (token.equals(\"#\")) return null;\n    TreeNode u = new TreeNode(Integer.parseInt(token));\n    u.left = read(it); u.right = read(it);\n    return u;\n}"
+    },
+    "design": {
+      "idea": "Choose a representation for each operation and state what must remain true after a write. Keep related indexes consistent.",
+      "code": "void put(Key k, Value v) {\n    Value old = byKey.put(k, v);\n    if (old != null) removeIndex(k, old);\n    addIndex(k, v);\n}"
+    }
+  },
+  "guides": {
+    "Two Pointers/Pair sums in sorted order": {
+      "template": "pair",
+      "think": "Which endpoint can you discard when the sum is too small? Decide whether duplicates represent distinct pairs."
+    },
+    "Two Pointers/Fix one number, then find a pair": {
+      "template": "triple",
+      "think": "Fix the first value, then reduce the target. For closest-sum variants, record the error before moving."
+    },
+    "Two Pointers/Compare mirrored characters": {
+      "template": "mirror",
+      "think": "At the first mismatch, ask whether one deletion is legal. Test both possible skips if it is."
+    },
+    "Two Pointers/Reverse selected positions": {
+      "template": "swap",
+      "think": "Which positions are allowed to move? Skip fixed characters at both ends before swapping."
+    },
+    "Two Pointers/Compact a sorted array": {
+      "template": "write",
+      "think": "How many copies may survive? Compare the candidate with the last allowed position in the output."
+    },
+    "Two Pointers/Filter or move values in place": {
+      "template": "write",
+      "think": "Can the kept values stay in order? Decide what should fill the unused tail."
+    },
+    "Two Pointers/Partition by a pivot or category": {
+      "template": "partition",
+      "think": "When a value arrives from the right, has it been classified yet?"
+    },
+    "Two Pointers/Choose between sorted ends": {
+      "template": "ends",
+      "think": "If the largest result must come from an extreme, can you fill the output backward?"
+    },
+    "Two Pointers/Match sorted items greedily": {
+      "template": "match",
+      "think": "Can the smallest available item satisfy the smallest request? Save larger resources for later."
+    },
+    "Two Pointers/Merge or intersect sorted streams": {
+      "template": "merge",
+      "think": "On unequal keys, which stream can safely advance? Decide whether to emit unmatched values."
+    },
+    "Two Pointers/Advance a subsequence cursor": {
+      "template": "subseq",
+      "think": "Which character are you still waiting for? Unmatched source characters can be ignored."
+    },
+    "Two Pointers/Align strings with skips": {
+      "template": "mirror",
+      "think": "Can you normalize a skip before comparing, or must you branch at a mismatch?"
+    },
+    "Two Pointers/Read runs and write a compressed result": {
+      "template": "run",
+      "think": "Find the end of a repeated block before writing a count. Test a count with two digits."
+    },
+    "Two Pointers/Split at boundaries or turning points": {
+      "template": "run",
+      "think": "What makes the current segment complete? A peak changes direction, while a partition may require the last occurrence."
+    },
+    "Two Pointers/Join an increasing prefix and suffix": {
+      "template": "merge",
+      "think": "Mark the longest ordered prefix and suffix. Slide their join until the boundary is ordered."
+    },
+    "Two Pointers/Meet on linked chains": {
+      "template": "gap",
+      "think": "Should the pointers meet by node identity or stay a fixed distance apart? Align the remaining distances."
+    },
+    "Two Pointers/Rotate or interleave positions": {
+      "template": "index",
+      "think": "Derive the destination of index i before moving data. Check wraparound and overwritten elements."
+    },
+    "Two Pointers/Scan word boundaries": {
+      "template": "run",
+      "think": "Skip separators first. Where does the next nonempty word end?"
+    },
+    "Two Pointers/Find the next lexicographic order": {
+      "template": "swap",
+      "think": "Find the rightmost ascent. Which larger successor changes the prefix least, and what order should the suffix have?"
+    },
+    "Two Pointers/Match repeating prefixes and suffixes": {
+      "template": "kmp",
+      "think": "How much of the prefix survives a mismatch? A valid shorter period must also fit the full length."
+    },
+    "Fast & Slow Pointers/Detect a cycle and measure its length": {
+      "template": "cycle",
+      "think": "Once the runners meet, how many single steps return to the meeting node?"
+    },
+    "Fast & Slow Pointers/Follow values as pointers": {
+      "template": "cycle",
+      "think": "Treat each value as the next state. Is every transition valid, and does a fixed point count?"
+    },
+    "Fast & Slow Pointers/Locate the midpoint": {
+      "template": "middle",
+      "think": "For an even length, should slow stop on the first or second middle node?"
+    },
+    "Fast & Slow Pointers/Split and reverse the second half": {
+      "template": "reverse",
+      "think": "Find the split before reversing. Decide whether the middle participates and whether to restore links."
+    },
+    "Sliding Window/Fixed window sums and counts": {
+      "template": "fixed",
+      "think": "What leaves when the right edge moves? Update the best only once the window is full."
+    },
+    "Sliding Window/Track a fixed window of values": {
+      "template": "freqwin",
+      "think": "When a count reaches zero, remove its key. Is the statistic about distinct keys or total elements?"
+    },
+    "Sliding Window/Match character counts": {
+      "template": "freqwin",
+      "think": "Track differences from the target counts. A fixed length prevents surplus characters from hiding a deficit."
+    },
+    "Sliding Window/Shrink until values are unique": {
+      "template": "window",
+      "think": "Only the newly added value can introduce a duplicate into an already valid window. When is it safe to stop shrinking?"
+    },
+    "Sliding Window/Limit distinct values": {
+      "template": "window",
+      "think": "How many different keys may stay? Removing a single copy may leave the distinct count unchanged."
+    },
+    "Sliding Window/Spend a replacement budget": {
+      "template": "window",
+      "think": "Express the edit cost of the current range. For a uniform string, subtract the highest frequency from its length."
+    },
+    "Sliding Window/Shortest window meeting a threshold": {
+      "template": "shrink",
+      "think": "With positive values, extending cannot reduce the sum. What breaks if negatives are allowed?"
+    },
+    "Sliding Window/Count valid windows by right endpoint": {
+      "template": "countwin",
+      "think": "For a fixed right endpoint, do valid starts form a continuous range? Decide whether to count a prefix or suffix."
+    },
+    "Sliding Window/Count exactly K using two bounds": {
+      "template": "exact",
+      "think": "Can you count windows with at most k events? Subtract those with at most k minus one."
+    },
+    "Sliding Window/Cover a required set": {
+      "template": "shrink",
+      "think": "Which required counts are still short? Record a valid answer before releasing the leftmost element."
+    },
+    "Sliding Window/Track extremes with a deque": {
+      "template": "deque",
+      "think": "Can a smaller, older candidate ever win again? Expire indices that leave the window."
+    },
+    "Sliding Window/Keep the middle and remove both ends": {
+      "template": "window",
+      "think": "Convert the removed ends into one retained middle. What budget or sum must that middle satisfy?"
+    },
+    "Sliding Window/Sort and bound the spread": {
+      "template": "window",
+      "think": "Does sorting preserve the objective? Track the cost of moving all retained values to the rightmost value."
+    },
+    "Sliding Window/Track increasing and decreasing runs": {
+      "template": "run",
+      "think": "When order fails, can a new run begin at the current value? Count singletons too."
+    },
+    "Sliding Window/Track alternating runs": {
+      "template": "run",
+      "think": "Compare the last two directions. Equality interrupts a strictly alternating run."
+    },
+    "Sliding Window/Slide a pattern over a sequence": {
+      "template": "kmp",
+      "think": "Can the input be converted into adjacent comparison signs before matching the pattern?"
+    },
+    "Sliding Window/Combine windows and gaps": {
+      "template": "prefix",
+      "think": "For each second window, store the best first window that ends before it starts."
+    },
+    "Sliding Window/Maintain ranks inside a window": {
+      "template": "ordered",
+      "think": "What rank must be reported? Keep duplicate counts when removing the outgoing value."
+    },
+    "Intervals/Check endpoints and intersections": {
+      "template": "interval",
+      "think": "Check whether touching endpoints count. Take the later start and earlier end."
+    },
+    "Intervals/Merge sorted intervals": {
+      "template": "mergeI",
+      "think": "Does the next start lie inside the active interval? A contained end must never shorten it."
+    },
+    "Intervals/Remove contained ranges": {
+      "template": "sort",
+      "think": "Sort equal starts by decreasing end. Which intervals extend beyond the farthest end seen?"
+    },
+    "Intervals/Count simultaneous events": {
+      "template": "sweep",
+      "think": "At equal times, should a release happen before an arrival? Decide this from the endpoint convention."
+    },
+    "Intervals/Track free gaps and active queries": {
+      "template": "mergeI",
+      "think": "Track the farthest covered point. A strictly later start exposes a gap."
+    },
+    "Linked List In-Place/Reverse a segment": {
+      "template": "reverse",
+      "think": "Preserve the nodes on both sides of the segment. Is a short final block reversed or left alone?"
+    },
+    "Linked List In-Place/Bypass nodes with a predecessor": {
+      "template": "unlink",
+      "think": "After deleting a node, should the predecessor move? Test several consecutive removals at the head."
+    },
+    "Linked List In-Place/Split, rotate and interleave": {
+      "template": "gap",
+      "think": "Locate the cut first. Save both next links before weaving and explicitly end the resulting chain."
+    },
+    "Linked List In-Place/Partition into separate chains": {
+      "template": "chains",
+      "think": "Keep a head and tail for each class. Append in encounter order to preserve stability."
+    },
+    "Linked List In-Place/Find the insertion point": {
+      "template": "unlink",
+      "think": "Find the predecessor of the insertion point. What if the new node becomes the head?"
+    },
+    "Linked List In-Place/Rewrite node values with a running sum": {
+      "template": "run",
+      "think": "Which delimiter completes a segment? Flush the sum only when that boundary is reached."
+    },
+    "Two Heaps/Extract, update and reinsert": {
+      "template": "heap",
+      "think": "Which element changes after one operation? Reinsert its updated value before the next choice."
+    },
+    "Two Heaps/Merge the cheapest items first": {
+      "template": "heap",
+      "think": "Why should the smallest weights participate in the most merges? Include every intermediate cost."
+    },
+    "Two Heaps/Balance two halves for the median": {
+      "template": "median",
+      "think": "Which heap owns the extra element? Cast before adding the two middle values."
+    },
+    "Two Heaps/Allocate resources by finish time": {
+      "template": "rooms",
+      "think": "Sort by arrival. How many machines have finished by the time the next task starts?"
+    },
+    "Two Heaps/Choose the next available job": {
+      "template": "jobs",
+      "think": "Which jobs are eligible now? Jump to the next arrival if the ready heap is empty."
+    },
+    "Two Heaps/Schedule high frequencies apart": {
+      "template": "jobs",
+      "think": "Keep a used item out of the ready heap until its cooldown expires. Can idling be avoided?"
+    },
+    "Two Heaps/Keep the best K candidates": {
+      "template": "top",
+      "think": "Keep the weakest retained candidate at the root so a better one can replace it."
+    },
+    "Two Heaps/Expand the cheapest grid frontier": {
+      "template": "dijkstra",
+      "think": "What is the cost of crossing the next boundary? It may be a maximum height rather than a sum."
+    },
+    "K-way Merge/Merge sorted streams": {
+      "template": "kmerge",
+      "think": "Why is one pending item per source enough? Store the source and next position with each value."
+    },
+    "K-way Merge/Generate sums in priority order": {
+      "template": "kmerge",
+      "think": "Think of each fixed first value as a sorted row of possible sums. Advance only the row just popped."
+    },
+    "Top K Elements/Keep the largest K values": {
+      "template": "top",
+      "think": "Which k values must survive? The smallest survivor is the kth largest."
+    },
+    "Top K Elements/Rank by frequency": {
+      "template": "top",
+      "think": "Count before ranking. Define how ties in frequency are broken."
+    },
+    "Top K Elements/Rank by a computed score": {
+      "template": "top",
+      "think": "Compute a score once per item. Can squared distance replace a square root?"
+    },
+    "Top K Elements/Update the extreme after each operation": {
+      "template": "heap",
+      "think": "Does changing the current extreme change which item should be chosen next?"
+    },
+    "Top K Elements/Sort by a threshold and keep K": {
+      "template": "top",
+      "think": "Sort by one limiting factor, then keep the best k contributions among eligible candidates."
+    },
+    "Top K Elements/Expand candidate pairs and ranges": {
+      "template": "kmerge",
+      "think": "What neighboring candidate becomes available after removing the minimum? Avoid duplicate combinations."
+    },
+    "Modified Binary Search/Find a position or insertion point": {
+      "template": "lower",
+      "think": "What is the first index where the condition becomes true? Allow an answer past the last item."
+    },
+    "Modified Binary Search/Find both ends of a range": {
+      "template": "lower",
+      "think": "Find the first value at least target and the first strictly greater. What if both indices are equal?"
+    },
+    "Modified Binary Search/Search a rotated array": {
+      "template": "rotated",
+      "think": "Which half is ordered? Equal endpoints can hide the pivot and force a smaller step."
+    },
+    "Modified Binary Search/Choose a half by its slope or parity": {
+      "template": "lower",
+      "think": "Does the local slope or a broken pair tell you which side still contains an answer?"
+    },
+    "Modified Binary Search/Count missing or qualifying values": {
+      "template": "lower",
+      "think": "Express how many values are missing before an index. Find where this count reaches k."
+    },
+    "Modified Binary Search/Bound an integer root": {
+      "template": "maxbs",
+      "think": "Can you compare by division to avoid overflow when squaring the midpoint?"
+    },
+    "Modified Binary Search/Minimize a processing rate": {
+      "template": "minbs",
+      "think": "For a trial rate, sum rounded-up processing times. Is a higher rate always feasible once this one is?"
+    },
+    "Modified Binary Search/Partition under a capacity limit": {
+      "template": "minbs",
+      "think": "Can a single left-to-right pass count the required batches? The largest item gives a lower bound."
+    },
+    "Modified Binary Search/Find the earliest feasible time": {
+      "template": "minbs",
+      "think": "By time t, how many jobs could all workers finish together? Stop counting after reaching the target."
+    },
+    "Modified Binary Search/Maximize spacing or piece size": {
+      "template": "maxbs",
+      "think": "For a trial gap, place the next item as early as possible. How many still fit?"
+    },
+    "Modified Binary Search/Check a path under a threshold": {
+      "template": "minbs",
+      "think": "Restrict traversal to edges within a trial limit. Can increasing that limit ever remove a path?"
+    },
+    "Modified Binary Search/Test feasibility under a budget": {
+      "template": "minbs",
+      "think": "Separate checking a candidate from choosing it. Reverse the search direction if larger values make it harder."
+    },
+    "Modified Binary Search/Search for a feasible string length": {
+      "template": "maxbs",
+      "think": "Does a valid length imply all shorter lengths are valid? Prove this before searching."
+    },
+    "Modified Binary Search/Search sorted partial results": {
+      "template": "lower",
+      "think": "Which sorted partial result can pair with the current value? Check both neighbors of the insertion point."
+    },
+    "Modified Binary Search/Reverse a numeric construction": {
+      "template": "reverseNum",
+      "think": "What was the last operation? Recover a smaller predecessor without generating every forward state."
+    },
+    "Subsets/Include or skip each element": {
+      "template": "choose",
+      "think": "For each position, what changes if you skip it? Sort first when repeated values create duplicate subsets."
+    },
+    "Subsets/Choose the next character or position": {
+      "template": "backtrack",
+      "think": "Which choices remain legal at this depth? Undo exactly the state added by each choice."
+    },
+    "Greedy Techniques/Match sorted demands to resources": {
+      "template": "match",
+      "think": "Would assigning a larger resource now leave a smaller one unusable later?"
+    },
+    "Greedy Techniques/Take the cheapest items first": {
+      "template": "sort",
+      "think": "If each item counts equally, can replacing a chosen item with a cheaper one hurt?"
+    },
+    "Greedy Techniques/Take the highest reward first": {
+      "template": "sort",
+      "think": "Can you rank by contribution alone, or does a quota change eligibility after each choice?"
+    },
+    "Greedy Techniques/Track the farthest reachable index": {
+      "template": "reach",
+      "think": "Separate the end of the current jump from the farthest point reachable with one more jump."
+    },
+    "Greedy Techniques/Pick intervals by earliest finish": {
+      "template": "finish",
+      "think": "Which available end leaves the most room for later intervals?"
+    },
+    "Greedy Techniques/Accumulate gains and reset deficits": {
+      "template": "scan",
+      "think": "If a running balance becomes negative, can any start in that failed stretch do better?"
+    },
+    "Greedy Techniques/Place items without conflicting neighbors": {
+      "template": "scan",
+      "think": "Check both neighbors before committing. Does an earlier legal placement ever block more choices?"
+    },
+    "Greedy Techniques/Repair an increasing sequence": {
+      "template": "scan",
+      "think": "What is the smallest legal value at this position? Keep as much room as possible for the suffix."
+    },
+    "Greedy Techniques/Fix a broken ordering locally": {
+      "template": "scan",
+      "think": "At the first inversion, try adjusting either neighbor. Check the value two positions back."
+    },
+    "Greedy Techniques/Track possible open parentheses": {
+      "template": "balance",
+      "think": "Can a wildcard open, close or disappear? Track all feasible balances as an interval."
+    },
+    "Greedy Techniques/Construct a string without forbidden runs": {
+      "template": "jobs",
+      "think": "Can the most frequent character be used without violating the run limit? Keep a fallback."
+    },
+    "Greedy Techniques/Balance character frequencies": {
+      "template": "freq",
+      "think": "Which counts are legal after deletion? Distinguish removing a character type from reducing its count."
+    },
+    "Greedy Techniques/Match required characters in order": {
+      "template": "subseq",
+      "think": "Which next target character can the current position satisfy? Save optional edits for later."
+    },
+    "Greedy Techniques/Choose a lexicographically better digit": {
+      "template": "digits",
+      "think": "Which earliest digit can improve? Choose a swap partner that leaves the best possible suffix."
+    },
+    "Greedy Techniques/Build a number from its digits": {
+      "template": "digits",
+      "think": "Give the most significant position priority. What restrictions apply to a leading zero?"
+    },
+    "Greedy Techniques/Keep a monotone stack": {
+      "template": "mono",
+      "think": "When does a smaller incoming value justify discarding an earlier one? Respect the deletion budget."
+    },
+    "Greedy Techniques/Order strings by concatenation": {
+      "template": "sort",
+      "think": "Compare the two possible concatenations of each pair. Check the all-zero case."
+    },
+    "Greedy Techniques/Build a permutation under constraints": {
+      "template": "backtrack",
+      "think": "Which positions are forced? Test whether a partial permutation leaves enough legal choices."
+    },
+    "Greedy Techniques/Partition at the first violation": {
+      "template": "run",
+      "think": "Can the current segment absorb the next value? If failure is irreversible, start the next segment there."
+    },
+    "Greedy Techniques/Track alternating or monotone subsequences": {
+      "template": "tails",
+      "think": "What is the best ending value to keep for the next extension? Alternating sequences need a direction too."
+    },
+    "Greedy Techniques/Pair values by complementary counts": {
+      "template": "freq",
+      "think": "If you consume this item, how many partners must remain? Process keys in an order that avoids double use."
+    },
+    "Greedy Techniques/Cover the next missing sum": {
+      "template": "cover",
+      "think": "If every sum below x is reachable, which next value can extend that coverage without a hole?"
+    },
+    "Greedy Techniques/Work backward from the target": {
+      "template": "reverseNum",
+      "think": "Which inverse step removes the most work? Check parity before dividing."
+    },
+    "Greedy Techniques/Sort by the gain from switching choices": {
+      "template": "sort",
+      "think": "Start with a baseline assignment. Sort by the extra cost of switching one item."
+    },
+    "Greedy Techniques/Schedule before deadlines": {
+      "template": "heap",
+      "think": "Process deadlines in order. If the schedule overflows, which chosen job frees the most time?"
+    },
+    "Greedy Techniques/Order tasks by cost of delay": {
+      "template": "sort",
+      "think": "Compare the total penalty for two adjacent jobs in both orders before choosing a comparator."
+    },
+    "Greedy Techniques/Minimize swaps by tracking positions": {
+      "template": "index",
+      "think": "Map each item to its target position. Do you pay for arbitrary swaps or only adjacent moves?"
+    },
+    "Greedy Techniques/Exchange mismatched elements": {
+      "template": "freq",
+      "think": "Count mismatches first. Which exchanges fix both sides at once?"
+    },
+    "Greedy Techniques/Flip a prefix, suffix or fixed segment": {
+      "template": "diff",
+      "think": "Track whether prior flips are still active. When is flipping at this position forced?"
+    },
+    "Greedy Techniques/Count rises across adjacent positions": {
+      "template": "scan",
+      "think": "Only a positive rise needs new operations when earlier segments can continue."
+    },
+    "Greedy Techniques/Keep a running winner or simulate turns": {
+      "template": "queue",
+      "think": "Who stays for the next round? Stop when the same winner can no longer lose."
+    },
+    "Greedy Techniques/Track moving boundaries and collisions": {
+      "template": "stack",
+      "think": "Which moving objects can still interact? Resolve a collision before processing the next object."
+    },
+    "Greedy Techniques/Exploit parity and remainders": {
+      "template": "mod",
+      "think": "Which residues are unchanged by a legal operation? Group values by those residues."
+    },
+    "Greedy Techniques/Arrange values by positional weight": {
+      "template": "sort",
+      "think": "Which position has the largest contribution multiplier? Pair larger values with larger weights."
+    },
+    "Greedy Techniques/Sort to maximize a valid prefix or group": {
+      "template": "sort",
+      "think": "What changes when the next sorted value joins the group? Track the capacity of the prefix."
+    },
+    "Greedy Techniques/Spend a budget to reduce large differences": {
+      "template": "heap",
+      "think": "Can several equal differences be lowered together? Estimate the cost of reaching the next level."
+    },
+    "Greedy Techniques/Construct rows and positions with remaining capacity": {
+      "template": "scan",
+      "think": "How much capacity remains in the current row and column? Preserve both totals after assigning a value."
+    },
+    "Greedy Techniques/Compare the cost of alternative endpoints": {
+      "template": "ends",
+      "think": "Compare the cost of committing to either side. Include any cost still required after that choice."
+    },
+    "Greedy Techniques/Count choices under a resource limit": {
+      "template": "scan",
+      "think": "What resource limits the number of choices? Derive a bound before simulating."
+    },
+    "Greedy Techniques/Place elements by sorting": {
+      "template": "sort",
+      "think": "After placing the current extreme, which prefix or suffix is permanently settled?"
+    },
+    "Backtracking/Trace paths through a grid": {
+      "template": "grid",
+      "think": "What must be marked only for the current path, then restored for the next path?"
+    },
+    "Backtracking/Enumerate root and graph paths": {
+      "template": "backtrack",
+      "think": "Copy the current path only at a valid destination. Can a node occur on two different paths?"
+    },
+    "Backtracking/Choose a subset under constraints": {
+      "template": "choose",
+      "think": "Which partial totals can no longer reach the target? Prune only with a proven bound."
+    },
+    "Backtracking/Distribute items among buckets": {
+      "template": "backtrack",
+      "think": "If two buckets have equal loads, do both placements lead to equivalent states?"
+    },
+    "Backtracking/Split strings into valid pieces": {
+      "template": "cuts",
+      "think": "Where can the next piece end? Reject invalid pieces before exploring suffixes."
+    },
+    "Backtracking/Enforce a numeric sequence": {
+      "template": "cuts",
+      "think": "Can the last two values force the next token? Check leading zeros and overflow."
+    },
+    "Backtracking/Arrange digits without reuse": {
+      "template": "backtrack",
+      "think": "Track used positions separately from equal digit values."
+    },
+    "Backtracking/Place values under local rules": {
+      "template": "backtrack",
+      "think": "Choose the most constrained unfilled position first. Which values remain legal?"
+    },
+    "Backtracking/Build valid strings one symbol at a time": {
+      "template": "backtrack",
+      "think": "Can the last few symbols tell you whether an extension is forbidden?"
+    },
+    "Backtracking/Fill a board with constraints": {
+      "template": "backtrack",
+      "think": "Which row, column and region constraints must be restored on return?"
+    },
+    "Backtracking/Combine smaller states recursively": {
+      "template": "memo",
+      "think": "What smaller configuration results from combining one pair? Canonicalize equivalent configurations."
+    },
+    "Dynamic Programming/Build from the last few positions": {
+      "template": "dp",
+      "think": "Which earlier positions can reach i? Give the empty prefix its own base case."
+    },
+    "Dynamic Programming/Build the next row from the previous row": {
+      "template": "layers",
+      "think": "Which entries of the previous row must remain readable until this row is complete?"
+    },
+    "Dynamic Programming/Reuse a smaller integer state": {
+      "template": "dp",
+      "think": "Can you strip a bit, divide or subtract to reach an already computed state?"
+    },
+    "Dynamic Programming/Choose the best sum ending here": {
+      "template": "kadane",
+      "think": "Is extending the previous segment better than starting fresh? Include all-negative input."
+    },
+    "Dynamic Programming/Carry both product extremes": {
+      "template": "product",
+      "think": "A negative multiplier exchanges the roles of the minimum and maximum. Save both old values."
+    },
+    "Dynamic Programming/Allow one change in a running segment": {
+      "template": "states",
+      "think": "Keep separate answers for an unused edit and an already spent edit."
+    },
+    "Dynamic Programming/Take or skip incompatible rewards": {
+      "template": "rob",
+      "think": "How far back must you jump if you take the current reward? For a circle, exclude one endpoint per pass."
+    },
+    "Dynamic Programming/Spend a fixed capacity once per item": {
+      "template": "bag",
+      "think": "Can one item be spent twice in this loop order? Descending capacity prevents reuse."
+    },
+    "Dynamic Programming/Track multiple resource limits": {
+      "template": "bag",
+      "think": "Which independent budgets affect the next decision? Give each its own dimension."
+    },
+    "Dynamic Programming/Reuse coins and distinguish order": {
+      "template": "coins",
+      "think": "Does changing the order of the same coins create a new answer? That determines the outer loop."
+    },
+    "Dynamic Programming/Limit the count of each denomination": {
+      "template": "layers",
+      "think": "For each amount, sum only the allowed copy counts from the previous row."
+    },
+    "Dynamic Programming/Advance along a grid at minimum cost": {
+      "template": "gridDP",
+      "think": "Which neighbors can reach this cell? Guard the first row and column."
+    },
+    "Dynamic Programming/Count paths with constraints": {
+      "template": "gridDP",
+      "think": "Should a blocked cell contribute zero ways or infinite cost? Choose the identity for your objective."
+    },
+    "Dynamic Programming/Grow a square from neighboring cells": {
+      "template": "gridDP",
+      "think": "A square ends here only if all three supporting neighbors are large enough. Which is the bottleneck?"
+    },
+    "Dynamic Programming/Move to larger grid values": {
+      "template": "memo",
+      "think": "Strict increases prevent cycles. Can every path starting at the same cell share its answer?"
+    },
+    "Dynamic Programming/Coordinate multiple grid walkers": {
+      "template": "memo",
+      "think": "Can the walkers share a time coordinate? Avoid counting a shared reward twice."
+    },
+    "Dynamic Programming/Encode one row as a state": {
+      "template": "mask",
+      "think": "Which row layouts are legal, and which pairs of consecutive layouts are compatible?"
+    },
+    "Dynamic Programming/Extend an increasing subsequence": {
+      "template": "tails",
+      "think": "Can a smaller tail of equal length only help future extensions? Use strict or inclusive comparisons deliberately."
+    },
+    "Dynamic Programming/Count ordered triples and longer sequences": {
+      "template": "dp",
+      "think": "Fix the middle or last index. Count valid shorter sequences before extending them."
+    },
+    "Dynamic Programming/Extend an arithmetic or Fibonacci sequence": {
+      "template": "memo",
+      "think": "Which two prior values or indices determine the required next difference?"
+    },
+    "Dynamic Programming/Limit changes between successive choices": {
+      "template": "states",
+      "think": "Include remaining changes in the state. Equal adjacent choices should not spend one."
+    },
+    "Dynamic Programming/Keep adjacent values ordered after edits": {
+      "template": "states",
+      "think": "Does the previous position use its original or edited value? Check the boundary before extending."
+    },
+    "Dynamic Programming/Match two sequences by their prefixes": {
+      "template": "lcs",
+      "think": "If the last symbols differ, which prefix can shrink? An edit may shrink both."
+    },
+    "Dynamic Programming/Track a shared contiguous suffix": {
+      "template": "lcs",
+      "think": "A mismatch breaks a contiguous run. Reset that cell instead of inheriting a neighboring maximum."
+    },
+    "Dynamic Programming/Count ways to match a target": {
+      "template": "lcs",
+      "think": "Can the current source character be skipped, used or both? Add counts for disjoint choices."
+    },
+    "Dynamic Programming/Decode a prefix into valid tokens": {
+      "template": "split",
+      "think": "Test every legal token length ending here. Does a leading zero invalidate this token?"
+    },
+    "Dynamic Programming/Split text at dictionary boundaries": {
+      "template": "split",
+      "think": "Can a reachable prefix be extended by one dictionary word? Limit the scan by word length."
+    },
+    "Dynamic Programming/Find the best substring partition": {
+      "template": "split",
+      "think": "Fix the last piece and ask for the best cost of the preceding prefix."
+    },
+    "Dynamic Programming/Track the current typing or rotation position": {
+      "template": "memo",
+      "think": "The next move depends on where you stopped. Include that position in the cache key."
+    },
+    "Dynamic Programming/Count strings with allowed transitions": {
+      "template": "layers",
+      "think": "Group prefixes by the last feature that affects a legal next symbol."
+    },
+    "Dynamic Programming/Shrink both ends of a palindrome": {
+      "template": "pal",
+      "think": "If the ends match, can you reuse the inner result? Distinguish subsequences from substrings."
+    },
+    "Dynamic Programming/Count palindromic subsequences": {
+      "template": "pal",
+      "think": "When both smaller intervals count the same inner choices, how will you remove overlap?"
+    },
+    "Dynamic Programming/Cut a string into palindromes": {
+      "template": "split",
+      "think": "Precompute palindrome checks, then choose the last legal cut. Count cuts separately from pieces."
+    },
+    "Dynamic Programming/Track shares held and sales remaining": {
+      "template": "stock",
+      "think": "Does a sale consume a transaction? Decide when a cooldown permits buying again."
+    },
+    "Dynamic Programming/Switch between alternating states": {
+      "template": "states",
+      "think": "Which transition changes the sign or mode? Read both old states before overwriting either."
+    },
+    "Dynamic Programming/Minimize edits to reach a target state": {
+      "template": "states",
+      "think": "For each allowed ending, what is the cheapest way to stay or switch?"
+    },
+    "Dynamic Programming/Choose a color different from its neighbors": {
+      "template": "layers",
+      "think": "Keep the best previous cost for every color except the current one."
+    },
+    "Dynamic Programming/Choose a valid final block": {
+      "template": "split",
+      "think": "What condition makes the final block legal? Add its cost only to reachable prefixes."
+    },
+    "Dynamic Programming/Choose the next paid stretch": {
+      "template": "dp",
+      "think": "If you pay here, what is the first position left uncovered?"
+    },
+    "Dynamic Programming/Schedule profitable events without overlap": {
+      "template": "finishDP",
+      "think": "Sort by finish time. How many earlier jobs end before this one starts?"
+    },
+    "Dynamic Programming/Select disjoint subarrays": {
+      "template": "states",
+      "think": "Distinguish ending the current segment here from having already finished it."
+    },
+    "Dynamic Programming/Split at a final cut or removal": {
+      "template": "intervalDP",
+      "think": "Choose the last operation inside a range. Which outside neighbors are then guaranteed to remain?"
+    },
+    "Dynamic Programming/Merge or delete equal endpoints": {
+      "template": "intervalDP",
+      "think": "If equal endpoints are merged, what must first happen to the middle?"
+    },
+    "Dynamic Programming/Choose a parenthesization": {
+      "template": "intervalDP",
+      "think": "Try each operator as the final one. Which left and right results can be combined?"
+    },
+    "Dynamic Programming/Take values from either end": {
+      "template": "intervalDP",
+      "think": "After taking either end, can the number of moves already made be derived from the remaining length?"
+    },
+    "Dynamic Programming/Build trees from smaller subtrees": {
+      "template": "dp",
+      "think": "Fix a root. Independent left and right counts multiply before you sum over roots."
+    },
+    "Dynamic Programming/Track a parent decision in tree DP": {
+      "template": "treeDP",
+      "think": "Which choices are forbidden when the parent was selected?"
+    },
+    "Dynamic Programming/Select edges with local constraints": {
+      "template": "treeDP",
+      "think": "Start with all edges excluded. Which positive child gains fit the remaining degree limit?"
+    },
+    "Dynamic Programming/Bound paths by steps or fuel": {
+      "template": "layers",
+      "think": "Why would updating in place allow too many edges in a single round?"
+    },
+    "Dynamic Programming/Choose the best reachable jump": {
+      "template": "dp",
+      "think": "What previous indices can reach this landing? Can a deque maintain their maximum?"
+    },
+    "Dynamic Programming/Count walks after a fixed number of moves": {
+      "template": "layers",
+      "think": "One layer equals one move. Count only transitions that remain on the board."
+    },
+    "Dynamic Programming/Optimize the next move against an opponent": {
+      "template": "game",
+      "think": "After your move the opponent optimizes too. Can a score difference replace two separate scores?"
+    },
+    "Dynamic Programming/Aggregate probabilities over outcomes": {
+      "template": "memo",
+      "think": "Weight each child by its probability. Do terminal outcomes sum to one?"
+    },
+    "Dynamic Programming/Count outcomes that reach a sum": {
+      "template": "coins",
+      "think": "Fix the final choice. Count the ways to reach the remaining total using one fewer step."
+    },
+    "Dynamic Programming/Assign tasks using a mask of used items": {
+      "template": "mask",
+      "think": "If the mask tells you how many tasks are assigned, which worker is next?"
+    },
+    "Dynamic Programming/Cover requirements with overlapping subsets": {
+      "template": "mask",
+      "think": "Which new requirements does this choice cover? Skip transitions that leave the mask unchanged."
+    },
+    "Dynamic Programming/Track prime factors or a running GCD": {
+      "template": "memo",
+      "think": "Can equal running GCDs share a state even if the chosen values differ?"
+    },
+    "Dynamic Programming/Carry XOR or OR through choices": {
+      "template": "mask",
+      "think": "Keep the resulting bit value, then combine equal outcomes before processing the next item."
+    },
+    "Dynamic Programming/Count sequences by distinct choices": {
+      "template": "layers",
+      "think": "How many ways can you reuse an old choice versus introduce a new one?"
+    },
+    "Dynamic Programming/Count orderings with prefix sums": {
+      "template": "prefix",
+      "think": "Is a transition summing a consecutive range of the previous row? Subtract two prefix totals."
+    },
+    "Dynamic Programming/Count digits without repetition": {
+      "template": "digitDP",
+      "think": "Mark a digit as used only after the number starts. Leading zeros should not consume it."
+    },
+    "Dynamic Programming/Count valid digits up to a bound": {
+      "template": "digitDP",
+      "think": "Which prefixes are still tied to the upper bound? Cache states whose remaining digits are unrestricted."
+    },
+    "Dynamic Programming/Minimize the worst-case search cost": {
+      "template": "intervalDP",
+      "think": "For each trial, take the worse outcome first. Then minimize over possible trials."
+    },
+    "Cyclic Sort/Place values at their home index": {
+      "template": "cyclic",
+      "think": "Can this value safely move home? Stop when the destination already holds its duplicate."
+    },
+    "Cyclic Sort/Find missing positives": {
+      "template": "cyclic",
+      "think": "Which positive values fit in the array as indices? Ignore all others during placement."
+    },
+    "Cyclic Sort/Count swaps along permutation cycles": {
+      "template": "cycle",
+      "think": "Count nodes in each permutation cycle. How many swaps break a cycle of length k?"
+    },
+    "Topological Sort/Check prerequisites and produce an order": {
+      "template": "topo",
+      "think": "Which tasks have no unmet dependencies? Count how many nodes actually leave the queue."
+    },
+    "Topological Sort/Infer and combine ordering constraints": {
+      "template": "topo",
+      "think": "Use only the first difference between adjacent words. Check the invalid longer-prefix case."
+    },
+    "Topological Sort/Propagate results in dependency order": {
+      "template": "topo",
+      "think": "A node is ready when all predecessors have contributed. What value should each edge propagate?"
+    },
+    "Topological Sort/Peel leaves to expose the core": {
+      "template": "topo",
+      "think": "Remove the current leaves as one round. Which vertices remain after repeated peeling?"
+    },
+    "Sort and Search/Sort and compare neighbors": {
+      "template": "sort",
+      "think": "Is the optimal difference guaranteed to occur between adjacent sorted values?"
+    },
+    "Sort and Search/Rank values and recover original positions": {
+      "template": "sort",
+      "think": "Keep each original index alongside its key. Should equal keys receive equal ranks?"
+    },
+    "Sort and Search/Sort by a custom key": {
+      "template": "sort",
+      "think": "What is the primary order, and how are ties resolved? Avoid subtracting large integers."
+    },
+    "Sort and Search/Sort separate positions or dimensions": {
+      "template": "index",
+      "think": "Which positions can exchange values? Sort each independent class separately."
+    },
+    "Sort and Search/Pair values after sorting": {
+      "template": "pair",
+      "think": "How does sorted order constrain which partner can improve the current result?"
+    },
+    "Sort and Search/Shrink the range by changing extremes": {
+      "template": "ends",
+      "think": "If you remove k extremes, how many ways can you split the removals between left and right?"
+    },
+    "Sort and Search/Use the median to minimize moves": {
+      "template": "sort",
+      "think": "How does moving the target by one change the total absolute distance on either side?"
+    },
+    "Sort and Search/Count above a sorted threshold": {
+      "template": "lower",
+      "think": "How many values are at least the trial threshold? Use the insertion position to count them."
+    },
+    "Sort and Search/Search for a feasible distance or cap": {
+      "template": "maxbs",
+      "think": "What happens to feasibility as the candidate increases? Choose first feasible or last feasible accordingly."
+    },
+    "Sort and Search/Answer cost queries with prefix sums": {
+      "template": "prefix",
+      "think": "Split at the query value. Compute the cost of lifting smaller values and lowering larger ones separately."
+    },
+    "Sort and Search/Sweep eligible items by query": {
+      "template": "sweep",
+      "think": "Sort queries and data by the same threshold. Retain original query indices."
+    },
+    "Sort and Search/Order events and test overlap": {
+      "template": "interval",
+      "think": "Can the events touch? Compare the next start with the current finish under that convention."
+    },
+    "Sort and Search/Search a short time or index window": {
+      "template": "window",
+      "think": "Which entries are too old to match the current observation? Remove them before querying."
+    },
+    "Sort and Search/Match strings and remove prefixes": {
+      "template": "sort",
+      "think": "Will lexicographic neighbors expose a shared prefix? Require a full delimiter for folder paths."
+    },
+    "Sort and Search/Sort two dimensions and test dominance": {
+      "template": "tails",
+      "think": "Break ties on the first coordinate so equal values cannot create an invalid increasing chain."
+    },
+    "Sort and Search/Recover a transformation from sorted data": {
+      "template": "freq",
+      "think": "Guess the transformation from the smallest remaining value. Can every required partner be consumed?"
+    },
+    "Sort and Search/Count each value’s contribution": {
+      "template": "sort",
+      "think": "How often is this sorted element the largest or smallest selected value?"
+    },
+    "Sort and Search/Count inversions while merging sorted halves": {
+      "template": "mergeCount",
+      "think": "When a right value beats the current left value, how many remaining left values also lose?"
+    },
+    "Matrices/Convert between flat and grid indices": {
+      "template": "index",
+      "think": "Which dimension is the stride? Check a rectangular grid to catch swapped dimensions."
+    },
+    "Matrices/Transform rows and columns in place": {
+      "template": "swap",
+      "think": "Can you exchange symmetric positions exactly once? Mark rows and columns before zeroing them."
+    },
+    "Matrices/Visit diagonals in order": {
+      "template": "index",
+      "think": "Which coordinate sum or difference stays constant along this diagonal?"
+    },
+    "Matrices/Traverse by shrinking boundaries": {
+      "template": "spiral",
+      "think": "Check remaining row and column bounds after each side to avoid duplicating a thin center."
+    },
+    "Matrices/Accumulate row and column summaries": {
+      "template": "grid",
+      "think": "Which summary can be computed for each row or column in one pass?"
+    },
+    "Matrices/Check neighboring cells": {
+      "template": "grid",
+      "think": "Should neighbors see the old grid or updated values? Use a separate result when necessary."
+    },
+    "Matrices/Measure rectangular regions": {
+      "template": "rect",
+      "think": "Can a rectangle be measured by four prefix corners? Check the overlap sign."
+    },
+    "Matrices/Follow a direction until blocked": {
+      "template": "grid",
+      "think": "Does direction belong to the state? A repeated cell may have a different outgoing move."
+    },
+    "Matrices/Use sorted rows to rule out cells": {
+      "template": "corner",
+      "think": "Which corner lets one comparison eliminate a full row or column?"
+    },
+    "Matrices/Label connected shapes and borders": {
+      "template": "flood",
+      "think": "What property belongs to the entire component? Finish visiting it even if that property fails early."
+    },
+    "Matrices/Compute distances and reachable paths": {
+      "template": "bfs",
+      "think": "Does each move cost the same? If edge costs differ, change the frontier order."
+    },
+    "Matrices/Normalize binary rows or overlays": {
+      "template": "mask",
+      "think": "Can you normalize the first bit so equivalent rows have the same representation?"
+    },
+    "Stacks/Balance delimiters and repair mismatches": {
+      "template": "stack",
+      "think": "Which opening symbol is waiting for the next close? Reject unmatched closers immediately."
+    },
+    "Stacks/Cancel adjacent symbols": {
+      "template": "stack",
+      "think": "After removing an adjacent pair, could the new top cancel the next symbol?"
+    },
+    "Stacks/Undo the latest action": {
+      "template": "stack",
+      "think": "Which action must be undone first? Check what happens when no prior action remains."
+    },
+    "Stacks/Simulate a stack interface": {
+      "template": "stack",
+      "think": "What must be visible at the top after each operation? Simulate one push and two pops."
+    },
+    "Stacks/Resolve nested frames": {
+      "template": "stack",
+      "think": "Save the outer context when a nested block opens. What restores it on closing?"
+    },
+    "Stacks/Evaluate arithmetic by precedence": {
+      "template": "stack",
+      "think": "When can an operator be applied? Distinguish unary signs from binary operations."
+    },
+    "Stacks/Resolve the next greater or smaller value": {
+      "template": "mono",
+      "think": "Which pending indices does the new value resolve? Store indices if the answer needs distance."
+    },
+    "Stacks/Count contributions between stack boundaries": {
+      "template": "span",
+      "think": "Which side owns equal extrema? Make exactly one boundary strict."
+    },
+    "Stacks/Keep an optimal ordered subsequence": {
+      "template": "mono",
+      "think": "Can a popped character appear again? Track remaining copies before discarding it."
+    },
+    "Stacks/Reverse decreasing runs": {
+      "template": "stack",
+      "think": "Which run ends at the next increase? Flush the final run too."
+    },
+    "Stacks/Merge or eliminate moving groups": {
+      "template": "stack",
+      "think": "Can one collision expose another? Repeat until the remaining neighbors are stable."
+    },
+    "Graphs/Count incoming and outgoing connections": {
+      "template": "degree",
+      "think": "Which direction matters? Compute incoming and outgoing counts separately."
+    },
+    "Graphs/Visit each reachable node": {
+      "template": "dfs",
+      "think": "When should a node become visited? Mark before following cycles or copying edges."
+    },
+    "Graphs/Validate tree edges and directions": {
+      "template": "dfs",
+      "think": "Skip only the incoming edge in an undirected tree. Check connectivity as well as cycles."
+    },
+    "Graphs/Flood fill and connect regions": {
+      "template": "flood",
+      "think": "What is the unit of contribution per visited cell? Avoid counting a region twice."
+    },
+    "Graphs/Find the shortest path through a grid": {
+      "template": "bfs",
+      "think": "Can the first visit guarantee the fewest steps? Mark cells when enqueuing."
+    },
+    "Graphs/Move between discrete states": {
+      "template": "bfs",
+      "think": "What is one legal move, and how can the resulting state be encoded uniquely?"
+    },
+    "Graphs/Carry extra state in a shortest path": {
+      "template": "stateBfs",
+      "think": "Can arriving at the same cell with more resources change future options?"
+    },
+    "Graphs/Relax weighted edges": {
+      "template": "dijkstra",
+      "think": "What makes a candidate path better? Discard obsolete queue entries before relaxing edges."
+    },
+    "Graphs/Follow chains and detect cycles": {
+      "template": "cycle",
+      "think": "Is there one successor or several? Use active-path marks for branching directed graphs."
+    },
+    "Tree DFS/Choose a traversal order": {
+      "template": "tree",
+      "think": "When must the node be processed relative to its children?"
+    },
+    "Tree DFS/Transform matching subtrees": {
+      "template": "tree",
+      "think": "Pair corresponding nodes and define the result when either side is null."
+    },
+    "Tree DFS/Return subtree height and longest path": {
+      "template": "tree",
+      "think": "Return one downward arm. Can the best complete path join two arms here?"
+    },
+    "Tree DFS/Carry a root-to-leaf sum": {
+      "template": "path",
+      "think": "Subtract the current value. Is the destination required to be a leaf?"
+    },
+    "Tree DFS/Track ancestor state": {
+      "template": "path",
+      "think": "Which fact from the ancestors changes the decision at this node? Pass it down by value."
+    },
+    "Tree DFS/Combine subtree summaries": {
+      "template": "tree",
+      "think": "What minimal summary must each child return? An average needs both count and sum."
+    },
+    "Tree DFS/Check uniformity below a node": {
+      "template": "tree",
+      "think": "Can a parent accept its children only when both are valid and match its label?"
+    },
+    "Tree DFS/Use sorted BST traversal": {
+      "template": "inorder",
+      "think": "When is the kth node visited? Keep traversal order distinct from tree depth."
+    },
+    "Tree DFS/Prune a BST by key": {
+      "template": "bst",
+      "think": "Which entire subtree is impossible given the current key?"
+    },
+    "Tree DFS/Construct a balanced BST": {
+      "template": "divide",
+      "think": "Choose a midpoint as root. Which index range remains for each child?"
+    },
+    "Tree DFS/Rebuild a tree from a representation": {
+      "template": "divide",
+      "think": "Which traversal reveals the root? Use its inorder position to separate the children."
+    },
+    "Tree DFS/Relink nodes into a chain": {
+      "template": "tree",
+      "think": "Save both original child references before redirecting links."
+    },
+    "Tree DFS/Find ancestors and path distances": {
+      "template": "lca",
+      "think": "When do targets appear on different sides? Decide what to return if just one was found."
+    },
+    "Tree DFS/Delete subtrees after visiting children": {
+      "template": "tree",
+      "think": "Process children first. Can deleting a child turn its parent into a removable leaf?"
+    },
+    "Tree DFS/Extend paths with matching edge rules": {
+      "template": "tree",
+      "think": "Which child arms can extend through this node? Keep the best compatible pair."
+    },
+    "Tree DFS/Count nodes and subtree sizes": {
+      "template": "tree",
+      "think": "Include the current node exactly once. What is the size outside this subtree?"
+    },
+    "Tree DFS/Find a balanced cut": {
+      "template": "tree",
+      "think": "If this edge is cut, can the other component be computed from the whole-tree total?"
+    },
+    "Tree DFS/Validate a BST from child ranges": {
+      "template": "tree",
+      "think": "Return validity and minimum and maximum keys. Local child comparisons alone are insufficient."
+    },
+    "Tree DFS/Aggregate depth-weighted totals": {
+      "template": "path",
+      "think": "Should the root start at depth zero or one? Inverse weights also need maximum depth."
+    },
+    "Tree DFS/Reroot and reuse child results": {
+      "template": "reroot",
+      "think": "When the root moves across an edge, which nodes get closer and which get farther?"
+    },
+    "Tree DFS/Optimize choices on each subtree": {
+      "template": "treeDP",
+      "think": "What choices are available when the parent imposes a constraint?"
+    },
+    "Tree BFS/Visit one level at a time": {
+      "template": "bfs",
+      "think": "Freeze the queue size before adding children. Which statistic resets each level?"
+    },
+    "Tree BFS/Change direction and connect neighbors": {
+      "template": "bfs",
+      "think": "Can output order change while enqueue order stays fixed? Reset sibling links at the right edge."
+    },
+    "Tree BFS/Check relationships within a level": {
+      "template": "bfs",
+      "think": "Do matching nodes have different parents? Keep the relationship along with the value."
+    },
+    "Tree BFS/Track horizontal coordinates": {
+      "template": "bfs",
+      "think": "Carry row and column alongside the node. What breaks ties at the same coordinate?"
+    },
+    "Tree BFS/Walk outward from a source node": {
+      "template": "bfs",
+      "think": "Add reverse parent edges when motion can go upward. How will you prevent returning immediately?"
+    },
+    "Tree BFS/Expand a shortest-path frontier": {
+      "template": "bfs",
+      "think": "Does each new layer represent one move, one changed character or one elapsed minute?"
+    },
+    "Trie/Walk or count matching prefixes": {
+      "template": "trie",
+      "think": "When a branch disappears, can any longer prefix still match?"
+    },
+    "Trie/Insert and look up words": {
+      "template": "trie",
+      "think": "How will you distinguish a complete word from the beginning of another word?"
+    },
+    "Trie/Keep only valid prefixes or suggestions": {
+      "template": "trie",
+      "think": "Where should you store suggestions so that each new letter narrows the candidate set?"
+    },
+    "Trie/Match words along a path": {
+      "template": "trie",
+      "think": "Follow the current trie node as you move. When can you abandon a search path?"
+    },
+    "Trie/Traverse numeric prefixes in order": {
+      "template": "trie",
+      "think": "Can you count an entire numeric prefix subtree before descending into it?"
+    },
+    "Trie/Reverse words to index suffixes": {
+      "template": "trie",
+      "think": "What becomes a prefix after reversal? Preserve original word indices."
+    },
+    "Trie/Choose binary branches by XOR": {
+      "template": "bits",
+      "think": "Which branch would set the highest possible XOR bit? What if that branch is absent?"
+    },
+    "Hash Maps/Test membership in a set": {
+      "template": "set",
+      "think": "Does the answer depend on whether a key has appeared, or how many times it appeared?"
+    },
+    "Hash Maps/Intersect sets and multisets": {
+      "template": "freq",
+      "think": "Can a matching item be used twice? Decrement its count when duplicates matter."
+    },
+    "Hash Maps/Count each value then filter": {
+      "template": "freq",
+      "think": "Which operation requires the final counts? Delay filtering until every value is recorded."
+    },
+    "Hash Maps/Count the frequencies themselves": {
+      "template": "freq",
+      "think": "Build a second histogram indexed by frequency. What does a repeated bucket mean?"
+    },
+    "Hash Maps/Check required multiplicities": {
+      "template": "freq",
+      "think": "How many copies form one legal unit? Test the remaining copies."
+    },
+    "Hash Maps/Build a target from limited letters": {
+      "template": "freq",
+      "think": "Which required letter runs out first? Divide available counts by demand."
+    },
+    "Hash Maps/Compare character inventories": {
+      "template": "freq",
+      "think": "Add for one string and subtract for the other. What does each residual count represent?"
+    },
+    "Hash Maps/Validate allowed alphabets and categories": {
+      "template": "set",
+      "think": "Can you precompute the legal alphabet once? Decide how case and duplicates are treated."
+    },
+    "Hash Maps/Enforce a two-way mapping": {
+      "template": "bijection",
+      "think": "Can different source symbols map to the same target? Check both directions."
+    },
+    "Hash Maps/Map symbols to positions or values": {
+      "template": "map",
+      "think": "What lookup avoids rescanning the original order? Keep the first or latest index deliberately."
+    },
+    "Hash Maps/Normalize text before counting": {
+      "template": "freq",
+      "think": "Which case, delimiter or suffix differences should be ignored before counting?"
+    },
+    "Hash Maps/Group equivalent signatures": {
+      "template": "map",
+      "think": "Which canonical key is identical exactly when two objects are equivalent?"
+    },
+    "Hash Maps/Look up a complementary value": {
+      "template": "complement",
+      "think": "Rearrange the equation to find the missing partner. Query before inserting the current item."
+    },
+    "Hash Maps/Follow a chain of related values": {
+      "template": "set",
+      "think": "Can you identify the start of each chain so its interior is never rescanned?"
+    },
+    "Hash Maps/Find gaps in a value set": {
+      "template": "set",
+      "think": "Where can the first missing value occur? Stop at the first absent candidate."
+    },
+    "Hash Maps/Count pairs by remainder": {
+      "template": "mod",
+      "think": "Which remainder complements the current one? Zero and half the modulus can match themselves."
+    },
+    "Hash Maps/Group by factors and divisibility": {
+      "template": "factors",
+      "think": "For a given value, which divisors could be valid partners?"
+    },
+    "Hash Maps/Reduce tuple equations to pair lookups": {
+      "template": "complement",
+      "think": "Split four terms into two pairs. How many earlier pair sums complement the current pair?"
+    },
+    "Hash Maps/Group by a transformed key": {
+      "template": "map",
+      "think": "Can you rearrange the condition so both sides produce the same key?"
+    },
+    "Hash Maps/Match equal or complementary prefix sums": {
+      "template": "prefixMap",
+      "think": "What earlier prefix would leave exactly the requested sum?"
+    },
+    "Hash Maps/Index prefix remainders or parity masks": {
+      "template": "mod",
+      "think": "Do two equal prefix remainders imply a divisible range? Seed the empty prefix."
+    },
+    "Hash Maps/Maintain distinct subarray states": {
+      "template": "compress",
+      "think": "Which distinct results can end here? Merge identical results from different starts."
+    },
+    "Hash Maps/Track first and last occurrences": {
+      "template": "map",
+      "think": "Which occurrence maximizes the gap? Do not overwrite the earliest one by accident."
+    },
+    "Hash Maps/Index repeated positions for queries": {
+      "template": "lower",
+      "think": "Store each value’s indices in sorted order. Check the predecessor and successor of a query."
+    },
+    "Hash Maps/Detect a repeated state": {
+      "template": "set",
+      "think": "Does the state key include everything that affects the next step?"
+    },
+    "Hash Maps/Compare rows and columns": {
+      "template": "map",
+      "think": "Can a row and column share the same immutable signature? Arrays need content-based equality."
+    },
+    "Hash Maps/Count sparse cells and coordinates": {
+      "template": "map",
+      "think": "Can each occupied cell affect only a few candidate regions? Visit those regions directly."
+    },
+    "Hash Maps/Count geometric configurations": {
+      "template": "freq",
+      "think": "Fix an anchor. Which distance or direction makes two other points interchangeable?"
+    },
+    "Hash Maps/Aggregate by person or category": {
+      "template": "map",
+      "think": "What summary belongs to a single owner? Apply tie rules after aggregating all records."
+    },
+    "Hash Maps/Index shared items across lists": {
+      "template": "set",
+      "think": "Should duplicates within one list count once? Deduplicate at the correct level."
+    },
+    "Hash Maps/Index prefixes or substrings": {
+      "template": "trie",
+      "think": "Which partial strings will be queried repeatedly? Index those once."
+    },
+    "Hash Maps/Compare repeated blocks": {
+      "template": "freq",
+      "think": "Is the unit of comparison a single letter or a block? Validate block lengths first."
+    },
+    "Hash Maps/Turn counts into groups or rounds": {
+      "template": "freq",
+      "think": "For one value, how many legal groups can its copies fill? Check impossible remainders."
+    },
+    "Hash Maps/Update a keyed collection over time": {
+      "template": "map",
+      "think": "What previous entry must be undone when a key is reassigned?"
+    },
+    "Hash Maps/Index nodes and their relationships": {
+      "template": "map",
+      "think": "Are node labels unique? Index by object identity if two nodes can have equal labels."
+    },
+    "Hash Maps/Count distinct word combinations": {
+      "template": "set",
+      "think": "Which swaps create existing words? Exclude those before multiplying group sizes."
+    },
+    "Knowing What to Track/Compare letter inventories": {
+      "template": "freq",
+      "think": "Can the same count array represent an anagram key and a sliding window deficit?"
+    },
+    "Knowing What to Track/Track odd counts for palindromes": {
+      "template": "freq",
+      "think": "How many odd counts can remain after pairing matching characters?"
+    },
+    "Knowing What to Track/Remember mismatched positions": {
+      "template": "scan",
+      "think": "Record only positions that disagree. Can one operation fix all of them?"
+    },
+    "Knowing What to Track/Find rare or dominant values": {
+      "template": "vote",
+      "think": "How many candidates can exceed the threshold? Verify survivors with a second pass."
+    },
+    "Knowing What to Track/Order by frequency or votes": {
+      "template": "sort",
+      "think": "What breaks equal counts? Define an explicit final ordering."
+    },
+    "Knowing What to Track/Track equal runs": {
+      "template": "run",
+      "think": "Exactly when does the run end? Include a final run that reaches the end of input."
+    },
+    "Knowing What to Track/Track changes in direction": {
+      "template": "run",
+      "think": "Do equal neighbors interrupt a slope or form a plateau? Specify that rule first."
+    },
+    "Knowing What to Track/Compare neighbors and count changes": {
+      "template": "scan",
+      "think": "Which adjacent pairs change when one position is edited?"
+    },
+    "Knowing What to Track/Locate the nearest occurrence": {
+      "template": "map",
+      "think": "What information from a left pass needs a matching right pass?"
+    },
+    "Knowing What to Track/Split totals around a pivot": {
+      "template": "prefix",
+      "think": "Is the pivot excluded from both sides? Check the first and last positions."
+    },
+    "Knowing What to Track/Balance counts across a cut": {
+      "template": "prefix",
+      "think": "Transfer one element at a time from right to left. Which score changes?"
+    },
+    "Knowing What to Track/Track a running minimum or maximum": {
+      "template": "scan",
+      "think": "Update the answer before inserting the current value when indices must differ."
+    },
+    "Knowing What to Track/Keep the top few values": {
+      "template": "top",
+      "think": "How many extremes can affect the answer? Negative values may require retaining minima too."
+    },
+    "Knowing What to Track/Build ordered pairs and triplets": {
+      "template": "prefix",
+      "think": "Can the best left and right choices be computed independently around a fixed middle index?"
+    },
+    "Knowing What to Track/Rank candidates with tie breakers": {
+      "template": "sort",
+      "think": "Which score has priority? Write down the tie rule before comparing candidates."
+    },
+    "Knowing What to Track/Accumulate event starts and ends": {
+      "template": "diff",
+      "think": "What starts contributing here, and where does its contribution stop?"
+    },
+    "Knowing What to Track/Answer repeated range queries": {
+      "template": "prefix",
+      "think": "What information can be subtracted between two exclusive prefix boundaries?"
+    },
+    "Knowing What to Track/Track a running position": {
+      "template": "scan",
+      "think": "What coordinates or direction must survive between moves?"
+    },
+    "Knowing What to Track/Follow jumps and repeated states": {
+      "template": "set",
+      "think": "Can two visits to the same index have different future moves?"
+    },
+    "Knowing What to Track/Classify words by simple rules": {
+      "template": "scan",
+      "think": "Which simple tests must all pass? Reject the first irreversible failure."
+    },
+    "Knowing What to Track/Count words and scan boundaries": {
+      "template": "run",
+      "think": "What separates words? Avoid counting repeated separators as empty tokens."
+    },
+    "Knowing What to Track/Parse and rewrite tokens": {
+      "template": "run",
+      "think": "Which part of the original text should be preserved when transforming tokens?"
+    },
+    "Knowing What to Track/Place characters by destination": {
+      "template": "index",
+      "think": "Can you compute the output slot directly from the original index?"
+    },
+    "Knowing What to Track/Track a parser state": {
+      "template": "states",
+      "think": "What changes how the next symbol is interpreted? Keep only those modes."
+    },
+    "Knowing What to Track/Separate even and odd contributions": {
+      "template": "mod",
+      "think": "Does parity refer to the index, the value or the prefix sum?"
+    },
+    "Knowing What to Track/Count digit signatures": {
+      "template": "digits",
+      "think": "Which features distinguish numbers with the same digits in different positions?"
+    },
+    "Knowing What to Track/Count pairs from prior occurrences": {
+      "template": "complement",
+      "think": "Count partners before adding the current observation. Should pairs be ordered?"
+    },
+    "Knowing What to Track/Accumulate contributions over substrings": {
+      "template": "prefix",
+      "think": "How many starts and ends make a position contribute? Check repeated characters separately."
+    },
+    "Knowing What to Track/Update a compact set of bitwise or GCD states": {
+      "template": "compress",
+      "think": "Which distinct results survive extending every previous suffix by one element?"
+    },
+    "Knowing What to Track/Track row and column summaries": {
+      "template": "grid",
+      "think": "Can a row total and column total answer a cell query without another scan?"
+    },
+    "Knowing What to Track/Record game moves and scores": {
+      "template": "scan",
+      "think": "Which counters are affected by one move? When is the game already over?"
+    },
+    "Knowing What to Track/Model a queue or resource limit": {
+      "template": "queue",
+      "think": "Is the next action determined by arrival order? What event changes the available capacity?"
+    },
+    "Knowing What to Track/Identify a candidate then verify it": {
+      "template": "vote",
+      "think": "Which comparison eliminates one impossible candidate? How will you verify the survivor?"
+    },
+    "Knowing What to Track/Track distinct values and coverage": {
+      "template": "set",
+      "think": "What marks the first moment every required value has appeared?"
+    },
+    "Knowing What to Track/Count elements that pass a test": {
+      "template": "scan",
+      "think": "Can each element be judged independently? Accumulate only qualifying values."
+    },
+    "Knowing What to Track/Compare alternating targets": {
+      "template": "scan",
+      "think": "There are two possible first symbols. Compare both resulting mismatch counts."
+    },
+    "Knowing What to Track/Track prefix matches and palindrome boundaries": {
+      "template": "kmp",
+      "think": "Can the longest matching prefix and suffix overlap? Check the separator when using a reversed string."
+    },
+    "Union Find/Connect nodes and count components": {
+      "template": "dsu",
+      "think": "Only successful unions reduce the number of components. What happens to isolated vertices?"
+    },
+    "Union Find/Join cells and neighboring positions": {
+      "template": "dsu",
+      "think": "Convert each cell to a stable ID. Unite only active neighbors."
+    },
+    "Union Find/Merge equivalent records": {
+      "template": "dsu",
+      "think": "Can a shared identifier link two records indirectly through a third?"
+    },
+    "Union Find/Join by prime factor or multiple": {
+      "template": "dsu",
+      "think": "Which factor can act as a shared representative for numbers in different positions?"
+    },
+    "Union Find/Maintain a relation between roots": {
+      "template": "dsu",
+      "think": "A plain root loses ratios and parity. What relation must be composed during path compression?"
+    },
+    "Union Find/Detect a redundant edge": {
+      "template": "dsu",
+      "think": "Does this edge join two nodes already connected? For directed edges, also check parent counts."
+    },
+    "Union Find/Process changes in reverse": {
+      "template": "dsu",
+      "think": "Can you turn each deletion into an insertion by reversing time?"
+    },
+    "Union Find/Aggregate values within each component": {
+      "template": "dsu",
+      "think": "Which component statistic should be merged when two roots become one?"
+    },
+    "Union Find/Connect components by increasing cost": {
+      "template": "mst",
+      "think": "Why can the cheapest edge crossing two different components be chosen safely?"
+    },
+    "Union Find/Skip previously processed positions": {
+      "template": "dsu",
+      "think": "Can each processed position point to the next unprocessed one? Preserve successor direction."
+    },
+    "Custom Data Structures/Maintain a rolling stream": {
+      "template": "queue",
+      "think": "Which item expires next? Subtract its contribution at the same time you remove it."
+    },
+    "Custom Data Structures/Index values for fast lookup": {
+      "template": "map",
+      "think": "Which operations require direct lookup? Can a second index stay consistent after deletion?"
+    },
+    "Custom Data Structures/Answer historical or range queries": {
+      "template": "ordered",
+      "think": "What is the latest version at or before the query time?"
+    },
+    "Custom Data Structures/Track the extreme on a stack": {
+      "template": "stack",
+      "think": "What extra value must be saved per entry to restore the previous extreme after a pop?"
+    },
+    "Custom Data Structures/Combine keys with an eviction order": {
+      "template": "cache",
+      "think": "Which operation changes recency or frequency? Update both ordering and lookup structures."
+    },
+    "Custom Data Structures/Merge or alternate feeds": {
+      "template": "kmerge",
+      "think": "Which feed should supply the next item? Reinsert only its remaining head."
+    },
+    "Bitwise Manipulation/Isolate powers of two and runs of bits": {
+      "template": "bits",
+      "think": "What remains after removing the lowest set bit? Treat zero separately."
+    },
+    "Bitwise Manipulation/Count set bits by position": {
+      "template": "bits",
+      "think": "Count contributions independently at each position. Which columns have enough set bits?"
+    },
+    "Bitwise Manipulation/Measure bit differences": {
+      "template": "xor",
+      "think": "XOR marks precisely the differing positions. Can all differing bits legally change?"
+    },
+    "Bitwise Manipulation/Flip or reverse a bit pattern": {
+      "template": "bits",
+      "think": "What is the intended width? A complement should not flip leading padding bits unintentionally."
+    },
+    "Bitwise Manipulation/Cancel pairs with XOR": {
+      "template": "xor",
+      "think": "Which repeated values cancel? For two unique values, find a bit where they differ."
+    },
+    "Bitwise Manipulation/Undo an XOR encoding": {
+      "template": "xor",
+      "think": "Which known neighbor and encoded difference recover the next value?"
+    },
+    "Bitwise Manipulation/Track prefix XOR and parity": {
+      "template": "prefixMap",
+      "think": "Replace addition and subtraction with XOR. Which earlier prefix produces the desired mask?"
+    },
+    "Bitwise Manipulation/Combine XOR contributions": {
+      "template": "bits",
+      "think": "How often is each bit present in the final XOR? Even multiplicities vanish."
+    },
+    "Bitwise Manipulation/Use shifts for integer arithmetic": {
+      "template": "bits",
+      "think": "Can a shifted divisor fit safely? Widen the input before shifting."
+    },
+    "Bitwise Manipulation/Read and write binary encodings": {
+      "template": "bits",
+      "think": "How many bits belong to each field? Mask before combining fields."
+    },
+    "Bitwise Manipulation/Choose bits to meet a bound": {
+      "template": "bits",
+      "think": "Start at the most significant bit. Is the remaining budget still achievable after this choice?"
+    },
+    "Bitwise Manipulation/Combine bits across elements": {
+      "template": "bits",
+      "think": "Can each column be optimized independently, or does a shared operation couple columns?"
+    },
+    "Bitwise Manipulation/Compress subarray AND or OR states": {
+      "template": "compress",
+      "think": "Extending a suffix can flip each bit only one way. How many distinct masks can remain?"
+    },
+    "Bitwise Manipulation/Represent compatible sets as masks": {
+      "template": "mask",
+      "think": "Can overlap be tested with a single bitwise AND? Assign each feature a unique bit."
+    },
+    "Bitwise Manipulation/Construct and rank bit strings": {
+      "template": "bits",
+      "think": "Can the next bit be chosen by counting completions of the current prefix?"
+    },
+    "Bitwise Manipulation/Analyze winning XOR states": {
+      "template": "xor",
+      "think": "Which move preserves a losing XOR state? Check the terminal rule separately."
+    },
+    "Math and Geometry/Propagate carries through digits": {
+      "template": "carry",
+      "think": "Process least significant digits first. Can a carry create an additional digit?"
+    },
+    "Math and Geometry/Extract digits with division": {
+      "template": "digits",
+      "think": "How does division shrink the problem? Decide what zero represents."
+    },
+    "Math and Geometry/Check divisibility from digits": {
+      "template": "digits",
+      "think": "Should zero digits be ignored or rejected? Never divide by zero."
+    },
+    "Math and Geometry/Reverse and compare digits": {
+      "template": "digits",
+      "think": "Can you compare just half the digits to avoid overflowing the reversed value?"
+    },
+    "Math and Geometry/Generate palindromes from one half": {
+      "template": "mirror",
+      "think": "Which middle digit should appear only once for odd lengths?"
+    },
+    "Math and Geometry/Convert between bases": {
+      "template": "digits",
+      "think": "Which remainder supplies the next digit? Reverse the collected digits at the end."
+    },
+    "Math and Geometry/Encode alphabetic column indices": {
+      "template": "digits",
+      "think": "How does a one-based alphabet change the value before taking a remainder?"
+    },
+    "Math and Geometry/Format or regroup a number": {
+      "template": "digits",
+      "think": "Are groups counted from the most or least significant end?"
+    },
+    "Math and Geometry/Count digits by place value": {
+      "template": "digits",
+      "think": "Split the number into higher, current and lower digits. Do leading zeros count?"
+    },
+    "Math and Geometry/Find divisors in pairs": {
+      "template": "factors",
+      "think": "Can each divisor be paired with its quotient? Avoid counting a square root twice."
+    },
+    "Math and Geometry/Test primes and sieve a range": {
+      "template": "sieve",
+      "think": "Why can marking start at the square of the current prime?"
+    },
+    "Math and Geometry/Factor values and count exponents": {
+      "template": "factors",
+      "think": "How many times does each factor divide the remaining value?"
+    },
+    "Math and Geometry/Reduce by a common divisor": {
+      "template": "gcd",
+      "think": "Which quantities stay proportional after both sides are divided by their GCD?"
+    },
+    "Math and Geometry/Count multiples or aggregate GCDs": {
+      "template": "gcd",
+      "think": "Can you aggregate over multiples instead of testing every pair?"
+    },
+    "Math and Geometry/Compute powers by repeated squaring": {
+      "template": "power",
+      "think": "What does the lowest exponent bit tell you about including the current power?"
+    },
+    "Math and Geometry/Use parity and modular classes": {
+      "template": "mod",
+      "think": "Which residue or parity is preserved after each operation?"
+    },
+    "Math and Geometry/Wrap a position around a cycle": {
+      "template": "mod",
+      "think": "Is the cycle length a full round trip? Normalize negative displacements."
+    },
+    "Math and Geometry/Compute elapsed time and calendar offsets": {
+      "template": "scan",
+      "think": "Convert both endpoints to a common unit. Does an interval cross midnight or a leap day?"
+    },
+    "Math and Geometry/Compare slopes and orientations": {
+      "template": "cross",
+      "think": "Can the sign of a cross product replace division by a slope?"
+    },
+    "Math and Geometry/Intersect axis-aligned rectangles": {
+      "template": "interval",
+      "think": "Intersect both axes independently. Should rectangles sharing only a boundary count?"
+    },
+    "Math and Geometry/Compare squared distances": {
+      "template": "cross",
+      "think": "Can squared distances replace square roots? Choose a type that holds coordinate products."
+    },
+    "Math and Geometry/Optimize grid distances": {
+      "template": "scan",
+      "think": "Does a move change one coordinate or both? Compare Manhattan and diagonal distance rules."
+    },
+    "Math and Geometry/Reason about chessboard moves": {
+      "template": "mod",
+      "think": "Which squares can be reached after one move? Check color and blocked paths."
+    },
+    "Math and Geometry/Measure dimensions and capacity": {
+      "template": "scan",
+      "think": "Which dimension limits the count? Check whether partial units are allowed."
+    },
+    "Math and Geometry/Sum a progression or count layers": {
+      "template": "prefix",
+      "think": "Can the change from layer k to k plus one be summed as a progression?"
+    },
+    "Math and Geometry/Simulate a shrinking process": {
+      "template": "reverseNum",
+      "think": "What strictly decreases every round? Account for any remainder carried forward."
+    },
+    "Math and Geometry/Identify winning states by invariant": {
+      "template": "game",
+      "think": "Can a move force the opponent into a losing state? Identify the smallest terminal cases."
+    },
+    "Math and Geometry/Bound feasible values by totals": {
+      "template": "minbs",
+      "think": "What lower and upper bounds follow from the total? Prove monotonicity before searching."
+    },
+    "Math and Geometry/Equalize values by changing the viewpoint": {
+      "template": "sort",
+      "think": "Is increasing every other element equivalent to decreasing just one? Compare relative differences."
+    },
+    "Math and Geometry/Solve numerical equations and fractions": {
+      "template": "gcd",
+      "think": "Can fractions be reduced before multiplication? Track signs and zero denominators."
+    },
+    "Math and Geometry/Distribute a fixed budget": {
+      "template": "scan",
+      "think": "Fix the first allocation. How many legal ways remain to split the balance?"
+    },
+    "Math and Geometry/Count contributions across positions": {
+      "template": "prefix",
+      "think": "How many combinations include a particular position? Accumulate its weighted contribution."
+    },
+    "Math and Geometry/Multiply choices at gaps": {
+      "template": "scan",
+      "think": "Between two required blocks, how many cuts are legal? Multiply only independent choices."
+    },
+    "Math and Geometry/Count arrangements with combinations": {
+      "template": "dp",
+      "think": "Can you choose the last item and count arrangements of the rest? Avoid double counting identical values."
+    },
+    "Math and Geometry/Construct or transform an indexed sequence": {
+      "template": "index",
+      "think": "Which old position supplies the next output? Protect any value needed later."
+    },
+    "Challenge Yourself/Track seen values and counts": {
+      "template": "complement",
+      "think": "Does the task require membership, a prior index or a count? Choose the smallest sufficient structure."
+    },
+    "Challenge Yourself/Mark missing and duplicate indices": {
+      "template": "cyclic",
+      "think": "Which index belongs to this value? A collision reveals a repeated value."
+    },
+    "Challenge Yourself/Compare tree structure recursively": {
+      "template": "tree",
+      "think": "What must be true of both child pairs before you can accept the current roots?"
+    },
+    "Challenge Yourself/Trace and rewire linked lists": {
+      "template": "gap",
+      "think": "Which links must remain reachable after the next pointer update?"
+    },
+    "Challenge Yourself/Order intervals and choose meetings": {
+      "template": "finish",
+      "think": "Can you optimize by number of meetings, or do weighted rewards require dynamic programming?"
+    },
+    "Challenge Yourself/Traverse connected components": {
+      "template": "dfs",
+      "think": "If you start a traversal from every unvisited node, what does each new start count?"
+    },
+    "Challenge Yourself/Expand a grid frontier": {
+      "template": "bfs",
+      "think": "Which cells should be initial sources? Seeding them together models simultaneous spread."
+    },
+    "Challenge Yourself/Reduce the binary search range": {
+      "template": "lower",
+      "think": "Can a comparison eliminate half the candidates without losing a boundary answer?"
+    },
+    "Challenge Yourself/Move inward from sorted ends": {
+      "template": "pair",
+      "think": "What proves that one endpoint cannot improve the answer? For water, compare limiting heights."
+    },
+    "Challenge Yourself/Reuse partial array results": {
+      "template": "prefix",
+      "think": "Can left and right summaries be combined without sharing the current value?"
+    },
+    "Challenge Yourself/Extend an optimal subproblem": {
+      "template": "dp",
+      "think": "What smaller result would make the next decision independent of the full history?"
+    },
+    "Challenge Yourself/Process digits and carries": {
+      "template": "carry",
+      "think": "Which carry or sign must survive to the next digit? Test an extra leading digit."
+    },
+    "Challenge Yourself/Resolve pending stack entries": {
+      "template": "stack",
+      "think": "What future event resolves a waiting item? Flush unmatched entries at the end."
+    },
+    "Challenge Yourself/Represent hierarchical paths": {
+      "template": "trie",
+      "think": "Use a path component as an edge label. Can a file also have children?"
+    },
+    "Challenge Yourself/Generate distinct permutations": {
+      "template": "backtrack",
+      "think": "When two unused values match at the same depth, which duplicate branch can be skipped?"
+    },
+    "Monotonic Stack/Find a greater neighbor": {
+      "template": "mono",
+      "think": "Can a new value answer more than one pending index? Decide whether equality is sufficient."
+    },
+    "Monotonic Stack/Find each value’s span": {
+      "template": "span",
+      "think": "Which nearest boundary stops this value from being the extreme? Assign equal values to one owner."
+    },
+    "Monotonic Stack/Maintain a legal increasing profile": {
+      "template": "mono",
+      "think": "What earlier height must be capped when a smaller height arrives?"
+    },
+    "Monotonic Stack/Keep one copy of each character": {
+      "template": "mono",
+      "think": "Can you discard a larger symbol only if another copy remains later?"
+    },
+    "Monotonic Stack/Validate an ordering using ancestors": {
+      "template": "stack",
+      "think": "Which lower bound becomes permanent when an ancestor is popped?"
+    },
+    "Monotonic Stack/Keep the best eligible transition": {
+      "template": "deque",
+      "think": "Which candidate has both a worse score and an earlier expiration?"
+    },
+    "Prefix Sum/Balance two sides of a split": {
+      "template": "prefix",
+      "think": "What does each side contain immediately after the current element crosses the split?"
+    },
+    "Prefix Sum/Apply updates at interval boundaries": {
+      "template": "diff",
+      "think": "Where should the update be canceled for an inclusive right endpoint?"
+    },
+    "Prefix Sum/Recover a range total by subtraction": {
+      "template": "prefix",
+      "think": "Which inverse operation cancels the unwanted prefix? Sums and XOR support different inverses."
+    },
+    "Prefix Sum/Search cumulative counts": {
+      "template": "lower",
+      "think": "At which prefix does the running count first meet the requested rank?"
+    },
+    "Prefix Sum/Sum distances on each side": {
+      "template": "prefix",
+      "think": "How many values lie on either side? Multiply by distance and subtract their totals."
+    },
+    "Prefix Sum/Combine left and right best values": {
+      "template": "prefix",
+      "think": "Which pivot divides independent left and right choices? Avoid using one item twice."
+    },
+    "Prefix Sum/Look up an earlier prefix": {
+      "template": "prefixMap",
+      "think": "Do you need the earliest index, the latest index or the frequency for each prefix?"
+    },
+    "Prefix Sum/Encode a balance or ratio": {
+      "template": "prefixMap",
+      "think": "Which weights make a balanced range sum to zero? Try mapping a 0 to minus one."
+    },
+    "Prefix Sum/Transform substring counts to prefix states": {
+      "template": "mod",
+      "think": "What prefix state makes two substring endpoints compatible? Preserve any required length residue."
+    },
+    "Prefix Sum/Accumulate a grid by row and column": {
+      "template": "rect",
+      "think": "Why does subtracting two strips remove their shared corner twice?"
+    },
+    "Prefix Sum/Apply rectangular updates": {
+      "template": "rect",
+      "think": "Mark four corners with alternating signs, then accumulate over both axes."
+    },
+    "Ordered Set/Find the nearest eligible key": {
+      "template": "ordered",
+      "think": "Which eligible value immediately below or above the target gives the best result?"
+    },
+    "Ordered Set/Delete obsolete neighbors in order": {
+      "template": "ordered",
+      "think": "When an entry disappears, which predecessor and successor become adjacent?"
+    },
+    "Segment Tree/Search a tree for a qualifying index": {
+      "template": "segment",
+      "think": "Can a node summary prove that no answer exists in its left child?"
+    },
+    "Segment Tree/Apply updates across a range": {
+      "template": "lazy",
+      "think": "What pending operation can remain at a parent until a partial query descends?"
+    },
+    "Segment Tree/Combine child summaries after edits": {
+      "template": "segment",
+      "think": "What boundary information must a parent know to merge two neighboring answers?"
+    },
+    "Binary Indexed Tree/Count ranks during insertion": {
+      "template": "bit",
+      "think": "Which compressed rank represents values strictly smaller than this one? Query before inserting."
+    },
+    "Binary Indexed Tree/Count pairs with a prefix inequality": {
+      "template": "bit",
+      "think": "Rewrite the pair inequality as a bound on previous prefix values. Which endpoint is inclusive?"
+    },
+    "Binary Indexed Tree/Query changing peaks and best scores": {
+      "template": "bit",
+      "think": "Which nearby positions change after an edit? Remove their old contributions before recomputing."
+    },
+    "Graph Depth-First Search/Explore reachable components": {
+      "template": "dfs",
+      "think": "What should a traversal return about the reachable component? Mark restrictions before entering."
+    },
+    "Graph Depth-First Search/Detect unsafe paths and cycles": {
+      "template": "color",
+      "think": "Does the edge lead into the current path or a fully processed subtree?"
+    },
+    "Graph Depth-First Search/Propagate values along edges": {
+      "template": "dfs",
+      "think": "What value should travel along each edge? Check whether multiple paths can reach the same node."
+    },
+    "Graph Depth-First Search/Build valid neighbors recursively": {
+      "template": "backtrack",
+      "think": "Can you generate only legal neighbors instead of trying every possible state?"
+    },
+    "Graph Breadth-First Search/Visit nodes a fixed distance away": {
+      "template": "bfs",
+      "think": "Stop after the requested number of layers. Should the source count as distance zero?"
+    },
+    "Graph Breadth-First Search/Color alternating levels": {
+      "template": "colorB",
+      "think": "Every edge must connect opposite colors. Start again for each disconnected component."
+    },
+    "Graph Breadth-First Search/Find a shortest unweighted route": {
+      "template": "bfs",
+      "think": "Is every move equally expensive? Then the first discovery fixes the distance."
+    },
+    "State-Space BFS/Include position and movement constraints in the state": {
+      "template": "stateBfs",
+      "think": "Which previous action changes the next legal move? Include it in the visited key."
+    },
+    "State-Space BFS/Move between numbers": {
+      "template": "bfs",
+      "think": "What finite range of numeric states is sufficient? Prove the bound before pruning."
+    },
+    "State-Space BFS/Transform one arrangement into another": {
+      "template": "bfs",
+      "think": "What canonical representation identifies equal arrangements reached by different paths?"
+    },
+    "Grid as a Graph/Sum cells in a connected region": {
+      "template": "flood",
+      "think": "What should each visited cell contribute? Reset the running total between components."
+    },
+    "Grid as a Graph/Check whether a region touches the border": {
+      "template": "flood",
+      "think": "Can you remove all boundary-connected cells first and then inspect the remainder?"
+    },
+    "Grid as a Graph/Follow valid grid edges": {
+      "template": "bfs",
+      "think": "Is a move valid from both ends? Check direction restrictions before marking a neighbor."
+    },
+    "Weighted Shortest Paths/Relax the cheapest available path": {
+      "template": "dijkstra",
+      "think": "Which tentative distance is final when it leaves the heap? Check nonnegative costs."
+    },
+    "Weighted Shortest Paths/Carry a discount or remaining budget": {
+      "template": "stateD",
+      "think": "Would a costlier arrival with more resources still be valuable? Keep distances per resource level."
+    },
+    "Weighted Shortest Paths/Respect time windows on arrival": {
+      "template": "dijkstra",
+      "think": "If you arrive early, is waiting allowed? Check the resulting time against the destination deadline."
+    },
+    "Weighted Shortest Paths/Distinguish free moves from paid moves": {
+      "template": "zero",
+      "think": "Which transitions cost zero? Put those at the front so distances stay ordered."
+    },
+    "Minimum Spanning Trees/Connect components by cheapest edge": {
+      "template": "mst",
+      "think": "Which edge connects two previously separate components at the smallest cost?"
+    },
+    "Advanced Graph Algorithms/Reconstruct an edge traversal": {
+      "template": "euler",
+      "think": "Do you need to use every edge once or visit every vertex once? Check degree balance and connectivity."
+    },
+    "Advanced Graph Algorithms/Check local degrees and shared neighbors": {
+      "template": "degree",
+      "think": "Can you choose a central edge first and intersect its endpoints’ neighbor sets?"
+    },
+    "Advanced Graph Algorithms/Detect cycles in directed graphs": {
+      "template": "color",
+      "think": "Why does a back edge to an active node certify a cycle while an edge to a finished node does not?"
+    },
+    "Advanced Graph Algorithms/Expand from all sources at once": {
+      "template": "bfs",
+      "think": "Which states have distance zero? Enqueue all of them before taking the first step."
+    }
+  },
+  "sessions": {
+    "Membership and complement lookup": {
+      "think": "Decide what the lookup must return before choosing a set or map. A count of pairs needs multiplicities, while a pair of indices needs positions.",
+      "templates": {
+        "contains-duplicate": "set",
+        "two-sum": "complement",
+        "contains-duplicate-ii": "map",
+        "intersection-of-two-arrays": "set",
+        "4sum-ii": "complement"
+      }
+    },
+    "Character counts and signatures": {
+      "think": "Decide which information survives reordering. A frequency signature keeps duplicates, while a set loses them.",
+      "templates": {
+        "valid-anagram": "freq",
+        "first-unique-character-in-a-string": "freq",
+        "ransom-note": "freq",
+        "group-anagrams": "map",
+        "longest-palindrome": "freq"
+      }
+    },
+    "Pattern mapping and encoding": {
+      "think": "Ask whether each input has a unique interpretation. Enforce both directions of a mapping and make encoded boundaries unambiguous.",
+      "templates": {
+        "isomorphic-strings": "bijection",
+        "word-pattern": "bijection",
+        "roman-to-integer": "scan",
+        "encode-and-decode-strings": "codec",
+        "valid-sudoku": "set"
+      }
+    },
+    "Majorities and runs": {
+      "think": "Separate global frequency from consecutive runs. Can you reorder the input without changing the answer?",
+      "templates": {
+        "majority-element": "vote",
+        "majority-element-ii": "vote",
+        "longest-consecutive-sequence": "set",
+        "max-consecutive-ones": "run",
+        "string-compression": "run"
+      }
+    },
+    "Read and write pointers": {
+      "think": "Define exactly what belongs before the write cursor. Does the problem require keeping the original relative order?",
+      "templates": {
+        "remove-element": "write",
+        "move-zeroes": "write",
+        "remove-duplicates-from-sorted-array": "write",
+        "remove-duplicates-from-sorted-array-ii": "write",
+        "sort-colors": "partition"
+      }
+    },
+    "Mirror checks and reversal": {
+      "think": "Identify what must be mirrored. At a mismatch, distinguish skipping a symbol from swapping it.",
+      "templates": {
+        "reverse-string": "swap",
+        "valid-palindrome": "mirror",
+        "valid-palindrome-ii": "mirror",
+        "reverse-words-in-a-string": "run",
+        "rotate-array": "swap"
+      }
+    },
+    "Sorted pair and triplet sums": {
+      "think": "Ask whether sorting loses required indices. Fix one value per extra dimension before using two pointers.",
+      "templates": {
+        "two-sum-ii-input-array-is-sorted": "pair",
+        "3sum": "triple",
+        "3sum-closest": "triple",
+        "4sum": "pair",
+        "valid-triangle-number": "pair"
+      }
+    },
+    "Opposite ends and limiting boundaries": {
+      "think": "Compare the left and right constraints. Only discard a side after proving that keeping it cannot improve the result.",
+      "templates": {
+        "squares-of-a-sorted-array": "ends",
+        "container-with-most-water": "pair",
+        "boats-to-save-people": "match",
+        "trapping-rain-water": "ends",
+        "next-permutation": "swap"
+      }
+    },
+    "Find text patterns and repeated prefixes": {
+      "think": "At a mismatch, decide how much previous work survives. Borders reuse a prefix, while duplicate detection compares different starts.",
+      "templates": {
+        "find-the-index-of-the-first-occurrence-in-a-string": "kmp",
+        "repeated-substring-pattern": "kmp",
+        "longest-happy-prefix": "kmp",
+        "shortest-palindrome": "kmp",
+        "longest-duplicate-substring": "hashSearch"
+      }
+    },
+    "Fixed windows and frequency matches": {
+      "think": "Keep only the contribution that enters and leaves. Does a full window need an exact count match or a best score?",
+      "templates": {
+        "maximum-average-subarray-i": "fixed",
+        "maximum-vowels-in-a-substring-of-given-length": "fixed",
+        "permutation-in-string": "freqwin",
+        "find-all-anagrams-in-a-string": "freqwin",
+        "maximum-sum-of-distinct-subarrays-with-length-k": "freqwin"
+      }
+    },
+    "Expand until a constraint breaks": {
+      "think": "Find the rule that makes the current window invalid. Explain why advancing the left edge can restore it.",
+      "templates": {
+        "longest-substring-without-repeating-characters": "window",
+        "fruit-into-baskets": "window",
+        "max-consecutive-ones-iii": "window",
+        "longest-repeating-character-replacement": "window",
+        "subarray-product-less-than-k": "countwin"
+      }
+    },
+    "Shrink to a minimum or count exact windows": {
+      "think": "For a minimum, record the candidate before shrinking. For an exact count, try subtracting two at-most counts.",
+      "templates": {
+        "minimum-size-subarray-sum": "shrink",
+        "minimum-window-substring": "shrink",
+        "binary-subarrays-with-sum": "exact",
+        "count-number-of-nice-subarrays": "exact",
+        "subarrays-with-k-different-integers": "exact"
+      }
+    },
+    "Prefix and suffix totals": {
+      "think": "Write what each prefix excludes. For products, ask how a zero changes a division-based approach.",
+      "templates": {
+        "range-sum-query-immutable": "prefix",
+        "find-pivot-index": "prefix",
+        "partition-array-into-three-parts-with-equal-sum": "prefix",
+        "product-of-array-except-self": "productSides",
+        "sum-of-absolute-differences-in-a-sorted-array": "prefix"
+      }
+    },
+    "Prefix sums as map keys": {
+      "think": "Translate the desired range into the earlier prefix you need. Decide whether to keep a count or an earliest index.",
+      "templates": {
+        "subarray-sum-equals-k": "prefixMap",
+        "contiguous-array": "prefixMap",
+        "continuous-subarray-sum": "mod",
+        "subarray-sums-divisible-by-k": "mod",
+        "maximum-size-subarray-sum-equals-k": "prefixMap"
+      }
+    },
+    "Range updates and running differences": {
+      "think": "Mark the first affected and first unaffected positions. Read the problem’s endpoint convention carefully.",
+      "templates": {
+        "range-addition": "diff",
+        "corporate-flight-bookings": "diff",
+        "car-pooling": "sweep",
+        "xor-queries-of-a-subarray": "prefix",
+        "minimum-operations-to-move-all-balls-to-each-box": "prefix"
+      }
+    },
+    "Running extremes and window maxima": {
+      "think": "What earlier values can still improve a future answer? An all-time minimum never expires, but a window maximum can.",
+      "templates": {
+        "best-time-to-buy-and-sell-stock": "stocks",
+        "maximum-subarray": "kadane",
+        "sliding-window-maximum": "deque",
+        "longest-subarray-with-diff-at-most-limit": "deque",
+        "constrained-subsequence-sum": "deque"
+      }
+    },
+    "Sort, merge and count inversions": {
+      "think": "When a right-side value belongs before the left head, ask how many left-side comparisons are already settled.",
+      "templates": {
+        "minimum-absolute-difference": "sort",
+        "merge-sorted-array": "merge",
+        "sort-an-array": "divide",
+        "count-inversions": "mergeCount",
+        "reverse-pairs": "mergeCount"
+      }
+    },
+    "Index placement and missing values": {
+      "think": "Do valid values give you an index for free? Distinguish an out-of-range value from a duplicate already at home.",
+      "templates": {
+        "cyclic-sort": "cyclic",
+        "missing-number": "cyclic",
+        "set-mismatch": "cyclic",
+        "find-the-corrupt-pair": "cyclic",
+        "first-missing-positive": "cyclic"
+      }
+    },
+    "Binary search boundaries": {
+      "think": "Define the first true position before writing your loop. Test the empty range and a target larger than every key.",
+      "templates": {
+        "binary-search": "lower",
+        "search-insert-position": "lower",
+        "first-bad-version": "lower",
+        "find-first-and-last-position-of-element-in-sorted-array": "lower",
+        "find-smallest-letter-greater-than-target": "lower"
+      }
+    },
+    "Rotations, duplicates and peaks": {
+      "think": "What certifies the ordered half or the uphill direction? Duplicates can remove that evidence.",
+      "templates": {
+        "search-in-rotated-sorted-array": "rotated",
+        "find-minimum-in-rotated-sorted-array": "lower",
+        "search-in-rotated-sorted-array-ii": "rotated",
+        "find-peak-element": "lower",
+        "single-element-in-a-sorted-array": "lower"
+      }
+    },
+    "Search a monotone answer": {
+      "think": "Explain how to check one proposed answer, then prove whether higher values help or hurt.",
+      "templates": {
+        "koko-eating-bananas": "minbs",
+        "capacity-to-ship-packages-within-d-days": "minbs",
+        "split-array-largest-sum": "minbs",
+        "magnetic-force-between-two-balls": "maxbs",
+        "minimum-number-of-days-to-make-m-bouquets": "minbs"
+      }
+    },
+    "Search ranks and partitions": {
+      "think": "Convert a requested rank into a count. A median across two arrays also requires a valid partition on both sides.",
+      "templates": {
+        "h-index": "lower",
+        "kth-missing-positive-number": "lower",
+        "find-k-closest-elements": "lower",
+        "sqrt-x": "maxbs",
+        "median-of-two-sorted-arrays": "lower"
+      }
+    },
+    "Cycles and implicit graphs": {
+      "think": "Identify the state and its unique successor. Decide whether the question asks for existence, entry, length or a special terminal state.",
+      "templates": {
+        "linked-list-cycle": "cycle",
+        "linked-list-cycle-ii": "cycle",
+        "happy-number": "cycle",
+        "find-the-duplicate-number": "cycle",
+        "circular-array-loop": "cycle"
+      }
+    },
+    "Midpoints, offsets and intersections": {
+      "think": "Choose the relation between pointers before advancing. A speed ratio finds a midpoint and a fixed gap finds an offset.",
+      "templates": {
+        "middle-of-the-linked-list": "middle",
+        "remove-nth-node-from-end-of-list": "gap",
+        "intersection-of-two-linked-lists": "gap",
+        "remove-duplicates-from-sorted-list": "unlink",
+        "remove-duplicates-from-sorted-list-ii": "unlink"
+      }
+    },
+    "Reverse a chain or segment": {
+      "think": "Draw the two links crossing the segment boundary. Save the untouched suffix before reversing the first link.",
+      "templates": {
+        "reverse-linked-list": "reverse",
+        "reverse-linked-list-ii": "reverse",
+        "swap-nodes-in-pairs": "reverse",
+        "reverse-nodes-in-k-group": "reverse",
+        "palindrome-linked-list": "reverse"
+      }
+    },
+    "Reorder and partition links": {
+      "think": "Decide the required final order. Can you build separate chains and then join their tails safely?",
+      "templates": {
+        "odd-even-linked-list": "chains",
+        "partition-list": "chains",
+        "rotate-list": "walk",
+        "reorder-list": "reverse",
+        "remove-nodes-from-linked-list": "mono"
+      }
+    },
+    "Build, merge and copy lists": {
+      "think": "Keep the next source node reachable. For arbitrary references, establish the old-to-new mapping before wiring the copy.",
+      "templates": {
+        "merge-two-sorted-lists": "merge",
+        "sort-list": "divide",
+        "add-two-numbers": "carry",
+        "copy-list-with-random-pointer": "copy",
+        "merge-k-sorted-lists": "kmerge"
+      }
+    },
+    "Push, pop and undo": {
+      "think": "What is the most recent unresolved item? Specify what should happen when an undo or close arrives on an empty structure.",
+      "templates": {
+        "valid-parentheses": "stack",
+        "remove-all-adjacent-duplicates-in-string": "stack",
+        "simplify-path": "stack",
+        "implement-queue-using-stacks": "stack",
+        "min-stack": "stack"
+      }
+    },
+    "Expressions and nested strings": {
+      "think": "Decide whether a token starts a new frame, completes one or has higher precedence than the previous operator.",
+      "templates": {
+        "evaluate-reverse-polish-notation": "stack",
+        "decode-string": "stack",
+        "basic-calculator-ii": "calc",
+        "basic-calculator": "calc",
+        "minimum-add-to-make-parentheses-valid": "stack"
+      }
+    },
+    "Next greater and visible elements": {
+      "think": "Which earlier values have just found their answer? Record whether the result needs a distance, value or count.",
+      "templates": {
+        "next-greater-element-i": "mono",
+        "daily-temperatures": "mono",
+        "next-greater-element-ii": "mono",
+        "buildings-with-an-ocean-view": "mono",
+        "car-fleet": "stack"
+      }
+    },
+    "Boundaries and contributions": {
+      "think": "Locate the nearest blocker on each side. Use asymmetric tie rules if equal minima would otherwise own the same range.",
+      "templates": {
+        "largest-rectangle-in-histogram": "span",
+        "sum-of-subarray-minimums": "span",
+        "sum-of-subarray-ranges": "span",
+        "smallest-subsequence-of-distinct-characters": "mono",
+        "remove-k-digits": "mono"
+      }
+    },
+    "Merge and intersect intervals": {
+      "think": "Do endpoints touch, overlap or leave a gap? Sort by start and describe what the active range represents.",
+      "templates": {
+        "merge-intervals": "mergeI",
+        "insert-interval": "mergeI",
+        "interval-list-intersections": "interval",
+        "employee-free-time": "mergeI",
+        "count-days-without-meetings": "mergeI"
+      }
+    },
+    "Resource allocation and concurrency": {
+      "think": "Ask when a resource becomes available again. Simultaneous arrivals and releases reveal endpoint bugs.",
+      "templates": {
+        "meeting-rooms": "interval",
+        "meeting-rooms-ii": "rooms",
+        "schedule-tasks-on-minimum-machines": "rooms",
+        "meeting-rooms-iii": "rooms",
+        "task-scheduler": "jobs"
+      }
+    },
+    "Choose by finish time": {
+      "think": "If each interval has equal value, try earliest finish. Different profits may justify skipping an earlier finish.",
+      "templates": {
+        "non-overlapping-intervals": "finish",
+        "minimum-number-of-arrows-to-burst-balloons": "finish",
+        "maximum-length-of-pair-chain": "finish",
+        "two-best-non-overlapping-events": "finishDP",
+        "maximum-profit-in-job-scheduling": "finishDP"
+      }
+    },
+    "Greedy matching and local constraints": {
+      "think": "Explain why a locally preferred choice leaves the remainder no worse. Check whether constraints come from both directions.",
+      "templates": {
+        "can-place-flowers": "scan",
+        "assign-cookies": "match",
+        "best-time-to-buy-and-sell-stock-ii": "scan",
+        "candy": "scan",
+        "partition-labels": "run"
+      }
+    },
+    "Reachability and feasible ranges": {
+      "think": "Can all possible states be summarized as a reachable range? What event forces a new jump, reset or failure?",
+      "templates": {
+        "jump-game-i": "reach",
+        "jump-game-ii": "reach",
+        "gas-stations": "scan",
+        "valid-parenthesis-string": "balance",
+        "video-stitching": "reach"
+      }
+    },
+    "Select the best K": {
+      "think": "Decide whether the root should expose the best candidate or the weakest survivor. Compare a bounded heap with partitioning.",
+      "templates": {
+        "kth-largest-element-in-an-array": "top",
+        "kth-largest-element-in-a-stream": "top",
+        "top-k-frequent-elements": "top",
+        "k-closest-points-to-origin": "top",
+        "find-the-kth-largest-integer-in-the-array": "top"
+      }
+    },
+    "Merge sorted sources": {
+      "think": "Treat each source as an ordered stream. After consuming a head, which single successor can become eligible?",
+      "templates": {
+        "kth-smallest-number-in-m-sorted-lists": "kmerge",
+        "kth-smallest-element-in-a-sorted-matrix": "kmerge",
+        "find-k-pairs-with-smallest-sums": "kmerge",
+        "smallest-range-covering-elements-from-k-lists": "kmerge",
+        "k-th-smallest-prime-fraction": "kmerge"
+      }
+    },
+    "Priority queues and repeated choices": {
+      "think": "Separate the rule for entering the heap from the rule for leaving it. Can a removed item return?",
+      "templates": {
+        "last-stone-weight": "heap",
+        "minimum-cost-to-connect-sticks": "heap",
+        "reorganize-string": "jobs",
+        "single-threaded-cpu": "jobs",
+        "maximize-capital": "heap"
+      }
+    },
+    "Balance heaps and stream candidates": {
+      "think": "State what the heaps represent and how their sizes are restored. How will you remove an expired item?",
+      "templates": {
+        "find-median-from-a-data-stream": "median",
+        "sliding-window-median": "median",
+        "furthest-building-you-can-reach": "heap",
+        "minimum-cost-to-hire-k-workers": "top",
+        "total-cost-to-hire-k-workers": "heap"
+      }
+    },
+    "Choose subsets and combinations": {
+      "think": "Can values be reused? Decide whether recursion continues at the same index or the following one.",
+      "templates": {
+        "subsets": "choose",
+        "subsets-ii": "choose",
+        "combinations": "choose",
+        "combination-sum": "backtrack",
+        "combination-sum-ii": "choose"
+      }
+    },
+    "Generate valid arrangements": {
+      "think": "Build one position at a time. Skip duplicate choices at a depth without blocking legal copies at deeper positions.",
+      "templates": {
+        "permutations": "backtrack",
+        "permutations-ii": "backtrack",
+        "letter-combinations-of-a-phone-number": "backtrack",
+        "generate-parentheses": "backtrack",
+        "restore-ip-addresses": "cuts"
+      }
+    },
+    "Partition under constraints": {
+      "think": "Which partial assignments are already impossible? Treat buckets with identical contents as symmetric.",
+      "templates": {
+        "palindrome-partitioning": "cuts",
+        "matchsticks-to-square": "backtrack",
+        "partition-to-k-equal-sum-subsets": "backtrack",
+        "beautiful-arrangement": "backtrack",
+        "fair-distribution-of-cookies": "backtrack"
+      }
+    },
+    "Search and undo board moves": {
+      "think": "Choose a legal move, mark its effect and restore it after exploring. Can a prefix test cut off the branch earlier?",
+      "templates": {
+        "word-search": "backtrack",
+        "n-queens": "backtrack",
+        "sudoku-solver": "backtrack",
+        "unique-paths-iii": "backtrack",
+        "word-search-ii": "trie"
+      }
+    },
+    "Index and match prefixes": {
+      "think": "Is the current prefix itself a word? Decide whether to stop, continue or explore several branches.",
+      "templates": {
+        "longest-common-prefix": "trie",
+        "implement-trie": "trie",
+        "replace-words": "trie",
+        "search-suggestions-system": "trie",
+        "design-add-and-search-words-data-structure": "trie"
+      }
+    },
+    "Structural recursion": {
+      "think": "Define the result for an empty tree. Decide whether you compare two subtrees, transform them or summarize their heights.",
+      "templates": {
+        "maximum-depth-of-binary-tree": "tree",
+        "same-tree": "tree",
+        "symmetric-tree": "tree",
+        "invert-binary-tree": "tree",
+        "balanced-binary-tree": "tree"
+      }
+    },
+    "Paths from the root": {
+      "think": "What information belongs only to this path? Copy the path when saving an answer and restore mutable state on return.",
+      "templates": {
+        "binary-tree-paths": "path",
+        "path-sum": "path",
+        "path-sum-ii": "path",
+        "sum-root-to-leaf-numbers": "path",
+        "count-good-nodes-in-binary-tree": "path"
+      }
+    },
+    "Return subtree information": {
+      "think": "Separate what one child can return upward from the best result completed at this node.",
+      "templates": {
+        "diameter-of-binary-tree": "tree",
+        "binary-tree-maximum-path-sum": "tree",
+        "path-sum-iii": "prefixMap",
+        "distribute-coins-in-binary-tree": "tree",
+        "house-robber-iii": "treeDP"
+      }
+    },
+    "Visit each level": {
+      "think": "Freeze the number of nodes at this depth. Which value resets for the next layer?",
+      "templates": {
+        "level-order-traversal-of-binary-tree": "bfs",
+        "average-of-levels-in-binary-tree": "bfs",
+        "minimum-depth-of-binary-tree": "bfs",
+        "binary-tree-zigzag-level-order-traversal": "bfs",
+        "binary-tree-right-side-view": "bfs"
+      }
+    },
+    "Level relationships and coordinates": {
+      "think": "What additional coordinates, parent references or positions must travel with each queued node?",
+      "templates": {
+        "populating-next-right-pointers-in-each-node": "bfs",
+        "populating-next-right-pointers-in-each-node-ii": "bfs",
+        "maximum-width-of-binary-tree": "bfs",
+        "vertical-order-traversal-of-a-binary-tree": "bfs",
+        "check-completeness-of-a-binary-tree": "bfs"
+      }
+    },
+    "Use BST ordering": {
+      "think": "Which comparisons depend on all ancestors? Use sorted inorder output when immediate child comparisons are insufficient.",
+      "templates": {
+        "validate-binary-search-tree": "inorder",
+        "kth-smallest-element-in-a-bst": "inorder",
+        "range-sum-of-bst": "bst",
+        "delete-node-in-a-bst": "bst",
+        "lowest-common-ancestor-of-a-binary-search-tree": "bst"
+      }
+    },
+    "Build and serialize a tree": {
+      "think": "Which information fixes the tree shape? Keep explicit boundaries or null tokens where values alone are ambiguous.",
+      "templates": {
+        "convert-sorted-array-to-binary-search-tree": "divide",
+        "build-binary-tree-from-preorder-and-inorder-traversal": "divide",
+        "flatten-binary-tree-to-linked-list": "tree",
+        "serialize-and-deserialize-binary-tree": "build",
+        "recover-a-tree-from-preorder-traversal": "divide"
+      }
+    },
+    "Move between parents and children": {
+      "think": "Can a path travel upward? Consider parent edges, common ancestors or moving a known result to a neighboring root.",
+      "templates": {
+        "lowest-common-ancestor-of-a-binary-tree": "lca",
+        "all-nodes-distance-k-in-binary-tree": "bfs",
+        "amount-of-time-for-binary-tree-to-be-infected": "bfs",
+        "minimum-height-trees": "topo",
+        "sum-of-distances-in-a-tree": "reroot"
+      }
+    },
+    "Traverse and rewrite matrices": {
+      "think": "Map original coordinates to the output before mutating. Which original values must remain available during the next pass?",
+      "templates": {
+        "transpose-matrix": "index",
+        "rotate-image": "swap",
+        "spiral-matrix": "grid",
+        "set-matrix-zeros": "spiral",
+        "game-of-life": "grid"
+      }
+    },
+    "Search rows and submatrices": {
+      "think": "Can one comparison discard a row, or does a rectangle require accumulated sums? Fix a pair of boundaries to reduce the dimension.",
+      "templates": {
+        "search-a-2d-matrix": "lower",
+        "search-a-2d-matrix-ii": "corner",
+        "matrix-block-sum": "rect",
+        "number-of-submatrices-that-sum-to-target": "rect",
+        "max-sum-of-rectangle-no-larger-than-k": "ordered"
+      }
+    },
+    "Label regions": {
+      "think": "What counts as one connected region? Decide whether to track area, perimeter or a property across all visited cells.",
+      "templates": {
+        "flood-fill": "flood",
+        "island-perimeter": "grid",
+        "number-of-islands": "flood",
+        "max-area-of-island": "flood",
+        "count-sub-islands": "flood"
+      }
+    },
+    "Use the grid boundary": {
+      "think": "Reverse the question. What can be reached from a border or ocean, and what remains after marking those cells?",
+      "templates": {
+        "surrounded-regions": "flood",
+        "number-of-enclaves": "flood",
+        "number-of-closed-islands": "flood",
+        "pacific-atlantic-water-flow": "flood",
+        "shortest-bridge": "bfs"
+      }
+    },
+    "Find the nearest source": {
+      "think": "If every source starts at time zero, which queue entries should exist before the first expansion?",
+      "templates": {
+        "rotting-oranges": "bfs",
+        "walls-and-gates": "bfs",
+        "shortest-path-in-binary-matrix": "bfs",
+        "nearest-exit-from-entrance-in-maze": "bfs",
+        "shortest-path-to-get-food": "bfs"
+      }
+    },
+    "Reachability and graph copying": {
+      "think": "Decide whether a visited set is enough. Graph cloning also needs the corresponding new object for every old node.",
+      "templates": {
+        "find-if-path-exists-in-graph": "dfs",
+        "keys-and-rooms": "dfs",
+        "reachable-nodes-with-restrictions": "dfs",
+        "clone-graph": "copy",
+        "all-paths-from-source-to-target": "backtrack"
+      }
+    },
+    "Degrees, components and trees": {
+      "think": "Does the answer depend on direct neighbors or whole components? Check isolated vertices and disconnected inputs.",
+      "templates": {
+        "find-the-town-judge": "degree",
+        "find-champion-ii": "degree",
+        "count-the-number-of-complete-components": "degree",
+        "graph-valid-tree": "dfs",
+        "number-of-connected-components-in-an-undirected-graph": "dfs"
+      }
+    },
+    "Color classes and cycles": {
+      "think": "Choose a witness for failure. Equal colors, edges to active ancestors and edges within an existing component mean different things.",
+      "templates": {
+        "is-graph-bipartite": "colorB",
+        "possible-bipartition": "colorB",
+        "find-eventual-safe-states": "color",
+        "longest-cycle-in-a-graph": "color",
+        "redundant-connection": "dsu"
+      }
+    },
+    "Merge components and relationships": {
+      "think": "What relation survives a merge? Ordinary connectivity needs a representative, while ratios require additional information.",
+      "templates": {
+        "accounts-merge": "dsu",
+        "evaluate-division": "dfs",
+        "most-stones-removed-with-same-row-or-column": "dsu",
+        "number-of-islands-ii": "dsu",
+        "last-day-where-you-can-still-cross": "dsu"
+      }
+    },
+    "Order prerequisite tasks": {
+      "think": "Draw each edge from prerequisite to dependent. Check whether processing stops before all nodes are scheduled.",
+      "templates": {
+        "course-schedule": "topo",
+        "course-schedule-ii": "topo",
+        "find-all-possible-recipes-from-given-supplies": "topo",
+        "verifying-an-alien-dictionary": "map",
+        "alien-dictionary": "topo"
+      }
+    },
+    "Propagate values through a DAG": {
+      "think": "Which value can a node finalize after its predecessors finish? Combine incoming values according to the objective.",
+      "templates": {
+        "parallel-courses-iii": "topo",
+        "loud-and-rich": "topo",
+        "longest-increasing-path-in-a-matrix": "memo",
+        "largest-color-value-in-a-directed-graph": "topo",
+        "build-a-matrix-with-conditions": "topo"
+      }
+    },
+    "Find the shortest transformation": {
+      "think": "Model one legal transformation as one edge. Avoid scanning the same expensive neighbor list repeatedly.",
+      "templates": {
+        "jump-game-iii": "bfs",
+        "open-the-lock": "bfs",
+        "word-ladder": "bfs",
+        "bus-routes": "bfs",
+        "jump-game-iv": "bfs"
+      }
+    },
+    "Include extra state in BFS": {
+      "think": "What information beyond location affects future moves? Include that information in the visited state.",
+      "templates": {
+        "shortest-path-with-alternating-colors": "stateBfs",
+        "minimum-jumps-to-reach-home": "stateBfs",
+        "shortest-path-in-a-grid-with-obstacles-elimination": "stateBfs",
+        "shortest-path-visiting-all-nodes": "stateBfs",
+        "sliding-puzzle": "stateBfs"
+      }
+    },
+    "Relax weighted edges": {
+      "think": "Is the edge cost additive, multiplicative or limited by stops? Match the relaxation rule and state to that choice.",
+      "templates": {
+        "network-delay-time": "dijkstra",
+        "path-with-maximum-probability": "dijkstra",
+        "the-maze-ii": "dijkstra",
+        "number-of-ways-to-arrive-at-destination": "dijkstra",
+        "cheapest-flights-within-k-stops": "bounded"
+      }
+    },
+    "Minimize connection or traversal cost": {
+      "think": "Distinguish paying for an entire network from paying for a single path. Binary edge costs permit a deque.",
+      "templates": {
+        "min-cost-to-connect-all-points": "mst",
+        "minimum-spanning-tree": "mst",
+        "swim-in-rising-water": "dijkstra",
+        "minimum-obstacle-removal-to-reach-corner": "zero",
+        "minimum-cost-to-make-at-least-one-valid-path-in-a-grid": "zero"
+      }
+    },
+    "Construct a route or analyze cycles": {
+      "think": "Must you use every edge, detect a cycle or minimize its length? The goal changes what must be marked as used.",
+      "templates": {
+        "reconstruct-itinerary": "euler",
+        "valid-arrangement-of-pairs": "euler",
+        "maximum-employees-to-be-invited-to-a-meeting": "topo",
+        "redundant-connection-ii": "dsu",
+        "shortest-cycle-in-a-graph": "bfs"
+      }
+    },
+    "Build a recurrence": {
+      "think": "State the smallest solvable input. Write the recurrence in words before choosing how much history to keep.",
+      "templates": {
+        "fibonacci-number": "dp",
+        "climbing-stairs": "dp",
+        "min-cost-climbing-stairs": "dp",
+        "n-th-tribonacci-number": "dp",
+        "decode-ways": "split"
+      }
+    },
+    "Take or skip a reward": {
+      "think": "Taking an item may exclude several earlier choices. Find the last compatible state and compare it with skipping.",
+      "templates": {
+        "house-robber": "rob",
+        "house-robber-ii": "rob",
+        "delete-and-earn": "rob",
+        "solving-questions-with-brainpower": "rob",
+        "minimum-cost-for-tickets": "dp"
+      }
+    },
+    "Keep a running optimum": {
+      "think": "Can the worst previous result become the best later? Preserve additional states for sign changes, edits and expiration.",
+      "templates": {
+        "maximum-product-subarray": "product",
+        "maximum-sum-circular-subarray": "kadane",
+        "maximum-subarray-sum-with-one-deletion": "states",
+        "maximum-absolute-sum-of-any-subarray": "kadane",
+        "jump-game-vi": "deque"
+      }
+    },
+    "Spend a budget once per item": {
+      "think": "Decide whether the state represents reachability, number of ways or maximum value. Prevent the same item being spent twice.",
+      "templates": {
+        "0-1-knapsack": "bag",
+        "partition-equal-subset-sum": "bag",
+        "target-sum": "bag",
+        "last-stone-weight-ii": "bag",
+        "ones-and-zeroes": "bag"
+      }
+    },
+    "Reuse choices and count orderings": {
+      "think": "Would changing the order of the same coins create a different answer? Use that answer to choose the outer loop.",
+      "templates": {
+        "coin-change": "coins",
+        "coin-change-ii": "coins",
+        "combination-sum-iv": "coins",
+        "perfect-squares": "dp",
+        "integer-break": "dp"
+      }
+    },
+    "Count and optimize grid paths": {
+      "think": "What comes from above, left or diagonal? Decide how blocked cells and unreachable borders are represented.",
+      "templates": {
+        "unique-paths": "gridDP",
+        "unique-paths-ii": "gridDP",
+        "minimum-path-sum": "gridDP",
+        "triangle": "gridDP",
+        "maximal-square": "gridDP"
+      }
+    },
+    "Extend an increasing subsequence": {
+      "think": "Does each subsequence length need only its smallest tail, or do you also need the number of ways to reach it?",
+      "templates": {
+        "longest-increasing-subsequence": "tails",
+        "number-of-longest-increasing-subsequence": "dp",
+        "largest-divisible-subset": "dp",
+        "russian-doll-envelopes": "tails",
+        "minimum-number-of-removals-to-make-mountain-array": "tails"
+      }
+    },
+    "Align two sequences": {
+      "think": "Say what each pair of prefixes means. Matching, skipping and replacing consume different numbers of symbols.",
+      "templates": {
+        "longest-common-subsequence": "lcs",
+        "edit-distance": "lcs",
+        "interleaving-string": "lcs",
+        "distinct-subsequences": "lcs",
+        "minimum-ascii-delete-sum-for-two-strings": "lcs"
+      }
+    },
+    "Segment or match text": {
+      "think": "Which token or word can legally finish the current prefix? A wildcard and a repeated token have different transitions.",
+      "templates": {
+        "word-break": "split",
+        "word-break-ii": "cuts",
+        "regular-expression-matching": "lcs",
+        "wildcard-matching": "lcs",
+        "minimum-deletions-to-make-string-balanced": "states"
+      }
+    },
+    "Shrink palindrome intervals": {
+      "think": "Can both ends be used together? A contiguous palindrome and a subsequence have different mismatch rules.",
+      "templates": {
+        "longest-palindromic-substring": "pal",
+        "palindromic-substrings": "pal",
+        "longest-palindromic-subsequence": "pal",
+        "minimum-insertion-steps-to-make-a-string-palindrome": "pal",
+        "palindrome-partitioning-ii": "split"
+      }
+    },
+    "Track trading states": {
+      "think": "Label states by the decisions permitted tomorrow. A cooldown, sale limit or adjacent color changes those choices.",
+      "templates": {
+        "best-time-to-buy-and-sell-stock-with-cooldown": "stock",
+        "best-time-to-buy-and-sell-stock-with-transaction-fee": "stock",
+        "best-time-to-buy-and-sell-stock-iii": "stock",
+        "best-time-to-buy-and-sell-stock-iv": "stock",
+        "paint-house": "layers"
+      }
+    },
+    "Split intervals and play optimal moves": {
+      "think": "Choose a final split that leaves independent pieces. In a game, also account for the opponent’s best response.",
+      "templates": {
+        "burst-balloons": "intervalDP",
+        "minimum-cost-to-cut-a-stick": "intervalDP",
+        "unique-binary-search-trees": "dp",
+        "predict-the-winner": "game",
+        "stone-game-ii": "game"
+      }
+    },
+    "Memoize subsets and assignments": {
+      "think": "Which complete history can be replaced by a bitmask? Derive the next worker or available choices from that mask.",
+      "templates": {
+        "can-i-win": "mask",
+        "campus-bikes-ii": "mask",
+        "maximum-compatibility-score-sum": "mask",
+        "minimum-xor-sum-of-two-arrays": "mask",
+        "smallest-sufficient-team": "mask"
+      }
+    },
+    "Design a stateful interface": {
+      "think": "List the required operations and their time bounds. Decide which extra index makes each expensive query cheap.",
+      "templates": {
+        "moving-average-from-data-stream": "queue",
+        "design-tic-tac-toe": "design",
+        "insert-delete-getrandom-o-1": "design",
+        "time-based-key-value-store": "ordered",
+        "snapshot-array": "lower"
+      }
+    },
+    "Combine maps, heaps and lists": {
+      "think": "Choose an index for direct lookup and another for ordering. Write down how every update keeps them consistent.",
+      "templates": {
+        "implement-lru-cache": "cache",
+        "lfu-cache": "cache",
+        "maximum-frequency-stack": "design",
+        "design-twitter": "kmerge",
+        "max-stack": "ordered"
+      }
+    },
+    "Read and count bits": {
+      "think": "Are you inspecting one bit, counting differences or reversing positions? Specify the bit width before shifting.",
+      "templates": {
+        "power-of-two": "bits",
+        "hamming-distance": "bits",
+        "reverse-bits": "bits",
+        "counting-bits": "bits",
+        "number-of-1-bits": "bits"
+      }
+    },
+    "Cancel and combine bit patterns": {
+      "think": "Which repeated contributions cancel? When pairs are insufficient, reason separately about the count in each bit column.",
+      "templates": {
+        "single-number": "xor",
+        "single-number-ii": "bits",
+        "single-number-iii": "xor",
+        "bitwise-and-of-numbers-range": "bits",
+        "sum-of-two-integers": "bits"
+      }
+    },
+    "Handle digits and overflow": {
+      "think": "Identify the direction of processing and where a carry or sign belongs. Check overflow before narrowing the result.",
+      "templates": {
+        "plus-one": "carry",
+        "palindrome-number": "digits",
+        "reverse-integer": "digits",
+        "string-to-integer-atoi": "digits",
+        "multiply-strings": "carry"
+      }
+    },
+    "Use arithmetic invariants": {
+      "think": "Look for a reusable arithmetic invariant. Use exact integer comparisons instead of floating-point slopes.",
+      "templates": {
+        "count-primes": "sieve",
+        "pow-x-n": "power",
+        "water-and-jug-problem": "gcd",
+        "max-points-on-a-line": "cross",
+        "lcm-and-gcd": "gcd"
+      }
+    },
+    "Search ordered keys and ranks": {
+      "think": "Do queries need a neighbor, a rank or a count? Decide whether coordinates can be compressed ahead of time.",
+      "templates": {
+        "closest-room": "ordered",
+        "create-sorted-array-through-instructions": "bit",
+        "count-of-range-sum": "bit",
+        "number-of-pairs-satisfying-inequality": "bit",
+        "peaks-in-array": "bit"
+      }
+    },
+    "Maintain interval summaries": {
+      "think": "What must each segment store so two child results can be merged? Decide whether pending changes can wait until descent.",
+      "templates": {
+        "range-minimum-query": "segment",
+        "fruits-into-baskets-iii": "segment",
+        "falling-squares": "lazy",
+        "longest-substring-of-one-repeating-character": "segment",
+        "maximum-sum-queries": "segment"
+      }
+    }
+  }
+}

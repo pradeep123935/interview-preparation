@@ -5,6 +5,12 @@ function read(file) {
   return JSON.parse(readFileSync(new URL("../app/practice/"+file+".json", import.meta.url), "utf8"))
 }
 const patterns = read("patterns")
+const {templates, guides, sessions} = read("guides")
+const checked = new Set()
+function checkTemplate(key) {
+  const t = templates[key]
+  assert(t?.idea?.trim() && t?.code?.trim(), "Missing Java guide: "+key)
+}
 const seen = new Set()
 for (const [index, file] of ["phase-one","phase-2","phase-3","phase-4"].entries()) {
   const { catalog, links } = read(file)
@@ -21,6 +27,10 @@ for (const [index, file] of ["phase-one","phase-2","phase-3","phase-4"].entries(
       expected.add(id)
     }
     for (const group of catalog[p.name]) {
+      const key = p.name+"/"+group.title
+      assert(!checked.has(key) && guides[key]?.think?.trim(), "Missing or duplicate group guide: "+key)
+      checked.add(key)
+      checkTemplate(guides[key].template)
       assert(group.start.length===2 || group.start.length===3, group.title)
       for (const id of [...group.start, ...group.more]) {
         assert(expected.delete(id), p.name+" has an unknown or repeated problem: "+id)
@@ -39,6 +49,10 @@ const syllabus = read("interview-ready")
 assert.equal(syllabus.length,90)
 const selected = new Set()
 for(const session of syllabus){
+  const guide = sessions[session.title]
+  assert(guide?.think?.trim(), "Missing session guide: "+session.title)
+  assert.deepEqual(Object.keys(guide.templates).sort(), [...session.ids].sort())
+  for(const id of session.ids) checkTemplate(guide.templates[id])
   assert(session.title && session.topic)
   assert.equal(session.ids.length,5,session.title)
   for(const id of session.ids){
@@ -58,3 +72,7 @@ for(const p of patterns){
   assert(covered,"Pattern not represented: "+p.name)
 }
 console.log("Interview Ready:",selected.size,"unique problems covering",patterns.length,"patterns")
+
+assert.equal(checked.size, Object.keys(guides).length)
+assert.equal(syllabus.length, Object.keys(sessions).length)
+console.log("Study guides:",checked.size,"groups and",syllabus.length,"sessions")

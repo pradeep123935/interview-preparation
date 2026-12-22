@@ -92,3 +92,23 @@
  .practice .interview .filters select:first-child {width:100%}
  .practice .interview .line {gap:7px}
 }
+
+.practice .studyGuide {margin:12px 16px;border:1px solid var(--line);border-radius:10px}
+.practice .studyGuide summary {padding:12px 14px;font-size:14px;border-radius:10px}
+.practice .studyGuide[open]>summary {background:var(--wash)}
+.practice .guideBody {padding:16px;line-height:1.6}
+.practice .guideBody h4 {margin:0 0 4px;font-size:16px}
+.practice .guideBody p {max-width:76ch;margin:0 0 16px}
+.practice .guideBody label {display:grid;gap:6px;font-weight:600;margin-bottom:18px}
+.practice .guideBody select {width:100%;font-weight:400}
+.practice .guideTools {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.practice .guideTools h4 {margin:0 auto 0 0}
+.practice .guideTools span {font-size:13px}
+.practice .guideTools button {color:var(--accent);font-weight:600;padding:6px 10px;border:1px solid var(--line);border-radius:7px}
+.practice .guideExample pre {margin:8px 0;white-space:pre;overflow-x:auto;max-width:100%;font-size:14px}
+.practice .guideExample small {margin:0;line-height:1.5}
+@media(max-width:580px){
+ .practice .studyGuide {margin:8px}
+ .practice .guideBody,.practice .guideExample pre {padding:12px}
+ .practice .guideBody label {grid-template-columns:minmax(0,1fr)}
+}

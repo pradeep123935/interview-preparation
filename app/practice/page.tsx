@@ -1,5 +1,6 @@
 "use client"
 
+import StudyGuide from "./study-guide"
 import Link from "next/link"
 import { useEffect, useState } from "react"
 import phaseOne from "./phase-one.json"
@@ -254,6 +255,7 @@ export default function Practice(){
             <summary><span>{String(i+1).padStart(2,"0")} · {lesson.title}</span>
               <small>{solved===lesson.start.length?"✓ ":null}{solved}/{lesson.start.length} starters solved · {extra.length} variations</small>
             </summary>
+            <StudyGuide group={p.name+"/"+lesson.title} />
             {first.length>0&&<><h3>Start here</h3>{first.map(renderRow)}</>}
             {extra.length>0&&<details className="variants" open={!first.length||!!level||!!status||core}>
               <summary>Practice variations ({extra.length})</summary>{extra.map(renderRow)}
@@ -353,6 +355,7 @@ function InterviewTrack({done,renderRow,review,tab,query,search,level,setLevel,s
             <summary><span>{String(s.number).padStart(2,"0")} · {s.title}</span>
               <small>{s.topic} · {s.items.filter(done).length}/5 solved</small>
             </summary>
+            <StudyGuide group={s.title} items={s.visible} />
             {s.visible.map(renderRow)}
           </details>)}
         </div>}
